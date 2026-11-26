@@ -2,7 +2,6 @@
 export const SETTINGS_SECTIONS = [
   { id: 'general', name: 'General' },
   { id: 'appearance', name: 'Appearance' },
-  { id: 'cpu', name: 'CPU' },
   { id: 'running', name: 'Running' },
   { id: 'keyboard', name: 'Keyboard' },
   { id: 'data', name: 'Data' }

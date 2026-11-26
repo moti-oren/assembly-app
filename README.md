@@ -258,13 +258,14 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
 - **Settings**, at the foot of that column, opens a window over the app (on a phone it is in the
   **⋯** menu and takes the whole screen). Its sections: **General** (sound, anonymous usage),
   **Appearance** (the theme: Light, Dark or System, which follows your device; **Reduce
-  animations**), **CPU** (diagram or tables, the 8086's register bits, RISC-V's pipeline chart, its
-  forwarding and its branch predictor; the same switches stay on their panels), **Running** (the run speed, which is
-  remembered and shared by the three CPUs; whether the I/O panel opens by itself when a program
-  uses a port; whether a reset asks first), **Keyboard** (the shortcuts, to read) and **Data**
+  animations**), **Running** (whether the I/O panel opens by itself when a program uses a port;
+  whether a reset asks first; where Guess asks), **Keyboard** (the shortcuts, to read) and **Data**
   (reset the panel layout, or clear everything this browser saved: the programs, the settings and
-  the layout). The command palette has the switches too, and **Open the settings…**. The app
-  starts in the light theme until you pick one.
+  the layout). A switch you change while you work stays only beside what it changes, not in the
+  settings: diagram or tables and the register bits on the CPU panel, the run speed and **Guess**
+  in the bar at the bottom, and RISC-V's pipeline chart, forwarding and branch predictor on the
+  **Cycle** panel. Each is remembered. The command palette has all of them too, and **Open the
+  settings…**. The app starts in the light theme until you pick one.
 - With the sound on, the app plays short, quiet cues, all synthesized in the browser. Fetch,
   decode and execute climb three notes, and each instruction sounds like what it did: a register
   or memory write, the stack, a jump taken or not, a call or a return. The devices, undo and redo,
@@ -390,8 +391,8 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
 
 ## Guessing before it runs
 
-- **Guess** in the bar at the bottom (in **⋯** on a phone and a tablet), **Guess before it runs** in the
-  settings under Running, or the same in the command palette, turns prediction mode on. It is off
+- **Guess** in the bar at the bottom (in **⋯** on a phone and a tablet), or **Guess before it runs**
+  in the command palette, turns prediction mode on. It is off
   until you turn it on.
 - Before an instruction runs you are asked one thing about it, above the bar: whether a conditional
   jump or branch is taken, the value a register will hold (typed in hex; `-1` stands for its two's
@@ -897,12 +898,12 @@ npm run verify:6502 # check the 6502 core against py65
   בתפריט **⋯** של הכותרת.
 - **Settings**, בתחתית העמודה הזו, פותח חלון מעל האפליקציה (בטלפון הוא בתפריט **⋯** ותופס את כל
   המסך). המקטעים שלו: **General** (צליל, שימוש אנונימי), **Appearance** (ערכת הנושא:
-  Light, Dark או System, שעוקבת אחרי המכשיר; **Reduce animations**), **CPU** (דיאגרמה או טבלאות,
-  הביטים של הרגיסטרים ב-8086, תרשים ה-pipeline, ה-forwarding וחיזוי הענפים של RISC-V; אותם מתגים נשארים גם
-  בלוחות שלהם), **Running** (מהירות הריצה, שנשמרת ומשותפת לשלושת המעבדים; האם לוח ה-I/O נפתח
-  מעצמו כשתוכנית משתמשת בפורט; האם Reset שואל קודם), **Keyboard** (הקיצורים, לקריאה) ו-**Data**
-  (איפוס סידור הלוחות, או מחיקת כל מה שהדפדפן הזה שמר: התוכניות, ההגדרות והסידור). גם פלטת
-  הפקודות מציעה את המתגים, ואת **Open the settings…**. האפליקציה נפתחת בערכת הנושא הבהירה עד
+  Light, Dark או System, שעוקבת אחרי המכשיר; **Reduce animations**), **Running** (האם לוח ה-I/O
+  נפתח מעצמו כשתוכנית משתמשת בפורט; האם Reset שואל קודם; איפה Guess שואל), **Keyboard** (הקיצורים, לקריאה) ו-**Data**
+  (איפוס סידור הלוחות, או מחיקת כל מה שהדפדפן הזה שמר: התוכניות, ההגדרות והסידור). מתג שמשנים
+  תוך כדי עבודה נמצא רק ליד מה שהוא משנה, לא בהגדרות: דיאגרמה או טבלאות והביטים של הרגיסטרים בלוח
+  המעבד, מהירות הריצה ו-**Guess** בסרגל שבתחתית, ותרשים ה-pipeline, ה-forwarding וחיזוי הענפים של
+  RISC-V בלוח **Cycle**. כל אחד מהם נשמר. פלטת הפקודות מציעה את כולם, ואת **Open the settings…**. האפליקציה נפתחת בערכת הנושא הבהירה עד
   שבוחרים אחרת.
 - כשהצליל פועל, האפליקציה משמיעה רמזים קצרים ושקטים, שכולם נוצרים בדפדפן. Fetch, decode ו-execute
   עולים בשלושה צלילים, וכל הוראה נשמעת כמו מה שעשתה: כתיבה לרגיסטר או לזיכרון, המחסנית, קפיצה
@@ -1015,8 +1016,8 @@ npm run verify:6502 # check the 6502 core against py65
 
 ## ניחוש לפני ההרצה
 
-- **Guess** בסרגל שבתחתית (בטלפון ובטאבלט: בתוך **⋯**), **Guess before it runs** בהגדרות תחת Running,
-  או אותה פקודה בפלטת הפקודות, מדליקים את מצב הניחוש. הוא כבוי עד שמדליקים אותו.
+- **Guess** בסרגל שבתחתית (בטלפון ובטאבלט: בתוך **⋯**), או **Guess before it runs** בפלטת הפקודות,
+  מדליקים את מצב הניחוש. הוא כבוי עד שמדליקים אותו.
 - לפני שהוראה רצה נשאלת עליה שאלה אחת, מעל הסרגל: האם קפיצה או הסתעפות מותנית תילקח, איזה ערך
   יהיה באוגר (מקלידים בהקסדצימלי; `-1` פירושו המשלים לשתיים שלו), או אילו דגלים השוואה משאירה
   על 1 (CMP ו-TEST ב-8086; CMP, CPX, CPY ו-BIT ב-6502). הוראה שאין מה לשאול עליה (כתיבה לזיכרון,

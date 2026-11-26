@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useMediaQuery } from '@vueuse/core';
 import { computed, type Component } from 'vue';
-import { Cpu, Database, Keyboard, Play, SlidersHorizontal, SunMoon } from '@lucide/vue';
+import { Database, Keyboard, Play, SlidersHorizontal, SunMoon } from '@lucide/vue';
 import {
   Dialog,
   DialogContent,
@@ -12,7 +12,6 @@ import {
 import { SETTINGS_SECTIONS, type SettingsSectionId } from '@/ui/settingsSections';
 import { useSettings } from '@/ui/useSettings';
 import SettingsAppearance from './SettingsAppearance.vue';
-import SettingsCpu from './SettingsCpu.vue';
 import SettingsData from './SettingsData.vue';
 import SettingsGeneral from './SettingsGeneral.vue';
 import SettingsKeyboard from './SettingsKeyboard.vue';
@@ -23,7 +22,6 @@ const { open, section } = useSettings();
 const PANES: Record<SettingsSectionId, { icon: Component; pane: Component }> = {
   general: { icon: SlidersHorizontal, pane: SettingsGeneral },
   appearance: { icon: SunMoon, pane: SettingsAppearance },
-  cpu: { icon: Cpu, pane: SettingsCpu },
   running: { icon: Play, pane: SettingsRun },
   keyboard: { icon: Keyboard, pane: SettingsKeyboard },
   data: { icon: Database, pane: SettingsData }
@@ -72,7 +70,7 @@ function returnFocus(event: Event): void {
       <DialogHeader class="border-b px-4 pt-4 pr-12 pb-4 md:px-6 md:pt-5">
         <DialogTitle>Settings</DialogTitle>
         <DialogDescription class="sr-only">
-          Sound, theme, the CPU's views, running, the keyboard shortcuts and what is saved.
+          Sound, theme, running, the keyboard shortcuts and what is saved.
         </DialogDescription>
       </DialogHeader>
 
