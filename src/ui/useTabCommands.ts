@@ -1,0 +1,88 @@
+import { computed, type ComputedRef } from 'vue';
+import { architectureLabel } from './architectures';
+import type { PaletteCommand } from './paletteCommand';
+import { RECENT_SHOWN } from './recentPrograms';
+import { useLayoutMode } from './useLayoutMode';
+import { useOpenProgram } from './useOpenProgram';
+import { useTabs } from './useTabs';
+import { useTopic } from './useTopic';
+
+/** The palette commands of the tabs, which every page offers: any of them shows a tab's work. */
+export function useTabCommands(): ComputedRef<PaletteCommand[]> {
+  const tabs = useTabs();
+  const { openRecent } = useOpenProgram();
+  const { topic } = useTopic();
+  const mode = useLayoutMode();
+
+  return computed<PaletteCommand[]>(() => {
+    const open = tabs.tabs.value;
+    const active = tabs.activeId.value;
+    const closed = tabs.closed.value.at(-1);
+    return [
+      {
+        group: 'Tabs',
+        label: 'New tab',
+        keywords: 'open start page',
+        disabled: tabs.onStart.value && topic.value === 'cpu',
+        run: () => {
+          tabs.show(null);
+          topic.value = 'cpu';
+        }
+      },
+      {
+        group: 'Tabs',
+        label: 'Next tab',
+        keys: ['Alt', 'PgDn'],
+        disabled: open.length === 0,
+        run: () => tabs.step(1)
+      },
+      {
+        group: 'Tabs',
+        label: 'Previous tab',
+        keys: ['Alt', 'PgUp'],
+        disabled: open.length === 0,
+        run: () => tabs.step(-1)
+      },
+      {
+        group: 'Tabs',
+        label: 'Close the tab',
+        disabled: active === null,
+        run: () => active !== null && tabs.close(active)
+      },
+      {
+        group: 'Tabs',
+        label: closed ? `Reopen the closed tab "${closed.name.value}"` : 'Reopen the closed tab',
+        keywords: 'undo close',
+        disabled: !closed,
+        run: () => tabs.reopen()
+      },
+      // A phone has no strip to type the name in.
+      ...(mode.value === 'phone'
+        ? []
+        : [
+            {
+              group: 'Tabs',
+              label: 'Rename the tab…',
+              disabled: active === null,
+              // The name's field takes the focus; the palette must not take it back as it closes.
+              moves: 'focus' as const,
+              run: () => {
+                tabs.renamingId.value = active;
+              }
+            }
+          ]),
+      ...open
+        .filter(({ id }) => id !== active)
+        .map((tab) => ({
+          group: 'Tabs',
+          label: `Go to the tab "${tab.name.value}" (${architectureLabel(tab.architecture)})`,
+          run: () => tabs.show(tab.id)
+        })),
+      ...tabs.recentPrograms.value.slice(0, RECENT_SHOWN).map((entry) => ({
+        group: 'Recent programs',
+        label: `Open "${entry.name}" (${architectureLabel(entry.architecture)})`,
+        run: () => openRecent(entry)
+      }))
+    ];
+  });
+}

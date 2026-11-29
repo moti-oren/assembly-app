@@ -45,6 +45,8 @@ export const useTabs = createGlobalState(() => {
   const blank = shallowRef(blankOf(architecture.value));
   /** Closed tabs that can come back as they were, the last closed at the end. */
   const closed = shallowRef<CpuSession[]>([]);
+  /** The tab whose name is being typed, if one is. */
+  const renamingId = ref<string | null>(null);
   /** Ids whose page is not to be kept: those of the tabs that were closed or replaced. */
   const gone = shallowRef<string[]>([]);
   /** The ids of the tabs in the order they were on show, the latest at the end. */
@@ -235,6 +237,7 @@ export const useTabs = createGlobalState(() => {
     onStart,
     closed,
     gone,
+    renamingId,
     recentPrograms,
     show,
     keep,

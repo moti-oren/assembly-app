@@ -5,10 +5,11 @@ import { TOPIC_CHOICES } from './topics';
 import { useFeedback } from './useFeedback';
 import { usePreferences } from './usePreferences';
 import { useSettings } from './useSettings';
+import { useTabCommands } from './useTabCommands';
 import { useTabs } from './useTabs';
 import { useTopic } from './useTopic';
 
-/** The palette commands every topic offers: another topic, the preferences, the settings and feedback. */
+/** The palette commands every topic offers: the tabs, another topic, the preferences, the settings and feedback. */
 export function useAppCommands(): ComputedRef<PaletteCommand[]> {
   const {
     architecture,
@@ -29,6 +30,7 @@ export function useAppCommands(): ComputedRef<PaletteCommand[]> {
   } = usePreferences();
   const settings = useSettings();
   const tabs = useTabs();
+  const tabCommands = useTabCommands();
   /** Where prediction mode asks, each with the words of its command. */
   const asksOn = [
     { on: predictStep, what: 'on a program step' },
@@ -39,6 +41,7 @@ export function useAppCommands(): ComputedRef<PaletteCommand[]> {
   const feedback = useFeedback();
 
   return computed<PaletteCommand[]>(() => [
+    ...tabCommands.value,
     ...TOPIC_CHOICES.filter((choice) => choice.id !== topic.value).map((choice) => ({
       group: 'Topics',
       // The word the activity bar shows, so the same topic is called one thing; its long name is

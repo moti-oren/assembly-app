@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref, useTemplateRef } from 'vue';
+import { nextTick, ref, useTemplateRef, watch } from 'vue';
 import { X } from '@lucide/vue';
 
 const props = defineProps<{
@@ -9,32 +9,42 @@ const props = defineProps<{
   active: boolean;
   /** Whether Tab stops at it; the arrows go on from there. */
   stop: boolean;
+  /** Whether its name is being typed, in its own place. */
+  renaming?: boolean;
 }>();
-const emit = defineEmits<{ select: []; close: []; rename: [name: string] }>();
+const emit = defineEmits<{
+  select: [];
+  close: [];
+  /** Asks for its name to be typed. */
+  rename: [];
+  /** The name typed, or null when it was given up. */
+  renamed: [name: string | null];
+}>();
 
 const button = useTemplateRef('button');
 const field = useTemplateRef('field');
 /** The name being typed, or null when none is. */
 const typed = ref<string | null>(null);
 
-/** Types a new name in the tab's own place; the start page has none to change. */
-function startRename(): void {
-  if (props.cpu === null) return;
-  typed.value = props.name;
-  void nextTick(() => {
-    field.value?.focus();
-    field.value?.select();
-  });
-}
+watch(
+  () => props.renaming,
+  (renaming) => {
+    if (!renaming) return;
+    typed.value = props.name;
+    void nextTick(() => {
+      field.value?.focus();
+      field.value?.select();
+    });
+  }
+);
 
 function endRename(keep: boolean, refocus: boolean): void {
   if (typed.value === null) return;
-  if (keep) emit('rename', typed.value);
+  const name = keep ? typed.value : null;
   typed.value = null;
+  emit('renamed', name);
   if (refocus) void nextTick(() => button.value?.focus());
 }
-
-defineExpose({ focus: () => button.value?.focus(), startRename });
 </script>
 
 <!-- One tab of the strip: its CPU and its name, and the button that closes it. -->
@@ -68,7 +78,7 @@ defineExpose({ focus: () => button.value?.focus(), startRename });
       :aria-current="active ? 'page' : undefined"
       :title="cpu === null ? undefined : `${name} (${cpu}): double-click to rename`"
       @click="emit('select')"
-      @dblclick="startRename"
+      @dblclick="emit('rename')"
     >
       <span v-if="cpu !== null" class="tab-cpu">{{ cpu }}</span>
       <span class="truncate">{{ name }}</span>

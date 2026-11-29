@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref, useTemplateRef, watch } from 'vue';
+import { nextTick, useTemplateRef, watch } from 'vue';
 import { Plus } from '@lucide/vue';
 import { architectureLabel } from '@/ui/architectures';
 import { movedTo, tabKeyAction } from '@/ui/tabKeys';
@@ -7,10 +7,9 @@ import { focusStage } from '@/ui/useStartPage';
 import { useTabs } from '@/ui/useTabs';
 import TabItem from './TabItem.vue';
 
-const { tabs, activeId, onStart, show, close, rename, leaveStart } = useTabs();
+const { tabs, activeId, onStart, renamingId, show, close, rename, leaveStart } = useTabs();
 
 const list = useTemplateRef('list');
-const items = ref<Record<string, InstanceType<typeof TabItem> | null>>({});
 
 const buttons = (): HTMLElement[] => [
   ...(list.value?.querySelectorAll<HTMLElement>('[data-tab]') ?? [])
@@ -31,6 +30,11 @@ function closeTab(id: string): void {
   if (held) focusActive();
 }
 
+function endRename(id: string, name: string | null): void {
+  if (renamingId.value === id) renamingId.value = null;
+  if (name !== null) rename(id, name);
+}
+
 function closeStart(): void {
   leaveStart();
   focusActive();
@@ -44,7 +48,7 @@ function onKeydown(event: KeyboardEvent): void {
   event.preventDefault();
   const tab = tabs.value[at];
   if (action === 'rename') {
-    if (tab) items.value[tab.id]?.startRename();
+    if (tab) renamingId.value = tab.id;
   } else if (action === 'close') {
     if (tab) closeTab(tab.id);
     else closeStart();
@@ -78,14 +82,15 @@ watch(
       <TabItem
         v-for="tab in tabs"
         :key="tab.id"
-        :ref="(item) => (items[tab.id] = item as InstanceType<typeof TabItem> | null)"
         :name="tab.name.value"
         :cpu="architectureLabel(tab.architecture)"
         :active="tab.id === activeId"
         :stop="tab.id === activeId"
+        :renaming="tab.id === renamingId"
         @select="show(tab.id)"
         @close="closeTab(tab.id)"
-        @rename="rename(tab.id, $event)"
+        @rename="renamingId = tab.id"
+        @renamed="endRename(tab.id, $event)"
       />
       <!-- The start page while there are tabs to go back to. -->
       <TabItem

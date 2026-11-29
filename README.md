@@ -2,8 +2,8 @@
 
 CPU Playground: build an instruction word by word, run it, and watch the registers, flags and
 memory change. It has three CPUs, chosen at the top of the page: the **8086**, **RISC-V** (RV32I
-with the M extension) and the **6502**. Each keeps its own program and history while another is
-on show.
+with the M extension) and the **6502**. Programs are open in tabs, each with a CPU and a history of
+its own.
 
 A second topic, **Logic**, shows the gates behind an operation the CPU just made: press **Gates**
 beside the ALU's result and the same bits appear in an adder, a row of gates or a shifter. A
@@ -125,11 +125,24 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
 
 ## Model
 
-- With no program, the app opens on a start page in place of the CPU: its mark, and **Open an
-  example**, **Write an instruction**, **Show the CPU** and **All commands**. The CPU takes its
-  place as soon as you begin an instruction, load a program, ask for it or change what its stage
-  shows, so it is in sight before anything runs. The start page does not come back in that visit.
-  A program from the last visit opens straight on its CPU, and a phone has no start page.
+- The app opens with no tabs, on a start page in place of the CPU: its mark, **Open an example**,
+  **Write an instruction**, **Show the CPU** and **All commands**, and under them **Recent**, the
+  programs you worked on before. The CPU takes the page's place, as a tab, as soon as you begin an
+  instruction, open a program, ask for it or change what its stage shows, so it is in sight before
+  anything runs. A phone has no start page; there an empty program lists the recent ones.
+- Each tab, in the strip over the right side, is a CPU with its own program, registers, memory and
+  history. The left column belongs to the tab on show, which its **Program** panel names; so do
+  the other topics. Examples, challenges, comparison tasks and shared links each open in a new tab
+  (or in an empty one), so nothing you wrote is replaced.
+- **+** opens the start page for another tab. A tab is closed with its **×**, a middle click or
+  **Delete**, with no question: its program stays in **Recent**, and **Reopen the closed tab** in
+  the command palette brings back any of the last five closed in this visit, history and all.
+  Double-click a tab or press **F2** to rename it. The arrows, Home and End move along the strip, and
+  **Alt+Page Up** / **Alt+Page Down** go from tab to tab wherever the focus is. On a phone the tabs
+  are a sheet, **Tabs** in the **⋯** menu.
+- The switch at the top shows the CPU of the tab. On the start page it chooses the CPU to begin
+  with, and on an empty tab it changes that tab's. Otherwise it goes to the last tab of the CPU
+  you press, or to the start page for it.
 - An instruction can run immediately (Enter) or be added to the program (Shift+Enter).
 - In the instruction box, the arrow keys move through the choices below it (Left/Right one at a time, Up/Down by row) and Enter picks the highlighted one. Once the box holds words or text, hold Alt to use the arrows this way; without Alt, Left and Right move between the words and through the text, and Up and Down go to the start and the end of the box. The row of keys under the box shows the ones that work at that moment.
 - An instruction can also be typed as it is written: a space or a comma picks the word typed so
@@ -163,13 +176,13 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
   holds from that run, such as a return address on the stack, naming the old place. The program
   panel says so, with a **Reset** to run it from the start. The command palette can edit the line
   that runs next, delete it, move it up or down, or add new lines above it.
-- The program of each CPU is remembered in the browser. After a reload it is back, started
-  afresh: registers, memory and the history are not kept.
+- The programs you worked on are remembered in the browser, the last twelve besides the open ones.
+  After a reload they are in **Recent**, and open afresh: registers, memory and the history are
+  not kept.
 - With every panel of the left column open, the program keeps about six of its lines in sight,
   and opening **History** folds the builder's choices away to make room.
 - Loading an example shows its name and what it demonstrates above the program lines, until you
-  edit the program. When it would replace a program of your own it asks first, since Undo cannot
-  bring that back; so do starting a challenge and loading a comparison task. An example that uses no device closes the I/O panel again, if a program had
+  edit the program. An example that uses no device closes the I/O panel again, if a program had
   opened it.
 - After a conditional jump, the **Cycle** card says why it was taken or not, with the values it
   tested: `Not taken: JGE jumps when SF = OF, but SF is 1 and OF is 0.`
@@ -366,8 +379,7 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
 - **Challenges** in the **More** menu at the top of the page (in the **⋯** menu on a phone), or **Open the challenges…**
   in the command palette, lists five small tasks for the CPU on show: set the overflow flag without
   the carry, multiply by ten with no multiply instruction, swap two registers with nothing to
-  spare, and others. **Start** replaces that CPU's program with the task's given lines, as an
-  example does.
+  spare, and others. **Start** opens the task's given lines in a new tab, as an example does.
 - A **Challenge** panel opens at the top of the sidebar with the task, what the program must do and
   what it must keep to (a number of lines, instructions it may not use). The given lines are locked, with a lock beside
   each in the program: they are not edited, moved or deleted, new lines go under them, and
@@ -376,9 +388,9 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
   on show is never touched and you can still step through your attempt. A task with given lines is
   run with other values in them too, so writing the answer down does not pass.
 - Under the list a line says where the program stands, and once it passes, how many lines it took
-  against par, with **Next challenge** to go on to the one after it. **Show a hint** gives a nudge, **Start over** brings the task back as it began, and
-  closing the panel (its button says **Leave the challenge**), or loading an example, leaves the
-  challenge. Solved challenges are ticked in
+  against par, with **Next challenge** to go on to the one after it. **Show a hint** gives a nudge, **Start over** brings the task back as it began in the same tab
+  (asking first when that would lose an attempt), and closing the panel (its button says **Leave
+  the challenge**) leaves the challenge. Solved challenges are ticked in
   the list with the fewest lines they took, and remembered between visits.
 
 ## Comparing the CPUs
@@ -391,7 +403,7 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
   in each row stands out. A paragraph says where the difference comes from: REP STOSB against a
   loop, a return address on the stack or in `ra`, a multiply instruction or none.
 - Each CPU's program is listed with its machine code and what it leaves behind. **Load into …**
-  replaces that CPU's program with it, as an example does, and switches to it.
+  opens it in a new tab, as an example does.
 
 ## Guessing before it runs
 
@@ -622,8 +634,7 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
 - The link carries the CPU and the program, nothing else: no registers, memory, history or device
   switches. The program is in the link itself (the part after `#`, which a browser never sends to
   the server), so nothing is uploaded and no account is needed.
-- Opening a link replaces the program that CPU holds and resets it. If you have another program
-  there, the app asks first; **Keep my program** leaves everything as it was.
+- A link opens its program in a new tab, and leaves everything else as it was.
 - A link that was cut short, or made by a newer version of the app, opens nothing and says so.
 
 ## Feedback
@@ -667,7 +678,7 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
 
 CPU Playground: בונים הוראה מילה אחר מילה, מריצים אותה, וצופים בשינויים ברגיסטרים, בדגלים
 ובזיכרון. יש בו שלושה מעבדים, שבוחרים ביניהם בראש העמוד: **8086**, **RISC-V** (RV32I עם הרחבת M)
-ו-**6502**. כל אחד שומר את התוכנית וההיסטוריה שלו בזמן שמעבד אחר מוצג.
+ו-**6502**. התוכניות פתוחות בטאבים, ולכל טאב מעבד והיסטוריה משלו.
 
 נושא שני, **Logic**, מציג את השערים שמאחורי פעולה שהמעבד ביצע זה עתה: לוחצים על **Gates** ליד
 תוצאת ה-ALU, ואותן סיביות מופיעות במחבר, בשורת שערים או במעגל הזזה. נושא שלישי, **Numbers**,
@@ -782,10 +793,22 @@ npm run verify:6502 # check the 6502 core against py65
 
 ## המודל
 
-- כשאין תוכנית, האפליקציה נפתחת במסך פתיחה במקום המעבד: הסמל שלה, ו-**Open an example**,
-  **Write an instruction**, **Show the CPU** ו-**All commands**. המעבד תופס את מקומו ברגע שמתחילים
-  הוראה, טוענים תוכנית, מבקשים אותו או משנים את מה שמוצג באזור שלו, כך שהוא גלוי לפני שמשהו רץ.
-  המסך לא חוזר באותו ביקור. תוכנית מהביקור הקודם נפתחת ישר במעבד שלה, ובטלפון אין מסך פתיחה.
+- האפליקציה נפתחת בלי טאבים, במסך פתיחה במקום המעבד: הסמל שלה, **Open an example**,
+  **Write an instruction**, **Show the CPU** ו-**All commands**, ומתחתיהם **Recent**, התוכניות
+  שעבדת עליהן קודם. המעבד תופס את מקום המסך, כטאב, ברגע שמתחילים הוראה, פותחים תוכנית, מבקשים
+  אותו או משנים את מה שמוצג באזור שלו, כך שהוא גלוי לפני שמשהו רץ. בטלפון אין מסך פתיחה, ותוכנית
+  ריקה מציגה שם את האחרונות.
+- כל טאב, בשורה שמעל הצד הימני, הוא מעבד עם תוכנית, רגיסטרים, זיכרון והיסטוריה משלו. העמודה
+  השמאלית שייכת לטאב המוצג, וחלונית **Program** נוקבת בשמו; כך גם הנושאים האחרים. דוגמאות,
+  אתגרים, משימות השוואה וקישורים משותפים נפתחים כל אחד בטאב חדש (או בטאב ריק), ולכן דבר ממה
+  שכתבת לא מוחלף.
+- **+** פותח את מסך הפתיחה לטאב נוסף. טאב נסגר ב-**×**, בלחיצה אמצעית או ב-**Delete**, בלי
+  שאלה: התוכנית שלו נשארת ב-**Recent**, ו-**Reopen the closed tab** בפלטת הפקודות מחזיר כל אחד
+  מחמשת האחרונים שנסגרו בביקור, כולל ההיסטוריה. לחיצה כפולה על טאב או **F2** משנים את שמו. החיצים,
+  Home ו-End נעים לאורך השורה, ו-**Alt+Page Up** / **Alt+Page Down** עוברים מטאב לטאב בכל מקום
+  שהמיקוד נמצא בו. בטלפון הטאבים הם גיליון, **Tabs** בתפריט **⋯**.
+- הבורר שבראש העמוד מציג את המעבד של הטאב. במסך הפתיחה הוא בוחר באיזה מעבד להתחיל, ובטאב ריק הוא
+  מחליף את המעבד שלו. אחרת הוא עובר לטאב האחרון של המעבד שנלחץ, או למסך הפתיחה שלו.
 - אפשר להריץ הוראה מיד (Enter) או להוסיף אותה לתוכנית (Shift+Enter).
 - בתיבת ההוראה, מקשי החיצים עוברים בין האפשרויות שמתחתיה (ימינה/שמאלה אחת-אחת, למעלה/למטה לפי שורות) ו-Enter בוחר את המסומנת. כשיש בתיבה מילים או טקסט, מחזיקים Alt כדי להשתמש בחיצים כך; בלי Alt, ימינה ושמאלה עוברים בין המילים ובתוך הטקסט, ולמעלה ולמטה מגיעים לתחילת התיבה ולסופה. שורת המקשים שמתחת לתיבה מציגה את המקשים שפועלים באותו רגע.
 - אפשר גם להקליד הוראה כמו שכותבים אותה: רווח או פסיק בוחרים את המילה שהוקלדה עד כה, כך ש-`mov ax 3`,
@@ -816,13 +839,11 @@ npm run verify:6502 # check the 6502 core against py65
   חזרה במחסנית, מצביע על המקום הישן. חלונית התוכנית אומרת זאת, עם **Reset** להרצה מההתחלה.
   פלטת הפקודות יכולה לערוך את השורה שתרוץ הבאה, למחוק אותה, להזיז אותה למעלה או למטה, או להוסיף
   שורות חדשות מעליה.
-- התוכנית של כל מעבד נשמרת בדפדפן. אחרי רענון היא חוזרת, במצב התחלתי: הרגיסטרים, הזיכרון
-  וההיסטוריה לא נשמרים.
+- התוכניות שעבדת עליהן נשמרות בדפדפן, שתים עשרה האחרונות מלבד הפתוחות. אחרי רענון הן ב-**Recent**,
+  ונפתחות במצב התחלתי: הרגיסטרים, הזיכרון וההיסטוריה לא נשמרים.
 - כשכל החלוניות בעמודה השמאלית פתוחות, התוכנית שומרת כשש משורותיה גלויות, ופתיחת **History**
   מקפלת את האפשרויות של הבנאי כדי לפנות מקום.
-- טעינת דוגמה מציגה את שמה ומה היא מדגימה מעל שורות התוכנית, עד שעורכים את התוכנית. כשהיא
-  מחליפה תוכנית שכתבת היא שואלת קודם, כי Undo לא יכול להחזיר אותה; כך גם התחלת אתגר וטעינת משימת
-  השוואה. דוגמה שלא משתמשת בהתקנים סוגרת שוב את חלונית ה-I/O, אם תוכנית היא שפתחה אותה.
+- טעינת דוגמה מציגה את שמה ומה היא מדגימה מעל שורות התוכנית, עד שעורכים את התוכנית. דוגמה שלא משתמשת בהתקנים סוגרת שוב את חלונית ה-I/O, אם תוכנית היא שפתחה אותה.
 - אחרי קפיצה מותנית, כרטיסיית **Cycle** אומרת למה היא נלקחה או לא, עם הערכים שנבדקו:
   `Not taken: JGE jumps when SF = OF, but SF is 1 and OF is 0.`
 - רגיסטר שההוראה האחרונה שינתה ממולא בענבר. רגיסטר שהיא כתבה אליו את הערך שכבר היה בו מוקף
@@ -997,8 +1018,8 @@ npm run verify:6502 # check the 6502 core against py65
 
 - **Challenges** בתפריט **More** בראש העמוד (בטלפון: בתפריט **⋯**), או **Open the challenges…** בפלטת הפקודות, מציג
   חמש משימות קטנות למעבד שעל המסך: להדליק את דגל ה-overflow בלי ה-carry, להכפיל בעשר בלי הוראת
-  כפל, להחליף שני רגיסטרים בלי מקום נוסף, ועוד. **Start** מחליף את התוכנית של אותו מעבד בשורות
-  הנתונות של המשימה, כמו דוגמה.
+  כפל, להחליף שני רגיסטרים בלי מקום נוסף, ועוד. **Start** פותח את השורות הנתונות של המשימה
+  בטאב חדש, כמו דוגמה.
 - חלונית **Challenge** נפתחת בראש סרגל הצד עם המשימה, מה שהתוכנית צריכה לעשות ובמה היא צריכה
   לעמוד (מספר שורות, הוראות שאסור להשתמש בהן). השורות הנתונות נעולות, עם מנעול ליד כל אחת
   בתוכנית: אי אפשר לערוך, להזיז או למחוק אותן, שורות חדשות נכנסות מתחתיהן, וניקוי התוכנית
@@ -1006,8 +1027,8 @@ npm run verify:6502 # check the 6502 core against py65
   מורצת מחדש על מעבד משלה אחרי כל עריכה, כך שהמעבד שעל המסך לא משתנה ואפשר להמשיך לצעוד בניסיון
   שלכם. משימה עם שורות נתונות מורצת גם עם ערכים אחרים בהן, כך שכתיבת התשובה ישירות לא עוברת.
 - מתחת לרשימה שורה אומרת איפה התוכנית עומדת, וכשהיא עוברת, כמה שורות היא לקחה ביחס ל-par.
-  כשהתוכנית עוברת, **Next challenge** עובר לאתגר הבא. **Show a hint** נותן רמז, **Start over** מחזיר את המשימה למצב ההתחלתי, וסגירת החלונית (הכפתור
-  שלה אומר **Leave the challenge**), או טעינת דוגמה, עוזבת את האתגר. אתגרים שנפתרו מסומנים ברשימה עם מספר השורות הקטן ביותר שלקחו, ונשמרים
+  כשהתוכנית עוברת, **Next challenge** עובר לאתגר הבא. **Show a hint** נותן רמז, **Start over** מחזיר את המשימה למצב ההתחלתי באותו טאב (ושואל קודם
+  כשזה יאבד ניסיון), וסגירת החלונית (הכפתור שלה אומר **Leave the challenge**) עוזבת את האתגר. אתגרים שנפתרו מסומנים ברשימה עם מספר השורות הקטן ביותר שלקחו, ונשמרים
   בין ביקורים.
 
 ## השוואת המעבדים
@@ -1019,8 +1040,8 @@ npm run verify:6502 # check the 6502 core against py65
   הבתים שהיא כותבת לזיכרון (כולל המחסנית), ובמקרה של ה-6502 גם את מחזורי השעון. הקטן ביותר בכל
   שורה בולט. פסקה מסבירה מאין ההבדל: REP STOSB מול לולאה, כתובת חזרה במחסנית או ב-`ra`, הוראת
   כפל או היעדרה.
-- התוכנית של כל מעבד מוצגת עם קוד המכונה שלה ועם מה שהיא משאירה אחריה. **Load into …** מחליף
-  בה את התוכנית של אותו מעבד, כמו דוגמה, ועובר אליו.
+- התוכנית של כל מעבד מוצגת עם קוד המכונה שלה ועם מה שהיא משאירה אחריה. **Load into …** פותח
+  אותה בטאב חדש, כמו דוגמה.
 
 ## ניחוש לפני ההרצה
 
@@ -1224,8 +1245,7 @@ npm run verify:6502 # check the 6502 core against py65
 - הקישור נושא את המעבד ואת התוכנית בלבד: בלי אוגרים, זיכרון, היסטוריה או מתגי ההתקנים. התוכנית
   נמצאת בקישור עצמו (החלק שאחרי `#`, שהדפדפן לעולם אינו שולח לשרת), כך ששום דבר אינו מועלה ואין
   צורך בחשבון.
-- פתיחת קישור מחליפה את התוכנית של אותו מעבד ומאפסת אותו. אם יש לך שם תוכנית אחרת, האפליקציה
-  שואלת קודם; **Keep my program** משאיר הכול כפי שהיה.
+- קישור פותח את התוכנית שלו בטאב חדש, ומשאיר את כל השאר כפי שהיה.
 - קישור שנקטע בדרך, או שנוצר בגרסה חדשה יותר של האפליקציה, אינו פותח דבר ואומר זאת.
 
 ## משוב
