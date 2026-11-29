@@ -110,7 +110,9 @@ const {
   askReset,
   runAgain,
   confirmReset,
-  clearProgram
+  clearProgram,
+  focusBuilder,
+  leaveStart
 } = useWorkbench(controls, {
   aluLink: rv32AluLink,
   numberLink: rv32NumberLink,
@@ -120,6 +122,7 @@ const {
   usesDevices: rv32UsesDevices,
   // The timing is the chart's own, worked out once for both.
   soundOf: () => rv32Sounds(history.value, state, pipeline.shown.value ? timing.value : null),
+  stage: () => [pipeline.shown.value],
   commands: () => [...pipeline.commands(), ...challenge.commands.value],
   page
 });
@@ -244,6 +247,7 @@ followBuilder(draft);
           :editing="editing"
           :replace="cpu.replaceEditedLine"
           @cancel-edit="cpu.editLine(null)"
+          @begin="leaveStart"
           @draft="draft = $event?.[0] ?? null"
         />
       </template>
@@ -286,7 +290,14 @@ followBuilder(draft);
       </template>
     </SidebarColumn>
 
-    <StageColumn class="workbench-pane" data-pane="stage" :keys="rightKeys">
+    <StageColumn
+      class="workbench-pane"
+      data-pane="stage"
+      :keys="rightKeys"
+      @examples="examplesOpen = true"
+      @write="focusBuilder"
+      @commands="paletteOpen = true"
+    >
       <template #cpu>
         <Rv32Diagram
           :state="state"

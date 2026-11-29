@@ -16,6 +16,7 @@ import { CPU_VIEW_LABELS, usePreferences } from './usePreferences';
 import type { SidebarKey } from './sidebarLayout';
 import { useLayoutMode } from './useLayoutMode';
 import { useSidebarLayout } from './useSidebarLayout';
+import { useStartPage } from './useStartPage';
 import { useTopic } from './useTopic';
 import { useWorkbenchView } from './useWorkbenchView';
 
@@ -67,6 +68,7 @@ export function useCommands(
   const share = useShare();
   const mode = useLayoutMode();
   const { view, drawerOpen } = useWorkbenchView();
+  const startPage = useStartPage();
   const { history, program, insertAt, future, finished, speed, running, nextLine } = cpu;
   const { historyShown, bytesShown, devicesShown, stackShown, challengeShown } = panels;
   const hasLastAccess = computed(page.hasLastAccess);
@@ -179,6 +181,12 @@ export function useCommands(
         historyShown.value = !historyShown.value;
       }
     },
+    ...(startPage.shown.value
+      ? [
+          // The stage takes the focus; the palette must not take it back as it closes.
+          { group: 'CPU', label: 'Show the CPU', moves: 'focus' as const, run: startPage.showCpu }
+        ]
+      : []),
     { group: 'CPU', label: 'Reset the CPU and clear the history', run: page.askReset },
     {
       group: 'CPU',

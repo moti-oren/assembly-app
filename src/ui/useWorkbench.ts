@@ -11,7 +11,9 @@ import type { CpuControls } from './useCpu';
 import { useCpuReset } from './useCpuReset';
 import { usePanelColumns } from './usePanelOrder';
 import { usePanels, type UsesDevices } from './usePanels';
+import { usePreferences } from './usePreferences';
 import { useSidebarLayout } from './useSidebarLayout';
+import { useStartPage, useStartPageEnd } from './useStartPage';
 import { useSoundEffects, type SoundOf } from './useSoundEffects';
 import { useTransportKeys } from './useTransportKeys';
 import { useWorkbenchView } from './useWorkbenchView';
@@ -49,6 +51,8 @@ export interface WorkbenchHooks<Instruction, Record extends ExecutionRecord> {
    * Asked on every step, so it must not work the control unit out.
    */
   controlUnavailable: (record: Record) => string | null;
+  /** The switches of the architecture's own stage; changing one leaves the start page. */
+  stage?: () => readonly unknown[];
   /** Palette commands for the architecture's own panels, labelled for the current state. */
   commands?: () => PaletteCommand[];
 }
@@ -97,6 +101,37 @@ export function useWorkbench<
     return record ? hooks.controlUnavailable(record) : undefined;
   });
 
+  // What a CPU holds, and any change to what its stage shows, is there to be seen.
+  const startPage = useStartPage();
+  const { cpuView, registerBits } = usePreferences();
+  useStartPageEnd(
+    () => cpu.program.value.length > 0 || cpu.history.value.length > 0,
+    () => [
+      panels.devicesShown.value,
+      panels.stackShown.value,
+      cpuView.value,
+      registerBits.value,
+      ...(hooks.stage?.() ?? [])
+    ]
+  );
+
+  /**
+   * A builder out of sight or collapsed is brought back first; its input can only take focus
+   * once it is drawn.
+   */
+  function focusBuilder(): void {
+    show('code');
+    sidebar.expand('builder');
+    void nextTick(hooks.page.focusBuilder);
+  }
+
+  /** On a phone the memory is a view of its own, and the start page may still be over it. */
+  function inMemory(action: () => void): void {
+    startPage.leave();
+    show('memory');
+    void nextTick(action);
+  }
+
   const commands = useCommands(
     cpu,
     panels,
@@ -106,26 +141,10 @@ export function useWorkbench<
       hasNumbers: () => numberLink.value !== null && hasNumbers(numberLink.value),
       hasRegisters: () => registerLink.value !== null && hasRegisters(registerLink.value),
       hasControl: () => controlUnavailable.value === null,
-      // A builder out of sight or collapsed is brought back first; its input can only take
-      // focus once it is drawn.
-      focusBuilder: () => {
-        show('code');
-        sidebar.expand('builder');
-        void nextTick(hooks.page.focusBuilder);
-      },
-      // On a phone the memory is a view of its own, which may not be the one on show.
-      showStackTop: () => {
-        show('memory');
-        void nextTick(hooks.page.showStackTop);
-      },
-      showLastAccess: () => {
-        show('memory');
-        void nextTick(hooks.page.showLastAccess);
-      },
-      showMemoryPlace: (label) => {
-        show('memory');
-        void nextTick(() => hooks.page.showMemoryPlace(label));
-      },
+      focusBuilder,
+      showStackTop: () => inMemory(hooks.page.showStackTop),
+      showLastAccess: () => inMemory(hooks.page.showLastAccess),
+      showMemoryPlace: (label) => inMemory(() => hooks.page.showMemoryPlace(label)),
       askClearProgram: () => {
         clearAsked.value = true;
       },
@@ -175,6 +194,8 @@ export function useWorkbench<
     askReset,
     runAgain,
     confirmReset,
-    clearProgram
+    clearProgram,
+    focusBuilder,
+    leaveStart: startPage.leave
   };
 }

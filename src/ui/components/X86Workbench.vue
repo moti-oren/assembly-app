@@ -108,7 +108,9 @@ const {
   askReset,
   runAgain,
   confirmReset,
-  clearProgram
+  clearProgram,
+  focusBuilder,
+  leaveStart
 } = useWorkbench(controls, {
   aluLink: x86AluLink,
   numberLink: x86NumberLink,
@@ -240,6 +242,7 @@ followBuilder(draft);
           :editing="editing"
           :replace="cpu.replaceEditedLine"
           @cancel-edit="cpu.editLine(null)"
+          @begin="leaveStart"
           @draft="draft = $event?.[0] ?? null"
         />
       </template>
@@ -281,7 +284,14 @@ followBuilder(draft);
       </template>
     </SidebarColumn>
 
-    <StageColumn class="workbench-pane" data-pane="stage" :keys="rightKeys">
+    <StageColumn
+      class="workbench-pane"
+      data-pane="stage"
+      :keys="rightKeys"
+      @examples="examplesOpen = true"
+      @write="focusBuilder"
+      @commands="paletteOpen = true"
+    >
       <template #cpu>
         <CpuDiagram
           :state="state"

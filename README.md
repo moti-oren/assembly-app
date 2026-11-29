@@ -125,6 +125,11 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
 
 ## Model
 
+- With no program, the app opens on a start page in place of the CPU: its mark, and **Open an
+  example**, **Write an instruction**, **Show the CPU** and **All commands**. The CPU takes its
+  place as soon as you begin an instruction, load a program, ask for it or change what its stage
+  shows, so it is in sight before anything runs. The start page does not come back in that visit.
+  A program from the last visit opens straight on its CPU, and a phone has no start page.
 - An instruction can run immediately (Enter) or be added to the program (Shift+Enter).
 - In the instruction box, the arrow keys move through the choices below it (Left/Right one at a time, Up/Down by row) and Enter picks the highlighted one. Once the box holds words or text, hold Alt to use the arrows this way; without Alt, Left and Right move between the words and through the text, and Up and Down go to the start and the end of the box. The row of keys under the box shows the ones that work at that moment.
 - An instruction can also be typed as it is written: a space or a comma picks the word typed so
@@ -777,6 +782,10 @@ npm run verify:6502 # check the 6502 core against py65
 
 ## המודל
 
+- כשאין תוכנית, האפליקציה נפתחת במסך פתיחה במקום המעבד: הסמל שלה, ו-**Open an example**,
+  **Write an instruction**, **Show the CPU** ו-**All commands**. המעבד תופס את מקומו ברגע שמתחילים
+  הוראה, טוענים תוכנית, מבקשים אותו או משנים את מה שמוצג באזור שלו, כך שהוא גלוי לפני שמשהו רץ.
+  המסך לא חוזר באותו ביקור. תוכנית מהביקור הקודם נפתחת ישר במעבד שלה, ובטלפון אין מסך פתיחה.
 - אפשר להריץ הוראה מיד (Enter) או להוסיף אותה לתוכנית (Shift+Enter).
 - בתיבת ההוראה, מקשי החיצים עוברים בין האפשרויות שמתחתיה (ימינה/שמאלה אחת-אחת, למעלה/למטה לפי שורות) ו-Enter בוחר את המסומנת. כשיש בתיבה מילים או טקסט, מחזיקים Alt כדי להשתמש בחיצים כך; בלי Alt, ימינה ושמאלה עוברים בין המילים ובתוך הטקסט, ולמעלה ולמטה מגיעים לתחילת התיבה ולסופה. שורת המקשים שמתחת לתיבה מציגה את המקשים שפועלים באותו רגע.
 - אפשר גם להקליד הוראה כמו שכותבים אותה: רווח או פסיק בוחרים את המילה שהוקלדה עד כה, כך ש-`mov ax 3`,

@@ -1,21 +1,61 @@
 <script setup lang="ts">
 import { phoneViewOf, type StageKey } from '@/ui/stagePanels';
+import { focusStage, useStartPage } from '@/ui/useStartPage';
+import StartPage from './StartPage.vue';
 
 /**
  * The stage's panels, one under the other in a fixed order; unlike the sidebar, not movable.
- * Each is marked with the view a phone shows it in.
+ * Each is marked with the view a phone shows it in. Until there is something to watch, the start
+ * page stands in their place.
  */
 defineProps<{
   keys: StageKey[];
 }>();
 
+const emit = defineEmits<{
+  /** From the start page: asks for the examples, the builder or the command palette. */
+  examples: [];
+  write: [];
+  commands: [];
+}>();
+
 defineSlots<Record<StageKey, () => unknown>>();
+
+const { shown: startShown, showCpu } = useStartPage();
+/** Whether the panels come in place of the start page, and so fade in. */
+const opened = startShown.value;
+
+/** Opens a menu or dialog over the start page. */
+function openOver(what: 'examples' | 'commands'): void {
+  focusStage();
+  if (what === 'examples') emit('examples');
+  else emit('commands');
+}
 </script>
 
 <template>
   <!-- A landmark of its own, so a screen reader can go straight to the CPU and its memory. -->
-  <section class="flex min-w-0 flex-col" aria-label="The CPU, its memory and devices">
-    <div v-for="key in keys" :key="key" class="min-w-0 shrink-0" :data-in-view="phoneViewOf(key)">
+  <section
+    class="flex min-w-0 flex-col outline-none"
+    tabindex="-1"
+    :aria-label="startShown ? 'Start' : 'The CPU, its memory and devices'"
+  >
+    <StartPage
+      v-if="startShown"
+      @examples="openOver('examples')"
+      @write="emit('write')"
+      @commands="openOver('commands')"
+      @cpu="showCpu"
+    />
+    <!-- Kept mounted behind the start page, so the first word typed only has to show them. -->
+    <div
+      v-for="key in keys"
+      v-show="!startShown"
+      :key="key"
+      class="min-w-0 shrink-0"
+      :class="{ 'panel-arrive': opened }"
+      :data-in-view="phoneViewOf(key)"
+    >
       <slot :name="key" />
     </div>
   </section>

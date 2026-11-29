@@ -1,14 +1,22 @@
 <script setup lang="ts">
 import { MessageSquare, Settings } from '@lucide/vue';
-import { TOPIC_CHOICES } from '@/ui/topics';
+import { TOPIC_CHOICES, type TopicId } from '@/ui/topics';
 import { useFeedback } from '@/ui/useFeedback';
 import { useSettings } from '@/ui/useSettings';
+import { useStartPage } from '@/ui/useStartPage';
 import { useTopic } from '@/ui/useTopic';
 import TopicIcon from './TopicIcon.vue';
 
 const { topic } = useTopic();
 const feedback = useFeedback();
 const settings = useSettings();
+const startPage = useStartPage();
+
+/** The CPU's own button opens the CPU from the start page, where its topic is already on show. */
+function goTo(id: TopicId): void {
+  startPage.leave();
+  topic.value = id;
+}
 </script>
 
 <!--
@@ -26,7 +34,7 @@ const settings = useSettings();
         class="activity-item"
         :title="choice.title"
         :aria-current="topic === choice.id ? 'page' : undefined"
-        @click="topic = choice.id"
+        @click="goTo(choice.id)"
       >
         <TopicIcon :topic="choice.id" />
         <span>{{ choice.label }}</span>

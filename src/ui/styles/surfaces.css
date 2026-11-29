@@ -42,6 +42,22 @@
   :root[data-motion='reduced'] .workbench {
     animation: none;
   }
+  /* What fills the stage before there is anything to watch, in its middle (StartPage.vue). */
+  .start-page {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+  /* The panels that take its place come in as a page does. */
+  .panel-arrive {
+    animation: page-arrive var(--motion-enter) ease-out;
+  }
+  :root[data-motion='reduced'] .panel-arrive {
+    animation: none;
+  }
   /* --pane is the pane's own surface, for whatever must cover it (a panel being dragged). */
   .workbench-pane {
     --pane: var(--page);

@@ -65,6 +65,45 @@
     );
   }
 
+  /* The mark of the start page: large, and faint as an editor's own with no file open. */
+  .start-mark {
+    --die-u: 0.25rem;
+    --die-lid: var(--muted);
+    --die-lid-foreground: color-mix(in oklch, var(--muted-foreground) 55%, var(--muted));
+    --die-pin: var(--border);
+    font-size: calc(8 * var(--die-u));
+  }
+  /* A way to start, as quiet as the mark until it is pointed at. */
+  .start-row {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2rem;
+    border-radius: var(--radius-md);
+    padding-inline: 0.625rem;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    text-align: left;
+    outline: none;
+  }
+  .start-row svg {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+  }
+  .start-row:hover {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+  .start-row:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
+  }
+  @media (pointer: coarse) {
+    .start-row {
+      min-height: 2.75rem;
+    }
+  }
+
   /*
    * A choice between a few views. The thumb under the chosen one slides to it: the group sets
    * --segments (how many) and --active (which, from 0).
