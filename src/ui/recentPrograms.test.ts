@@ -4,6 +4,7 @@ import { RV32 } from '@/core/rv32/architecture';
 import { X86 } from '@/core/x86/architecture';
 import { programKey, serializeProgram } from './programStorage';
 import {
+  linesText,
   loadRecent,
   offered,
   readRecent,
@@ -116,6 +117,21 @@ describe('withoutRecent and offered', () => {
     const list = [entry('a', line(1)), entry('b', line(2))];
     expect(ids(withoutRecent(list, 'a'))).toEqual(['b']);
     expect(ids(offered(list, new Set(['b'])))).toEqual(['a']);
+  });
+});
+
+describe('offered', () => {
+  it('offers one of two that say the same, the later', () => {
+    const list = [entry('a', line(1)), entry('b', line(2)), entry('c', line(1))];
+    expect(ids(offered(list, none))).toEqual(['a', 'b']);
+    expect(ids(offered(list, new Set(['a'])))).toEqual(['b', 'c']);
+  });
+});
+
+describe('linesText', () => {
+  it('counts the lines', () => {
+    expect(linesText(entry('a', line(1)))).toBe('1 line');
+    expect(linesText(entry('a', example(0)))).toBe(`${X86.examples[0]!.program.length} lines`);
   });
 });
 

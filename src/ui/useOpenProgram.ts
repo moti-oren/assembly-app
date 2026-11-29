@@ -9,6 +9,7 @@ import { analytics } from './analyticsClient';
 import type { ArchitectureId } from './architectures';
 import { checkProgram, type CheckedProgram } from './checkedProgram';
 import { serializeProgram } from './programStorage';
+import type { RecentProgram } from './recentPrograms';
 import { useTabs, type OpenedProgram } from './useTabs';
 import { useTopic } from './useTopic';
 
@@ -71,5 +72,11 @@ export function useOpenProgram() {
     analytics.track({ name: 'challenge-started', architecture: id, challenge: challengeId });
   }
 
-  return { openExample, openSolution, openShared, openChallenge };
+  /** One of the programs worked on before. */
+  function openRecent(entry: RecentProgram): void {
+    tabs.openRecent(entry);
+    topic.value = 'cpu';
+  }
+
+  return { openRecent, openExample, openSolution, openShared, openChallenge };
 }

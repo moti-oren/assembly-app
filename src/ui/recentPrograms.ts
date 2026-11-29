@@ -16,8 +16,9 @@ export interface RecentProgram {
   challenge: string | null;
 }
 
-/** How many programs that are not open are kept. */
+/** How many programs that are not open are kept, and how many a short list shows. */
 export const RECENT_LIMIT = 12;
+export const RECENT_SHOWN = 5;
 
 /** What a program is called that an older version of the app kept, which named none. */
 const MIGRATED_NAME = 'Program from last time';
@@ -58,6 +59,15 @@ export function readRecent(raw: string | null): RecentProgram[] {
   }
 }
 
+/** Whether two entries hold the same lines of the same CPU, for the same challenge. */
+function sameWork(one: RecentProgram, other: RecentProgram): boolean {
+  return (
+    one.architecture === other.architecture &&
+    one.program === other.program &&
+    one.challenge === other.challenge
+  );
+}
+
 /** Keeps the open programs, and as many of the others as there is room for. */
 function capped(list: readonly RecentProgram[], open: ReadonlySet<string>): RecentProgram[] {
   let closed = 0;
@@ -73,12 +83,8 @@ export function withRecent(
   entry: RecentProgram,
   open: ReadonlySet<string>
 ): RecentProgram[] {
-  const same = (other: RecentProgram): boolean =>
-    other.architecture === entry.architecture &&
-    other.program === entry.program &&
-    other.challenge === entry.challenge;
   const others = list.filter(
-    (other) => other.id !== entry.id && (open.has(other.id) || !same(other))
+    (other) => other.id !== entry.id && (open.has(other.id) || !sameWork(other, entry))
   );
   return capped([entry, ...others], open);
 }
@@ -87,12 +93,22 @@ export function withoutRecent(list: readonly RecentProgram[], id: string): Recen
   return list.filter((entry) => entry.id !== id);
 }
 
-/** What is offered to open: the programs that are not open already, the latest first. */
+/**
+ * What is offered to open: the programs that are not open already, the latest first. Two that were
+ * open together may have come to say the same; only the later is offered.
+ */
 export function offered(
   list: readonly RecentProgram[],
   open: ReadonlySet<string>
 ): RecentProgram[] {
-  return list.filter(({ id }) => !open.has(id));
+  const closed = list.filter(({ id }) => !open.has(id));
+  return closed.filter((entry, at) => closed.findIndex((other) => sameWork(other, entry)) === at);
+}
+
+/** How long a program is, in words: `4 lines`. */
+export function linesText({ program }: RecentProgram): string {
+  const lines = (JSON.parse(program) as unknown[]).length;
+  return lines === 1 ? '1 line' : `${lines} lines`;
 }
 
 /** The programs an older version kept, one for each architecture, with its challenge. */

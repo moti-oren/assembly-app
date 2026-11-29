@@ -2,6 +2,7 @@
 import { BookOpen, Cpu, PencilLine, Search } from '@lucide/vue';
 import { Kbd } from '@/components/ui/kbd';
 import { isApple } from '@/ui/platform';
+import RecentPrograms from './RecentPrograms.vue';
 
 defineEmits<{
   /** Asks for the examples menu. */
@@ -28,7 +29,7 @@ const shortcut = isApple ? '⌘K' : 'Ctrl K';
     <p class="mt-3 text-lg font-semibold tracking-tight text-muted-foreground" aria-hidden="true">
       CPU Playground
     </p>
-    <div class="mt-5 flex w-60 flex-col">
+    <div class="mt-5 flex w-80 max-w-full flex-col">
       <button type="button" class="start-row" @click="$emit('examples')">
         <BookOpen aria-hidden="true" />
         Open an example
@@ -53,5 +54,6 @@ const shortcut = isApple ? '⌘K' : 'Ctrl K';
         <Kbd class="ml-auto touch:hidden">{{ shortcut }}</Kbd>
       </button>
     </div>
+    <RecentPrograms class="mt-5 w-80 max-w-full" />
   </div>
 </template>

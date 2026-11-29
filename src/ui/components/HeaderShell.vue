@@ -1,6 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { ArrowRightLeft, Ellipsis, MessageSquare, Search, Settings } from '@lucide/vue';
+import { computed, ref } from 'vue';
+import {
+  ArrowRightLeft,
+  Ellipsis,
+  MessageSquare,
+  PanelsTopLeft,
+  Search,
+  Settings
+} from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/ui/kbd';
 import { isApple } from '@/ui/platform';
@@ -8,8 +15,10 @@ import { TOPIC_CHOICES, type TopicId } from '@/ui/topics';
 import { useFeedback } from '@/ui/useFeedback';
 import { useLayoutMode } from '@/ui/useLayoutMode';
 import { useSettings } from '@/ui/useSettings';
+import { useTabs } from '@/ui/useTabs';
 import { useTopic } from '@/ui/useTopic';
 import BottomSheet from './BottomSheet.vue';
+import SheetTabs from './SheetTabs.vue';
 
 defineProps<{
   /** Two letters on the chip beside the name: what is on show. */
@@ -30,6 +39,8 @@ const compact = computed(() => mode.value !== 'desktop');
 const { topic } = useTopic();
 const feedback = useFeedback();
 const settings = useSettings();
+const { tabs } = useTabs();
+const tabsOpen = ref(false);
 
 /** The palette opens with Cmd+K on Apple keyboards, Ctrl+K elsewhere. */
 const shortcut = isApple ? '⌘K' : 'Ctrl K';
@@ -42,6 +53,11 @@ function goTo(id: TopicId): void {
 function feedbackFromMenu(): void {
   menuOpen.value = false;
   feedback.open.value = true;
+}
+
+function tabsFromMenu(): void {
+  menuOpen.value = false;
+  tabsOpen.value = true;
 }
 
 /** From the menu's sheet, which closes first: the settings are a dialog of their own. */
@@ -123,6 +139,20 @@ function settingsFromMenu(): void {
           </Button>
           <BottomSheet v-model:open="menuOpen" title="Menu" :description="menuLabel">
             <div>
+              <!-- A phone has no strip of tabs: they are a sheet of their own. -->
+              <button
+                v-if="mode === 'phone'"
+                type="button"
+                class="sheet-row"
+                aria-haspopup="dialog"
+                @click="tabsFromMenu"
+              >
+                <PanelsTopLeft aria-hidden="true" />
+                Tabs
+                <span class="text-muted-foreground">{{
+                  tabs.length > 0 ? `· ${tabs.length} open` : '· new and recent'
+                }}</span>
+              </button>
               <!-- There is no activity bar below a desktop: the topics are here. -->
               <button
                 v-for="choice in TOPIC_CHOICES.filter((each) => each.id !== topic)"
@@ -155,6 +185,7 @@ function settingsFromMenu(): void {
             </div>
             <slot name="menu" />
           </BottomSheet>
+          <SheetTabs v-model:open="tabsOpen" />
         </template>
       </div>
     </div>

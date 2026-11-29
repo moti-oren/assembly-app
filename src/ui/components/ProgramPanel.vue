@@ -16,11 +16,13 @@ import {
 import { Kbd, KbdGroup } from '@/components/ui/kbd';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { CodePlace, LineCode } from '@/ui/programCode';
+import { useLayoutMode } from '@/ui/useLayoutMode';
 import { usePreferences } from '@/ui/usePreferences';
 import { lineMoveOf, rowAfterRemove } from '@/ui/programKeys';
 import { canMove, moveRefusal } from '@/ui/programLock';
 import type { ProgramSource } from '@/ui/useProgramLines';
 import ProgramLineActions from './ProgramLineActions.vue';
+import RecentPrograms from './RecentPrograms.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -91,6 +93,7 @@ const list = ref<HTMLElement | null>(null);
 /** Where the IP marker sits inside the list; it slides there instead of jumping. */
 const marker = ref<{ top: number; height: number } | null>(null);
 
+const mode = useLayoutMode();
 const { calm } = usePreferences();
 
 function placeMarker(): void {
@@ -418,6 +421,12 @@ function machineCode(index: number): string {
           >start from an example</Button
         >.
       </p>
+      <!-- Off a phone the start page lists them, beside the empty program. -->
+      <RecentPrograms
+        v-if="program.length === 0 && mode === 'phone'"
+        class="mt-4"
+        row-class="sheet-row"
+      />
     </CardContent>
   </Card>
 </template>
