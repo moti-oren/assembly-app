@@ -1,18 +1,10 @@
-import { MOS6502 } from '@/core/mos6502/architecture';
-import type { Instruction as Mos6502Instruction } from '@/core/mos6502/instructions';
-import { RV32 } from '@/core/rv32/architecture';
-import type { Instruction as Rv32Instruction } from '@/core/rv32/instructions';
 import type { ProgramInstruction } from '@/core/shared/program';
-import { X86 } from '@/core/x86/architecture';
-import type { Instruction as X86Instruction } from '@/core/x86/instructions';
 import { isArchitectureId, type ArchitectureId } from './architectures';
-import { parseProgram, serializeProgram } from './programStorage';
+import { checkProgram, type CheckedProgram } from './checkedProgram';
+import { serializeProgram } from './programStorage';
 
 /** A program as a link carries it: the CPU it was written for, and its lines. */
-export type SharedProgram =
-  | { id: 'x86'; program: X86Instruction[] }
-  | { id: 'rv32'; program: Rv32Instruction[] }
-  | { id: 'mos6502'; program: Mos6502Instruction[] };
+export type SharedProgram = CheckedProgram;
 
 /** Why a share link gave no program: it is damaged, or a newer version of the app made it. */
 export type ShareProblem = 'invalid' | 'newer';
@@ -90,17 +82,6 @@ export function isShareHash(hash: string): boolean {
   return hash.replace(/^#/, '').startsWith(PREFIX);
 }
 
-/** The program as its own CPU accepts it, or null: a link is no more trusted than storage is. */
-function accepted(id: ArchitectureId, raw: string): SharedProgram | null {
-  const shared: SharedProgram =
-    id === 'x86'
-      ? { id, program: parseProgram(raw, X86.isValid) }
-      : id === 'rv32'
-        ? { id, program: parseProgram(raw, RV32.isValid) }
-        : { id, program: parseProgram(raw, MOS6502.isValid) };
-  return shared.program.length > 0 ? shared : null;
-}
-
 /** Reads a fragment back: its program, why it has none, or null when it is no share link. */
 export async function decodeShare(hash: string): Promise<SharedProgram | ShareProblem | null> {
   if (!isShareHash(hash)) return null;
@@ -116,7 +97,8 @@ export async function decodeShare(hash: string): Promise<SharedProgram | SharePr
       version === '1'
         ? await through(bytes, new DecompressionStream('deflate-raw'), JSON_LIMIT)
         : bytes;
-    return accepted(id, new TextDecoder().decode(json)) ?? 'invalid';
+    // A link is no more trusted than storage is.
+    return checkProgram(id, new TextDecoder().decode(json)) ?? 'invalid';
   } catch {
     // Not base64, not deflate, or more than a program: nothing of it is used.
     return 'invalid';
