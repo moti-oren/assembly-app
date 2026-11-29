@@ -1,9 +1,9 @@
 # assembly-app
 
 CPU Playground: build an instruction word by word, run it, and watch the registers, flags and
-memory change. It has three CPUs, chosen at the top of the page: the **8086**, **RISC-V** (RV32I
-with the M extension) and the **6502**. Programs are open in tabs, each with a CPU and a history of
-its own.
+memory change. It has three CPUs, chosen on the start page or in the settings: the **8086**,
+**RISC-V** (RV32I with the M extension) and the **6502**. Programs are open in tabs, each with a CPU
+and a history of its own.
 
 A second topic, **Logic**, shows the gates behind an operation the CPU just made: press **Gates**
 beside the ALU's result and the same bits appear in an adder, a row of gates or a shifter. A
@@ -140,9 +140,13 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
   Double-click a tab or press **F2** to rename it. The arrows, Home and End move along the strip, and
   **Alt+Page Up** / **Alt+Page Down** go from tab to tab wherever the focus is. On a phone the tabs
   are a sheet, **Tabs** in the **⋯** menu.
-- The switch at the top shows the CPU of the tab. On the start page it chooses the CPU to begin
-  with, and on an empty tab it changes that tab's. Otherwise it goes to the last tab of the CPU
-  you press, or to the start page for it.
+- The CPU you work with is chosen once in a while, so it is not in the header: choose it on the
+  start page (**CPU: 8086**), in the settings under **General**, or with **Switch to …** in the
+  command palette; a phone, with no start page, has the choice in an empty program. It is
+  remembered, and new tabs and the start page open with it. Open tabs keep their own CPU, and
+  opening one, a link, a comparison task or a recent program does not change your choice. Choosing
+  while a tab with work of another CPU is on show opens the start page for the new one; an empty tab
+  takes the CPU chosen. The mark in the header says which CPU is on show, and so does each tab.
 - An instruction can run immediately (Enter) or be added to the program (Shift+Enter).
 - In the instruction box, the arrow keys move through the choices below it (Left/Right one at a time, Up/Down by row) and Enter picks the highlighted one. Once the box holds words or text, hold Alt to use the arrows this way; without Alt, Left and Right move between the words and through the text, and Up and Down go to the start and the end of the box. The row of keys under the box shows the ones that work at that moment.
 - An instruction can also be typed as it is written: a space or a comma picks the word typed so
@@ -275,7 +279,7 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
   icon over its name, with a bar beside the one on show, and at its foot **Feedback** and
   **Settings**. Below a desktop it is not shown, and all of them are in the header's **⋯** menu.
 - **Settings**, at the foot of that column, opens a window over the app (on a phone it is in the
-  **⋯** menu and takes the whole screen). Its sections: **General** (sound, anonymous usage),
+  **⋯** menu and takes the whole screen). Its sections: **General** (the CPU, sound, anonymous usage),
   **Appearance** (the theme: Light, Dark or System, which follows your device; **Reduce
   animations**), **CPU** (diagram or tables, the 8086's register bits, RISC-V's pipeline chart, its
   forwarding and its branch predictor; the same switches stay on their panels), **Running** (the run speed, which is
@@ -298,7 +302,7 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
 
 ## RISC-V mode
 
-- Switch with **8086 / RISC-V** at the top of the page, or **Switch to …** in the command
+- Choose **RISC-V** on the start page, in the settings or with **Switch to RISC-V** in the command
   palette. The choice is remembered.
 - 32 registers, `x0` to `x31`, shown by their ABI names (`zero`, `ra`, `sp`, `a0`–`a7`, `t0`–`t6`,
   `s0`–`s11`). `x0` always reads 0, and writes to it are thrown away.
@@ -351,7 +355,7 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
 
 ## 6502 mode
 
-- 6502 is the third choice at the top of the page. It is the NMOS chip of the Apple II, the
+- 6502 is the third choice, on the start page and in the settings. It is the NMOS chip of the Apple II, the
   Commodore 64 and the NES's CPU core: three 8-bit registers (A, X, Y), an 8-bit stack pointer and
   a 16-bit PC.
 - Only A does arithmetic and logic, and only with a byte from memory or an immediate. X and Y count
@@ -587,6 +591,8 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
 - **Control**, down the left edge, opens the control topic on the last instruction the CPU
   ran; so does **Control** in the cycle panel of a wide window, and **Show how the last
   instruction was decoded** in the command palette.
+- The control unit drawn is RISC-V's. With another CPU on show, **Open a RISC-V tab** beside the
+  explanation opens one, and leaves your choice of CPU as it was.
 - The page is laid out like the logic topic's: on the left where the instruction came from, its
   word in hex (to type another) and the fields its bits fall into; on the right the bits, the
   two decoders, the lines, what they make the CPU do and PC; and under both a bar with the steps
@@ -678,8 +684,8 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
 # assembly-app (עברית)
 
 CPU Playground: בונים הוראה מילה אחר מילה, מריצים אותה, וצופים בשינויים ברגיסטרים, בדגלים
-ובזיכרון. יש בו שלושה מעבדים, שבוחרים ביניהם בראש העמוד: **8086**, **RISC-V** (RV32I עם הרחבת M)
-ו-**6502**. התוכניות פתוחות בטאבים, ולכל טאב מעבד והיסטוריה משלו.
+ובזיכרון. יש בו שלושה מעבדים, שבוחרים ביניהם במסך הפתיחה או בהגדרות: **8086**, **RISC-V** (RV32I
+עם הרחבת M) ו-**6502**. התוכניות פתוחות בטאבים, ולכל טאב מעבד והיסטוריה משלו.
 
 נושא שני, **Logic**, מציג את השערים שמאחורי פעולה שהמעבד ביצע זה עתה: לוחצים על **Gates** ליד
 תוצאת ה-ALU, ואותן סיביות מופיעות במחבר, בשורת שערים או במעגל הזזה. נושא שלישי, **Numbers**,
@@ -808,8 +814,12 @@ npm run verify:6502 # check the 6502 core against py65
   מחמשת האחרונים שנסגרו בביקור, כולל ההיסטוריה. לחיצה כפולה על טאב או **F2** משנים את שמו. החיצים,
   Home ו-End נעים לאורך השורה, ו-**Alt+Page Up** / **Alt+Page Down** עוברים מטאב לטאב בכל מקום
   שהמיקוד נמצא בו. בטלפון הטאבים הם גיליון, **Tabs** בתפריט **⋯**.
-- הבורר שבראש העמוד מציג את המעבד של הטאב. במסך הפתיחה הוא בוחר באיזה מעבד להתחיל, ובטאב ריק הוא
-  מחליף את המעבד שלו. אחרת הוא עובר לטאב האחרון של המעבד שנלחץ, או למסך הפתיחה שלו.
+- את המעבד שעובדים איתו בוחרים לעתים רחוקות, ולכן הוא לא בכותרת: בוחרים אותו במסך הפתיחה
+  (**CPU: 8086**), בהגדרות תחת **General**, או ב-**Switch to …** בפלטת הפקודות; בטלפון, שאין בו
+  מסך פתיחה, הבחירה בתוכנית ריקה. הבחירה נשמרת, וטאבים חדשים ומסך הפתיחה נפתחים בה. טאבים פתוחים
+  שומרים על המעבד שלהם, ופתיחת טאב, קישור, משימת השוואה או תוכנית אחרונה לא משנה את הבחירה. בחירה
+  כשמוצג טאב עם עבודה של מעבד אחר פותחת את מסך הפתיחה של החדש; טאב ריק מקבל את המעבד שנבחר. הסמל
+  שבכותרת אומר איזה מעבד מוצג, וכך גם כל טאב.
 - אפשר להריץ הוראה מיד (Enter) או להוסיף אותה לתוכנית (Shift+Enter).
 - בתיבת ההוראה, מקשי החיצים עוברים בין האפשרויות שמתחתיה (ימינה/שמאלה אחת-אחת, למעלה/למטה לפי שורות) ו-Enter בוחר את המסומנת. כשיש בתיבה מילים או טקסט, מחזיקים Alt כדי להשתמש בחיצים כך; בלי Alt, ימינה ושמאלה עוברים בין המילים ובתוך הטקסט, ולמעלה ולמטה מגיעים לתחילת התיבה ולסופה. שורת המקשים שמתחת לתיבה מציגה את המקשים שפועלים באותו רגע.
 - אפשר גם להקליד הוראה כמו שכותבים אותה: רווח או פסיק בוחרים את המילה שהוקלדה עד כה, כך ש-`mov ax 3`,
@@ -929,7 +939,7 @@ npm run verify:6502 # check the 6502 core against py65
   עם פס ליד זה שמוצג, ובתחתיתה **Feedback** ו-**Settings**. מתחת לדסקטופ היא לא מוצגת, וכולם נמצאים
   בתפריט **⋯** של הכותרת.
 - **Settings**, בתחתית העמודה הזו, פותח חלון מעל האפליקציה (בטלפון הוא בתפריט **⋯** ותופס את כל
-  המסך). המקטעים שלו: **General** (צליל, שימוש אנונימי), **Appearance** (ערכת הנושא:
+  המסך). המקטעים שלו: **General** (המעבד, צליל, שימוש אנונימי), **Appearance** (ערכת הנושא:
   Light, Dark או System, שעוקבת אחרי המכשיר; **Reduce animations**), **CPU** (דיאגרמה או טבלאות,
   הביטים של הרגיסטרים ב-8086, תרשים ה-pipeline, ה-forwarding וחיזוי הענפים של RISC-V; אותם מתגים נשארים גם
   בלוחות שלהם), **Running** (מהירות הריצה, שנשמרת ומשותפת לשלושת המעבדים; האם לוח ה-I/O נפתח
@@ -950,7 +960,8 @@ npm run verify:6502 # check the 6502 core against py65
 
 ## מצב RISC-V
 
-- עוברים בעזרת **8086 / RISC-V** בראש העמוד, או **Switch to …** בפלטת הפקודות. הבחירה נשמרת.
+- בוחרים ב-**RISC-V** במסך הפתיחה, בהגדרות או ב-**Switch to RISC-V** בפלטת הפקודות. הבחירה
+  נשמרת.
 - 32 רגיסטרים, `x0` עד `x31`, שמוצגים בשמות ה-ABI שלהם (`zero`, `ra`, `sp`, `a0`–`a7`,
   `t0`–`t6`, `s0`–`s11`). `x0` תמיד קורא 0, וכתיבה אליו נזרקת.
 - PC הוא כתובת אמיתית. כל הוראה היא 4 בתים, ולכן שורה `Ln` נמצאת בכתובת `4n`. `jal` שם ברגיסטר
@@ -995,7 +1006,7 @@ npm run verify:6502 # check the 6502 core against py65
 
 ## מצב 6502
 
-- 6502 היא האפשרות השלישית בראש העמוד. זה שבב ה-NMOS של ה-Apple II, ה-Commodore 64 וליבת
+- 6502 היא האפשרות השלישית, במסך הפתיחה ובהגדרות. זה שבב ה-NMOS של ה-Apple II, ה-Commodore 64 וליבת
   המעבד של ה-NES: שלושה רגיסטרים של 8 סיביות (A, X, Y), מצביע מחסנית של 8 סיביות ו-PC של 16
   סיביות.
 - רק A עושה חשבון ולוגיקה, ורק עם בית מהזיכרון או עם ערך מיידי. X ו-Y סופרים ומשמשים כאינדקס;
@@ -1206,6 +1217,8 @@ npm run verify:6502 # check the 6502 core against py65
 
 - **Control**, לאורך הקצה השמאלי, פותח את נושא הבקרה על ההוראה האחרונה שהמעבד הריץ; כך גם **Control**
   בחלונית המחזור בחלון רחב, ו-**Show how the last instruction was decoded** בפלטת הפקודות.
+- יחידת הבקרה שמצוירת היא של RISC-V. כשמוצג מעבד אחר, **Open a RISC-V tab** שליד ההסבר פותח טאב
+  כזה, ומשאיר את בחירת המעבד כפי שהייתה.
 - העמוד בנוי כמו העמוד של נושא הלוגיקה: משמאל מאין הגיעה ההוראה, המילה שלה ב-hex (כדי להקליד
   אחרת) והשדות שהסיביות שלה מתחלקות אליהם; מימין הסיביות, שני המפענחים, הקווים, מה שהם גורמים
   למעבד לעשות ו-PC; ומתחת לשניהם סרגל עם הצעדים בהיסטוריה של המעבד, **Put back** והמעברים ל-**Logic**
