@@ -85,11 +85,7 @@ function settingsFromMenu(): void {
         squeeze it away. The topics are the activity bar's, or the menu's below a desktop.
       -->
       <div class="flex min-w-0 items-center gap-2.5 max-lg:shrink-0">
-        <div
-          class="die-mark grid shrink-0"
-          aria-hidden="true"
-          data-splash-target="header"
-        >
+        <div class="die-mark grid shrink-0" aria-hidden="true" data-splash-target="header">
           {{ badge }}
         </div>
         <h1 class="truncate text-sm font-semibold tracking-tight max-lg:sr-only">CPU Playground</h1>
