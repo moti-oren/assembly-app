@@ -133,6 +133,7 @@ function settingsFromMenu(): void {
             data-feedback-opener
             data-share-opener
             data-settings-opener
+            data-tabs-opener
             @click="menuOpen = true"
           >
             <Ellipsis aria-hidden="true" />

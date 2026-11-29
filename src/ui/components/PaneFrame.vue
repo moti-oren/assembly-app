@@ -14,7 +14,8 @@ const { drawerOpen } = useWorkbenchView();
 -->
 <template>
   <main
-    class="workbench"
+    class="workbench outline-none"
+    tabindex="-1"
     :data-view="view"
     :data-shows="view === frame.sidebarView ? 'sidebar' : 'stage'"
     :data-drawer="drawerOpen ? 'open' : 'closed'"

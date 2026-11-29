@@ -4,7 +4,7 @@ import { History } from '@lucide/vue';
 import { architectureLabel } from '@/ui/architectures';
 import { linesText, RECENT_SHOWN, type RecentProgram } from '@/ui/recentPrograms';
 import { useOpenProgram } from '@/ui/useOpenProgram';
-import { focusStage } from '@/ui/useStartPage';
+import { focusStage } from '@/ui/pageFocus';
 import { useTabs } from '@/ui/useTabs';
 
 const props = withDefaults(
@@ -22,18 +22,20 @@ const { recentPrograms } = useTabs();
 const { openRecent } = useOpenProgram();
 const listed = computed(() => recentPrograms.value.slice(0, props.limit));
 
-/** The row pressed goes with its list: the focus goes on to what it opened. */
+/** The row pressed goes with its list: the focus goes on to what it opened, if nothing took it. */
 function open(entry: RecentProgram): void {
   openRecent(entry);
   emit('opened');
-  void nextTick(focusStage);
+  void nextTick(() => {
+    if (document.activeElement === document.body) focusStage();
+  });
 }
 </script>
 
 <!-- The programs worked on before that are not open now, the latest first. -->
 <template>
   <section v-if="listed.length > 0" aria-label="Recent programs">
-    <h3 class="sheet-heading px-2.5">Recent</h3>
+    <h3 class="sheet-heading px-2">Recent</h3>
     <ul>
       <li v-for="entry in listed" :key="entry.id">
         <button type="button" class="w-full" :class="rowClass" @click="open(entry)">

@@ -14,6 +14,7 @@
     min-width: 0;
     overflow-x: auto;
     overscroll-behavior-x: contain;
+    scroll-padding-inline: 1.5rem;
     scrollbar-width: none;
   }
   .tab-list::-webkit-scrollbar {
@@ -122,11 +123,58 @@
     .tab-button {
       line-height: 2.75rem;
     }
+    /* Smaller text makes a phone's browser zoom in on the field. */
+    .tab-name-field {
+      font-size: 1rem;
+    }
     .tab-close,
     .tab-new {
       width: 2.75rem;
       height: 2.75rem;
       margin-inline: 0;
     }
+  }
+}
+
+/*
+ * The strip fades out at an edge with more tabs beyond it, driven by its scroll alone as the panes
+ * are (surfaces.css); elsewhere the edge stays as it was.
+ */
+@property --tabs-before {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --tabs-after {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes tabs-before {
+  to {
+    --tabs-before: 1.5rem;
+  }
+}
+@keyframes tabs-after {
+  from {
+    --tabs-after: 1.5rem;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .tab-list {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      var(--foreground) var(--tabs-before),
+      var(--foreground) calc(100% - var(--tabs-after)),
+      transparent
+    );
+    animation:
+      tabs-before linear both,
+      tabs-after linear both;
+    animation-timeline: scroll(self inline);
+    animation-range:
+      0 1.5rem,
+      calc(100% - 1.5rem) 100%;
   }
 }

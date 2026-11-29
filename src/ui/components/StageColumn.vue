@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { phoneViewOf, type StageKey } from '@/ui/stagePanels';
-import { focusStage, useStartPage } from '@/ui/useStartPage';
+import { focusStage } from '@/ui/pageFocus';
+import { useStartPage } from '@/ui/useStartPage';
 import StartPage from './StartPage.vue';
 
 /**

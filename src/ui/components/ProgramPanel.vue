@@ -424,7 +424,7 @@ function machineCode(index: number): string {
       <!-- Off a phone the start page lists them, beside the empty program. -->
       <RecentPrograms
         v-if="program.length === 0 && mode === 'phone'"
-        class="mt-4"
+        class="-mx-2 mt-4"
         row-class="sheet-row"
       />
     </CardContent>

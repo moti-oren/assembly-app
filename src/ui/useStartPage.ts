@@ -1,6 +1,7 @@
 import { computed, nextTick, watch, type Ref } from 'vue';
 import { createGlobalState } from '@vueuse/core';
 import type { LayoutMode } from './layoutMode';
+import { focusStage } from './pageFocus';
 import { useLayoutMode } from './useLayoutMode';
 import { useCpuTab } from './useCpuTab';
 import { useTabs } from './useTabs';
@@ -11,14 +12,6 @@ import { useTabs } from './useTabs';
  */
 export function showsStartPage(onStart: boolean, mode: LayoutMode): boolean {
   return onStart && mode !== 'phone';
-}
-
-/**
- * Puts the focus on the stage, which stays when the start page goes. A menu or dialog opened from
- * the page hands the focus back to what had it, and by then the page's button may be gone.
- */
-export function focusStage(): void {
-  document.querySelector<HTMLElement>('[data-pane="stage"]')?.focus();
 }
 
 /** The page the stage shows while no tab is, in place of a CPU that has nothing to show yet. */

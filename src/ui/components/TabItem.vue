@@ -76,6 +76,7 @@ function endRename(keep: boolean, refocus: boolean): void {
       data-tab
       :tabindex="stop ? 0 : -1"
       :aria-current="active ? 'page' : undefined"
+      :aria-keyshortcuts="cpu === null ? 'Delete' : 'F2 Delete'"
       :title="cpu === null ? undefined : `${name} (${cpu}): double-click to rename`"
       @click="emit('select')"
       @dblclick="emit('rename')"

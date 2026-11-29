@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { nextTick, useTemplateRef, watch } from 'vue';
 import { Plus, X } from '@lucide/vue';
 import { architectureLabel } from '@/ui/architectures';
+import { focusShownTab } from '@/ui/pageFocus';
 import { RECENT_LIMIT } from '@/ui/recentPrograms';
 import { useTabs } from '@/ui/useTabs';
 import { useTopic } from '@/ui/useTopic';
@@ -12,9 +14,42 @@ const open = defineModel<boolean>('open', { required: true });
 const { tabs, activeId, onStart, show, close } = useTabs();
 const { topic } = useTopic();
 
+const rows = useTemplateRef('rows');
+
+/** The row of a closed tab is gone: the focus goes to the one that took its place. */
+function closeTab(id: string, index: number): void {
+  close(id);
+  void nextTick(() => {
+    const closers = rows.value?.querySelectorAll<HTMLElement>('[data-close-tab]') ?? [];
+    const next = closers[Math.min(index, closers.length - 1)];
+    (next ?? rows.value?.querySelector<HTMLElement>('button'))?.focus();
+  });
+}
+
+/** Whether the sheet closes because it led somewhere, rather than because it was dismissed. */
+let led = false;
+watch(open, (isOpen) => {
+  if (isOpen) led = false;
+});
+
+/**
+ * Dismissed, the focus goes to the menu's button, since the row that opened the sheet went with
+ * the menu; otherwise to the page the sheet led to.
+ */
+function onCloseAutoFocus(event: Event): void {
+  event.preventDefault();
+  if (led) focusShownTab();
+  else document.querySelector<HTMLElement>('[data-tabs-opener]')?.focus();
+}
+
+function leave(): void {
+  led = true;
+  open.value = false;
+}
+
 /** Shows a tab, or with null a blank CPU to begin in. */
 function go(id: string | null): void {
-  open.value = false;
+  leave();
   show(id);
   if (id === null) topic.value = 'cpu';
 }
@@ -26,10 +61,11 @@ function go(id: string | null): void {
     v-model:open="open"
     title="Tabs"
     description="The open tabs, a new one, and the programs worked on before"
+    @close-auto-focus="onCloseAutoFocus"
   >
-    <div class="scroll-fade -mx-1 flex min-h-0 flex-col gap-2 px-1" data-sheet-scroll>
+    <div ref="rows" class="scroll-fade -mx-1 flex min-h-0 flex-col gap-2 px-1" data-sheet-scroll>
       <ul v-if="tabs.length > 0" aria-label="Open tabs">
-        <li v-for="tab in tabs" :key="tab.id" class="flex items-center">
+        <li v-for="(tab, index) in tabs" :key="tab.id" class="flex items-center">
           <button
             type="button"
             class="sheet-row min-w-0"
@@ -46,7 +82,8 @@ function go(id: string | null): void {
             type="button"
             class="sheet-row w-11 shrink-0 justify-center"
             :aria-label="`Close ${tab.name.value}`"
-            @click="close(tab.id)"
+            data-close-tab
+            @click="closeTab(tab.id, index)"
           >
             <X aria-hidden="true" />
           </button>
@@ -56,7 +93,7 @@ function go(id: string | null): void {
         <Plus aria-hidden="true" />
         New tab
       </button>
-      <RecentPrograms row-class="sheet-row" :limit="RECENT_LIMIT" @opened="open = false" />
+      <RecentPrograms row-class="sheet-row" :limit="RECENT_LIMIT" @opened="leave" />
     </div>
   </BottomSheet>
 </template>

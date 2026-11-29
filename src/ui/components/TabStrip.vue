@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { nextTick, useTemplateRef, watch } from 'vue';
+import { nextTick, ref, useTemplateRef, watch } from 'vue';
+import { useResizeObserver } from '@vueuse/core';
 import { Plus } from '@lucide/vue';
 import { architectureLabel } from '@/ui/architectures';
 import { movedTo, tabKeyAction } from '@/ui/tabKeys';
-import { focusStage } from '@/ui/useStartPage';
+import { focusShownTab } from '@/ui/pageFocus';
 import { useTabs } from '@/ui/useTabs';
 import TabItem from './TabItem.vue';
 
@@ -16,13 +17,7 @@ const buttons = (): HTMLElement[] => [
 ];
 
 /** The focus follows what took the place of a closed tab, whose button is gone. */
-function focusActive(): void {
-  void nextTick(() => {
-    const current = list.value?.querySelector<HTMLElement>('[data-tab][aria-current]');
-    if (current) current.focus();
-    else focusStage();
-  });
-}
+const focusActive = (): void => void nextTick(focusShownTab);
 
 function closeTab(id: string): void {
   const held = list.value?.contains(document.activeElement) ?? false;
@@ -60,16 +55,23 @@ function onWheel(event: WheelEvent): void {
   if (list.value && event.deltaX === 0) list.value.scrollLeft += event.deltaY;
 }
 
-watch(
-  activeId,
-  () =>
-    void nextTick(() =>
-      list.value
-        ?.querySelector('.tab-item[data-active]')
-        ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-    ),
-  { immediate: true }
-);
+function showActive(): void {
+  list.value
+    ?.querySelector('.tab-item[data-active]')
+    ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+// The tab on show stays in sight, also in a strip that became narrower.
+useResizeObserver(list, showActive);
+
+/** Said when another tab comes on show: the page changes while the focus may stay where it was. */
+const said = ref('');
+watch(activeId, (id) => {
+  void nextTick(showActive);
+  const tab = tabs.value.find((each) => each.id === id);
+  said.value = tab
+    ? `${tab.name.value}, ${architectureLabel(tab.architecture)}, is on show`
+    : 'New tab is on show';
+});
 </script>
 
 <!--
@@ -78,6 +80,7 @@ watch(
 -->
 <template>
   <nav class="tab-strip" aria-label="Open tabs">
+    <p class="sr-only" role="status">{{ said }}</p>
     <ul ref="list" class="tab-list" @keydown="onKeydown" @wheel.passive="onWheel">
       <TabItem
         v-for="tab in tabs"
