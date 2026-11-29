@@ -29,6 +29,8 @@ import RecentPrograms from './RecentPrograms.vue';
 const props = withDefaults(
   defineProps<{
     program: Instruction[];
+    /** The CPU of the program, said where nothing else on show says it. */
+    cpuName: string;
     /** What the tab of this program is called; empty before there is one. */
     tab: string;
     /** How the architecture writes an instruction. */
@@ -214,6 +216,10 @@ function machineCode(index: number): string {
     <CardHeader>
       <CardTitle role="heading" aria-level="2" class="truncate" :title="tab || undefined">
         Program
+        <!-- A phone has no strip of tabs to say which CPU this is. -->
+        <span v-if="mode === 'phone'" class="font-normal text-muted-foreground"
+          >· {{ cpuName }}</span
+        >
         <!-- The sidebar is this tab's, as the stage is: the strip is over the stage alone. -->
         <span v-if="tab" class="font-normal text-muted-foreground">· {{ tab }}</span>
       </CardTitle>

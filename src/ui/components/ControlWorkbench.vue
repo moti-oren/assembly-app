@@ -8,6 +8,10 @@ import { useControlCommands } from '@/ui/useControlCommands';
 import { useControlLens } from '@/ui/useControlLens';
 import { useLayoutMode } from '@/ui/useLayoutMode';
 import { useTopic } from '@/ui/useTopic';
+import { focusShownTab } from '@/ui/pageFocus';
+import { useShownArchitecture } from '@/ui/useShownArchitecture';
+import { useTabs } from '@/ui/useTabs';
+import { Button } from '@/components/ui/button';
 import { useTopicSections } from '@/ui/useTopicSections';
 import { useTopicView } from '@/ui/useTopicView';
 import ControlEffect from './ControlEffect.vue';
@@ -33,6 +37,15 @@ const emit = defineEmits<{
 const lens = useControlLens(() => props.moment.link);
 const mode = useLayoutMode();
 const { topic } = useTopic();
+const architecture = useShownArchitecture();
+const { openEmpty } = useTabs();
+
+/** The button goes with this page: the focus goes on to the tab it opened. */
+function openRiscv(): void {
+  openEmpty('rv32');
+  topic.value = 'cpu';
+  void nextTick(focusShownTab);
+}
 const { showControls } = useTopicView();
 const folded = useTopicSections();
 
@@ -81,6 +94,12 @@ const sections = computed<TopicSectionInfo[]>(() => [
     @back="emit('back')"
     @restore="lens.restore()"
   >
+    <!-- Only RISC-V's control unit is drawn: the way to it, which leaves the CPU chosen as it is. -->
+    <template v-if="architecture !== 'rv32'" #source-action>
+      <Button variant="outline" size="sm" class="self-start pointer-coarse:h-11" @click="openRiscv">
+        Open a RISC-V tab
+      </Button>
+    </template>
     <template #word>
       <div ref="entry">
         <ControlWordEntry :lens="lens" />

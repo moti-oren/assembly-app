@@ -252,6 +252,7 @@ followBuilder(draft);
       <template #program>
         <ProgramPanel
           v-model:insert-at="insertAt"
+          :cpu-name="cpu.architecture.name"
           :tab="tabName"
           :program="program"
           :format="formatInstruction"
