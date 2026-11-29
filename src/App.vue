@@ -36,7 +36,7 @@ import { useFeedback } from '@/ui/useFeedback';
 import { useKeyboardInset } from '@/ui/useKeyboardInset';
 import { useLayoutMode } from '@/ui/useLayoutMode';
 import { challengesOf, useOpenProgram } from '@/ui/useOpenProgram';
-import { usePreferences } from '@/ui/usePreferences';
+import { useShownArchitecture } from '@/ui/useShownArchitecture';
 import { useSettings } from '@/ui/useSettings';
 import { useSidebarLayout } from '@/ui/useSidebarLayout';
 import { useWorkbenchView } from '@/ui/useWorkbenchView';
@@ -69,7 +69,7 @@ const FeedbackDialog = defineAsyncComponent(() => import('@/ui/components/Feedba
 const SettingsDialog = defineAsyncComponent(() => import('@/ui/components/SettingsDialog.vue'));
 const ShareDialog = defineAsyncComponent(() => import('@/ui/components/ShareDialog.vue'));
 
-const { architecture } = usePreferences();
+const architecture = useShownArchitecture();
 const tabs = useTabs();
 const { shown } = tabs;
 const { topic } = useTopic();

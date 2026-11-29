@@ -15,7 +15,7 @@ export interface OpenedProgram {
 
 /**
  * Which sessions are open and which is on show: with none, the blank CPU of the architecture
- * chosen in the header. `nameFor` names a session that becomes a tab without a name of its own.
+ * chosen in the preferences, which only the user changes (useTabs). `nameFor` names a session that becomes a tab without a name of its own.
  */
 export function useOpenTabs(nameFor: () => string) {
   const { architecture } = usePreferences();
@@ -68,7 +68,6 @@ export function useOpenTabs(nameFor: () => string) {
     if (shown.value !== next) shown.value.cpu.pause();
     if (next) {
       order.value = usedLast(order.value, next.id);
-      architecture.value = next.architecture;
     } else blank.value = blankOf(architecture.value);
     activeId.value = next?.id ?? null;
   }
@@ -77,7 +76,6 @@ export function useOpenTabs(nameFor: () => string) {
   function showBlank(id: ArchitectureId): void {
     shown.value.cpu.pause();
     activeId.value = null;
-    architecture.value = id;
     blank.value = blankOf(id);
   }
 

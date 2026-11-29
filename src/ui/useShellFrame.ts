@@ -1,6 +1,6 @@
 import { computed } from 'vue';
 import { shellFrame } from './shellFrame';
-import { usePreferences } from './usePreferences';
+import { useShownArchitecture } from './useShownArchitecture';
 import { useTopic } from './useTopic';
 import { useTopicView } from './useTopicView';
 import { useWorkbenchView } from './useWorkbenchView';
@@ -11,7 +11,7 @@ import { useWorkbenchView } from './useWorkbenchView';
  */
 export function useShellFrame() {
   const { topic } = useTopic();
-  const { architecture } = usePreferences();
+  const architecture = useShownArchitecture();
   const cpuView = useWorkbenchView().view;
   const topicView = useTopicView().view;
 

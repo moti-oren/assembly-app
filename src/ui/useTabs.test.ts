@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 import { X86 } from '@/core/x86/architecture';
 import { RV32 } from '@/core/rv32/architecture';
+import { MOS6502 } from '@/core/mos6502/architecture';
 import { serializeProgram } from './programStorage';
 import { readRecent } from './recentPrograms';
 import { STORAGE_KEYS } from './storageKeys';
@@ -118,7 +119,7 @@ describe('opening a program', () => {
     const empty = tabs.shown.value;
     openRv32(tabs);
     expect(tabs.tabs.value).toHaveLength(1);
-    expect(architecture.value).toBe('rv32');
+    expect(tabs.shown.value.architecture).toBe('rv32');
     expect(tabs.gone.value).toContain(empty.id);
   });
 
@@ -264,28 +265,59 @@ describe('choosing a CPU', () => {
     expect(tabs.shown.value.architecture).toBe('rv32');
   });
 
-  it('goes to the last tab of that CPU, or to the start page for it', async () => {
-    const tabs = await visit();
-    const first = openExample(tabs, 0);
-    openExample(tabs, 1);
-    tabs.show(first.id);
-    const other = openRv32(tabs);
-    tabs.chooseCpu('x86');
-    expect(tabs.shown.value).toBe(first);
-    tabs.chooseCpu('rv32');
-    expect(tabs.shown.value).toBe(other);
-    tabs.chooseCpu('mos6502');
-    expect(tabs.onStart.value).toBe(true);
-    expect(tabs.shown.value.architecture).toBe('mos6502');
-    expect(tabs.tabs.value).toHaveLength(3);
-  });
-
-  it('follows the tab on show', async () => {
+  it('opens the start page over a tab with work of another CPU, which stays', async () => {
     const tabs = await visit();
     const first = openExample(tabs);
+    tabs.chooseCpu('rv32');
+    expect(tabs.onStart.value).toBe(true);
+    expect(tabs.shown.value.architecture).toBe('rv32');
+    expect(tabs.tabs.value).toEqual([first]);
+  });
+
+  it('does not jump to a tab of the CPU chosen', async () => {
+    const tabs = await visit();
     openRv32(tabs);
+    openExample(tabs);
+    tabs.chooseCpu('rv32');
+    expect(tabs.onStart.value).toBe(true);
+    expect(tabs.tabs.value).toHaveLength(2);
+  });
+
+  it('moves nothing when the tab on show is of that CPU, and still remembers the choice', async () => {
+    const tabs = await visit();
+    const session = openRv32(tabs);
+    tabs.chooseCpu('rv32');
+    expect(tabs.shown.value).toBe(session);
     expect(architecture.value).toBe('rv32');
+  });
+
+  it('is not changed by a tab, whatever its CPU', async () => {
+    const tabs = await visit();
+    const first = openRv32(tabs);
+    expect(architecture.value).toBe('x86');
+    openExample(tabs);
     tabs.show(first.id);
+    tabs.openRecent({
+      id: 'old',
+      architecture: 'mos6502',
+      name: 'Old',
+      program: serializeProgram(MOS6502.examples[0]!.program),
+      challenge: null
+    });
+    expect(tabs.shown.value.architecture).toBe('mos6502');
+    expect(architecture.value).toBe('x86');
+    tabs.show(null);
+    expect(tabs.shown.value.architecture).toBe('x86');
+  });
+
+  it('is kept when a tab of another CPU is opened empty', async () => {
+    const tabs = await visit();
+    openExample(tabs);
+    tabs.openEmpty('rv32');
+    expect(tabs.shown.value.architecture).toBe('rv32');
+    expect(tabs.shown.value.cpu.program.value).toEqual([]);
+    expect(tabs.tabs.value).toHaveLength(2);
+    expect(names(tabs)[1]).toBe('Untitled-1');
     expect(architecture.value).toBe('x86');
   });
 });

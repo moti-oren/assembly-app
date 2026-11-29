@@ -1,12 +1,13 @@
 import { computed, ref } from 'vue';
 import { createGlobalState } from '@vueuse/core';
-import { isArchitectureId } from './architectures';
+import { isArchitectureId, type ArchitectureId } from './architectures';
 import { checkProgram, type CheckedProgram } from './checkedProgram';
 import { offered, type RecentProgram } from './recentPrograms';
 import { cleanName, freeName, isEmptyWork, neighbourOf, stepFrom } from './tabList';
 import { useClosedTabs } from './useClosedTabs';
 import type { CpuSession } from './useCpuSession';
 import { useOpenTabs, type OpenedProgram } from './useOpenTabs';
+import { usePreferences } from './usePreferences';
 import { useRecentPrograms } from './useRecentPrograms';
 
 /** What a program from the list of recent ones is told as: only its lines were kept. */
@@ -21,11 +22,12 @@ const isEmpty = ({ cpu }: CpuSession): boolean =>
 
 /**
  * The open tabs, each a CPU with its own program and history, and what is done with them. With
- * none on show the start page is, over a blank CPU of the architecture chosen in the header; the
- * first work in it makes that CPU a tab.
+ * none on show the start page is, over a blank CPU of the architecture the user chose; the first
+ * work in it makes that CPU a tab. Only a choice changes that architecture, never a tab.
  */
 export const useTabs = createGlobalState(() => {
   const recent = useRecentPrograms();
+  const { architecture } = usePreferences();
   const open = useOpenTabs(() => freeName(takenNames()));
   const { closed, ...closedTabs } = useClosedTabs();
   const { tabs, activeId, order, active, shown, show, showBlank, add, replace } = open;
@@ -43,13 +45,20 @@ export const useTabs = createGlobalState(() => {
       .concat(recent.list.value.map(({ name }) => name));
   }
 
-  /** Opens a program as a tab of its own, in place of an empty one on show. */
-  function openProgram(program: CheckedProgram, opened: OpenedProgram): CpuSession {
+  /** Opens a program as a tab of its own, in place of an empty one on show, whose name it takes
+   * when it brings none. */
+  function openProgram(program: CheckedProgram, opened: OpenedProgram | null): CpuSession {
     const session = open.sessionOf(program, opened);
-    if (active.value && isEmpty(active.value)) replace(active.value, session);
-    else add(session);
+    const empty = active.value && isEmpty(active.value) ? active.value : null;
+    if (empty) {
+      if (!opened) session.name.value = empty.name.value;
+      replace(empty, session);
+    } else add(session);
     return session;
   }
+
+  /** Opens a tab with no program, of one CPU, whatever the one chosen. */
+  const openEmpty = (id: ArchitectureId): CpuSession => openProgram({ id, program: [] }, null);
 
   /** Opens a recent program: the tab that holds it, if it can come back as it was. */
   function openRecent(entry: RecentProgram): void {
@@ -95,17 +104,15 @@ export const useTabs = createGlobalState(() => {
     recent.clear(open.openIds.value);
   }
 
-  /** Chooses the CPU to work on; what the tab on show holds is never lost by it. */
+  /**
+   * Chooses the CPU new work is begun on. A tab with work keeps its own: over one of another CPU
+   * the start page opens, and an empty tab is changed in its place.
+   */
   function chooseCpu(id: string): void {
-    if (!isArchitectureId(id) || id === shown.value.architecture) return;
-    const now = active.value;
-    if (now && isEmpty(now)) {
-      const session = open.sessionOf({ id, program: [] }, null);
-      session.name.value = now.name.value;
-      return replace(now, session);
-    }
-    const last = now && [...order.value].reverse().find((each) => tabOf(each)?.architecture === id);
-    if (last) show(last);
+    if (!isArchitectureId(id)) return;
+    architecture.value = id;
+    if (id === shown.value.architecture) return;
+    if (active.value && isEmpty(active.value)) openEmpty(id);
     else showBlank(id);
   }
 
@@ -139,6 +146,7 @@ export const useTabs = createGlobalState(() => {
     show,
     keep: open.keep,
     open: openProgram,
+    openEmpty,
     openRecent,
     clearRecent,
     close,

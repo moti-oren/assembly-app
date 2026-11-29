@@ -48,8 +48,9 @@ export const usePreferences = createGlobalState(() => {
   const registerBits = useLocalStorage(STORAGE_KEYS.registerBits, false);
 
   /**
-   * The architecture of the CPU on show, which useTabs alone changes: it follows the tab. Another
-   * window has tabs of its own, so what is chosen there does not change it here.
+   * The CPU the user chose: new tabs and the start page open on it. Only useTabs changes it
+   * (chooseCpu). The CPU on show may be another, a tab's own (useShownArchitecture). Another
+   * window keeps its choice until it is loaded again.
    */
   const architecture = useLocalStorage<ArchitectureId>(STORAGE_KEYS.architecture, 'x86', {
     serializer: { read: (raw) => (isArchitectureId(raw) ? raw : 'x86'), write: (id) => id },

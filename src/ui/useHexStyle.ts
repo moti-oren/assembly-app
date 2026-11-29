@@ -1,9 +1,9 @@
 import { computed, type ComputedRef } from 'vue';
 import { HEX_STYLES, type HexStyle } from './hexNotation';
-import { usePreferences } from './usePreferences';
+import { useShownArchitecture } from './useShownArchitecture';
 
-/** How the CPU chosen in the header writes hex, which a topic's page follows. */
+/** How the CPU on show writes hex, which a topic's page follows. */
 export function useHexStyle(): ComputedRef<HexStyle> {
-  const { architecture } = usePreferences();
+  const architecture = useShownArchitecture();
   return computed(() => HEX_STYLES[architecture.value]);
 }
