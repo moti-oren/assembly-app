@@ -21,7 +21,7 @@ import { x86NumberLink } from '@/core/x86NumberLink';
 import { x86RegisterLink } from '@/core/x86RegisterLink';
 import { architectureLabel } from './architectures';
 import { followed, type FollowedCpu } from './useCpuMoment';
-import type { CpuSession, Mos6502Cpu, Rv32Cpu, X86Cpu } from './useCpuSession';
+import type { SessionCpu, Mos6502Cpu, Rv32Cpu, X86Cpu } from './useCpuSession';
 
 /** A CPU as each of the other topics follows it. */
 interface FollowedBy {
@@ -77,7 +77,7 @@ function followMos6502(cpu: Mos6502Cpu): FollowedBy {
   };
 }
 
-function follow(session: CpuSession): FollowedBy {
+function follow(session: SessionCpu): FollowedBy {
   if (session.architecture === 'x86') return followX86(session.cpu);
   if (session.architecture === 'rv32') return followRv32(session.cpu);
   return followMos6502(session.cpu);
@@ -88,9 +88,9 @@ function follow(session: CpuSession): FollowedBy {
  * move that CPU through its history from there. How a CPU is followed is worked out once for it,
  * with what is already known of its records, so going back to it starts nothing over.
  */
-export function useTopicMoments(shown: () => CpuSession) {
-  const known = new WeakMap<CpuSession, FollowedBy>();
-  function followedBy(session: CpuSession): FollowedBy {
+export function useTopicMoments(shown: () => SessionCpu) {
+  const known = new WeakMap<SessionCpu, FollowedBy>();
+  function followedBy(session: SessionCpu): FollowedBy {
     const found = known.get(session) ?? follow(session);
     known.set(session, found);
     return found;

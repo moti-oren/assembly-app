@@ -27,7 +27,7 @@ import { useComparison } from '@/ui/useComparison';
 import { useReplaceGuard } from '@/ui/useReplaceGuard';
 import { sound } from '@/ui/soundEngine';
 import { useRememberedCpu } from '@/ui/useRememberedCpu';
-import type { CpuSession } from '@/ui/useCpuSession';
+import type { SessionCpu } from '@/ui/useCpuSession';
 import { useFeedback } from '@/ui/useFeedback';
 import { useKeyboardInset } from '@/ui/useKeyboardInset';
 import { useLayoutMode } from '@/ui/useLayoutMode';
@@ -138,7 +138,7 @@ function loadShared(shared: SharedProgram): void {
 const shared = useSharedProgram({ current: programOf, load: loadShared });
 
 // The other topics show the last instruction of the CPU chosen here.
-const sessions: Record<ArchitectureId, CpuSession> = {
+const sessions: Record<ArchitectureId, SessionCpu> = {
   x86: { architecture: 'x86', cpu: x86 },
   rv32: { architecture: 'rv32', cpu: rv32 },
   mos6502: { architecture: 'mos6502', cpu: mos6502 }

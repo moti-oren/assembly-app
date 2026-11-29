@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { effectScope, shallowRef } from 'vue';
 import { X86 } from '@/core/x86/architecture';
 import { useCpu } from './useCpu';
-import type { CpuSession } from './useCpuSession';
+import type { SessionCpu } from './useCpuSession';
 import { useTopicMoments } from './useTopicMoments';
 
 // The preferences read the window, which a test has none of.
@@ -18,7 +18,7 @@ const add = X86.examples
   .flatMap((example) => example.program)
   .find((line) => line.mnemonic === 'add')!;
 
-const session = (): CpuSession => ({
+const session = (): SessionCpu => ({
   architecture: 'x86',
   cpu: effectScope(true).run(() => useCpu(X86))!
 });
@@ -43,7 +43,7 @@ describe('useTopicMoments', () => {
     if (first.architecture !== 'x86' || second.architecture !== 'x86') return;
     first.cpu.run([add]);
     second.cpu.run([add]);
-    const shown = shallowRef<CpuSession>(second);
+    const shown = shallowRef<SessionCpu>(second);
     useTopicMoments(() => shown.value).seek(0);
     expect(second.cpu.history.value).toHaveLength(0);
     expect(first.cpu.history.value).toHaveLength(1);
