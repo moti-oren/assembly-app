@@ -22,7 +22,7 @@ const open = computed({
 });
 </script>
 
-<!-- The question before an example, a challenge or a task replaces the learner's program. -->
+<!-- The question before a challenge started over replaces the learner's program. -->
 <template>
   <AlertDialog v-model:open="open">
     <AlertDialogContent>
