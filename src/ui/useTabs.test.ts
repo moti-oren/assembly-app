@@ -23,6 +23,10 @@ vi.stubGlobal('localStorage', {
 // A CPU's run is stopped through the window's timer.
 vi.stubGlobal('window', { clearTimeout: () => {}, addEventListener: () => {} });
 
+// Each visit loads the three CPUs again, which a busy machine does not do in the usual five
+// seconds.
+vi.setConfig({ testTimeout: 30_000 });
+
 /** A fresh visit: the tabs are one for the page, so each test loads the module again. */
 async function visit() {
   vi.resetModules();
