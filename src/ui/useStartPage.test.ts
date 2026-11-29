@@ -9,7 +9,7 @@ const shown = shallowRef(blank);
 const keep = vi.fn(() => (onStart.value = false));
 vi.mock('./useLayoutMode', () => ({ useLayoutMode: () => mode }));
 vi.mock('./useTabs', () => ({
-  useTabs: () => ({ onStart, shown: computed(() => shown.value), keep })
+  useTabs: () => ({ onStart, shown: computed(() => shown.value), tabs: ref([]), keep })
 }));
 
 const { showsStartPage, useCpuStartPage, useStartPage } = await import('./useStartPage');

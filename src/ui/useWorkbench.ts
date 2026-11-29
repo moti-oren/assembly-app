@@ -15,6 +15,7 @@ import { usePanels, type UsesDevices } from './usePanels';
 import { useOpenProgram } from './useOpenProgram';
 import { usePreferences } from './usePreferences';
 import { useSidebarLayout } from './useSidebarLayout';
+import { useCpuTab } from './useCpuTab';
 import { useCpuStartPage } from './useStartPage';
 import { useSoundEffects, type SoundOf } from './useSoundEffects';
 import { useTransportKeys } from './useTransportKeys';
@@ -205,6 +206,7 @@ export function useWorkbench<
     confirmReset,
     clearProgram,
     focusBuilder,
+    tabName: useCpuTab(cpu.program).tabName,
     startShown,
     leaveStart,
     openExample

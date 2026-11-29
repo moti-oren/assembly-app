@@ -18,6 +18,7 @@ import ArchitectureSwitch from '@/ui/components/ArchitectureSwitch.vue';
 import HeaderShell from '@/ui/components/HeaderShell.vue';
 import PageSkeleton from '@/ui/components/PageSkeleton.vue';
 import ShellOutlet from '@/ui/components/ShellOutlet.vue';
+import TabStrip from '@/ui/components/TabStrip.vue';
 import ViewTabs from '@/ui/components/ViewTabs.vue';
 import ReplaceProgramDialog from '@/ui/components/ReplaceProgramDialog.vue';
 import SharedProgramDialog from '@/ui/components/SharedProgramDialog.vue';
@@ -42,6 +43,7 @@ import { useShare } from '@/ui/useShare';
 import { useShellFrame } from '@/ui/useShellFrame';
 import { useShellParts } from '@/ui/useShellParts';
 import { useSharedProgram } from '@/ui/useSharedProgram';
+import { useTabKeys } from '@/ui/useTabKeys';
 import { useTabs } from '@/ui/useTabs';
 import { useTopic } from '@/ui/useTopic';
 import { useTopicMoments } from '@/ui/useTopicMoments';
@@ -71,6 +73,7 @@ const tabs = useTabs();
 const { shown } = tabs;
 const { topic } = useTopic();
 useKeyboardInset();
+useTabKeys();
 useAppAnalytics();
 const { open: comparisonOpen, wanted: comparisonWanted } = useComparison();
 const { open: challengesOpen, wanted: challengesWanted } = useChallenges();
@@ -200,34 +203,37 @@ watch([() => shown.value.id, topic], () => {
       />
       <div class="workbench-frame">
         <ActivityBar v-if="mode === 'desktop'" />
-        <!-- A page once shown is kept until its tab is closed, so going back to it is instant. -->
-        <KeepAlive :exclude="tabs.gone.value">
-          <LogicWorkbench
-            v-if="topic === 'logic'"
-            :moment="moments.circuit.value"
-            @seek="moments.seek"
-            @back="topic = 'cpu'"
-          />
-          <NumbersWorkbench
-            v-else-if="topic === 'numbers'"
-            :moment="moments.numbers.value"
-            @seek="moments.seek"
-            @back="topic = 'cpu'"
-          />
-          <StorageWorkbench
-            v-else-if="topic === 'storage'"
-            :moment="moments.registers.value"
-            @seek="moments.seek"
-            @back="topic = 'cpu'"
-          />
-          <ControlWorkbench
-            v-else-if="topic === 'control'"
-            :moment="moments.control.value"
-            @seek="moments.seek"
-            @back="topic = 'cpu'"
-          />
-          <component :is="pageOf(shown)" v-else :key="shown.id" />
-        </KeepAlive>
+        <div class="page-area">
+          <TabStrip v-if="mode !== 'phone' && tabs.tabs.value.length > 0" />
+          <!-- A page once shown is kept until its tab is closed, so going back to it is instant. -->
+          <KeepAlive :exclude="tabs.gone.value">
+            <LogicWorkbench
+              v-if="topic === 'logic'"
+              :moment="moments.circuit.value"
+              @seek="moments.seek"
+              @back="topic = 'cpu'"
+            />
+            <NumbersWorkbench
+              v-else-if="topic === 'numbers'"
+              :moment="moments.numbers.value"
+              @seek="moments.seek"
+              @back="topic = 'cpu'"
+            />
+            <StorageWorkbench
+              v-else-if="topic === 'storage'"
+              :moment="moments.registers.value"
+              @seek="moments.seek"
+              @back="topic = 'cpu'"
+            />
+            <ControlWorkbench
+              v-else-if="topic === 'control'"
+              :moment="moments.control.value"
+              @seek="moments.seek"
+              @back="topic = 'cpu'"
+            />
+            <component :is="pageOf(shown)" v-else :key="shown.id" />
+          </KeepAlive>
+        </div>
       </div>
       <ShellOutlet part="above" />
       <!-- Part of the shell, with nothing of the page behind it. -->

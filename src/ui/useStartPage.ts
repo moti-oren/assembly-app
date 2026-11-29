@@ -2,6 +2,7 @@ import { computed, nextTick, watch, type Ref } from 'vue';
 import { createGlobalState } from '@vueuse/core';
 import type { LayoutMode } from './layoutMode';
 import { useLayoutMode } from './useLayoutMode';
+import { useCpuTab } from './useCpuTab';
 import { useTabs } from './useTabs';
 
 /**
@@ -41,14 +42,13 @@ export const useStartPage = createGlobalState(() => {
 });
 
 /**
- * The start page as one CPU's page has it. Pages kept out of sight read the same switches, so only
- * the one on show is told apart by its program. A change by hand to what its stage shows (`stage`)
+ * The start page as one CPU's page has it: a page kept out of sight reads the same switches, but
+ * only the one on show answers to them. A change by hand to what its stage shows (`stage`)
  * leaves the start page, as work in the CPU does.
  */
 export function useCpuStartPage(program: Readonly<Ref<unknown>>, stage: () => readonly unknown[]) {
   const { shown, leave } = useStartPage();
-  const tabs = useTabs();
-  const onShow = computed(() => (tabs.shown.value.cpu.program as Ref<unknown>) === program);
+  const { onShow } = useCpuTab(program);
 
   watch(stage, () => {
     if (onShow.value) leave();

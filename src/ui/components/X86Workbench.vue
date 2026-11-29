@@ -110,6 +110,7 @@ const {
   confirmReset,
   clearProgram,
   focusBuilder,
+  tabName,
   startShown,
   leaveStart,
   openExample
@@ -251,6 +252,7 @@ followBuilder(draft);
       <template #program>
         <ProgramPanel
           v-model:insert-at="insertAt"
+          :tab="tabName"
           :program="program"
           :format="formatInstruction"
           :code="assembled.lines.map(x86LineCode)"

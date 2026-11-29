@@ -290,6 +290,16 @@ describe('moving among the tabs', () => {
     tabs.step(-1);
     expect(tabs.shown.value).toBe(second);
   });
+
+  it('goes back from the start page to the tab that was on show', async () => {
+    const tabs = await visit();
+    const first = openExample(tabs, 0);
+    openExample(tabs, 1);
+    tabs.show(first.id);
+    tabs.show(null);
+    tabs.leaveStart();
+    expect(tabs.shown.value).toBe(first);
+  });
 });
 
 describe('a name', () => {

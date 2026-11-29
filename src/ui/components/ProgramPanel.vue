@@ -25,6 +25,8 @@ import ProgramLineActions from './ProgramLineActions.vue';
 const props = withDefaults(
   defineProps<{
     program: Instruction[];
+    /** What the tab of this program is called; empty before there is one. */
+    tab: string;
     /** How the architecture writes an instruction. */
     format: (instruction: Instruction) => string;
     /** The machine code of each line, shown beside it. */
@@ -204,7 +206,11 @@ function machineCode(index: number): string {
 <template>
   <Card>
     <CardHeader>
-      <CardTitle role="heading" aria-level="2">Program</CardTitle>
+      <CardTitle role="heading" aria-level="2" class="truncate" :title="tab || undefined">
+        Program
+        <!-- The sidebar is this tab's, as the stage is: the strip is over the stage alone. -->
+        <span v-if="tab" class="font-normal text-muted-foreground">· {{ tab }}</span>
+      </CardTitle>
       <CardDescription>
         <template v-if="program.length === 0">No lines yet</template>
         <template v-else-if="finished">Finished</template>
@@ -232,8 +238,10 @@ function machineCode(index: number): string {
     <CardContent>
       <!-- What the lines below are for: without it a loaded example is only code. -->
       <p v-if="source" class="mb-2 px-3.5 text-xs leading-4 text-muted-foreground">
-        <span class="font-medium text-foreground">{{ source.name }}</span>
-        · {{ source.description }}
+        <template v-if="source.name !== tab">
+          <span class="font-medium text-foreground">{{ source.name }}</span> ·
+        </template>
+        {{ source.description }}
       </p>
       <!-- The stack and the registers still hold places from before the edit: say so once. -->
       <!-- The region is there before its text: a status that arrives whole is often not read. -->

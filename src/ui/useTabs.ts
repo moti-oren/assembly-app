@@ -216,6 +216,11 @@ export const useTabs = createGlobalState(() => {
     if (name !== null && session) session.name.value = name;
   }
 
+  /** Goes from the start page back to the tab that was on show before it. */
+  function leaveStart(): void {
+    if (activeId.value === null) show(order.at(-1) ?? null);
+  }
+
   /** Shows the tab before or after the one on show. */
   function step(delta: 1 | -1): void {
     const ids = tabs.value.map(({ id }) => id);
@@ -239,6 +244,7 @@ export const useTabs = createGlobalState(() => {
     reopen,
     chooseCpu,
     rename,
+    leaveStart,
     step
   };
 });
