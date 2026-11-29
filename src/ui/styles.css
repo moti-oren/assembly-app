@@ -353,7 +353,8 @@
   --muted-foreground: #94a3b8;
   --accent: #1d222b;
   --accent-foreground: #f8fafc;
-  --destructive: #f97066;
+  /* Light enough for 4.5:1 on its own 30% tint, the dark button's under the pointer. */
+  --destructive: #fda29b;
   --border: #232730;
   --input: var(--wire);
   --ring: var(--foreground);
