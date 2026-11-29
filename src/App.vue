@@ -1,8 +1,15 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onMounted, watch, type Component } from 'vue';
-import { MOS6502 } from '@/core/mos6502/architecture';
-import { RV32 } from '@/core/rv32/architecture';
-import { X86 } from '@/core/x86/architecture';
+import {
+  defineAsyncComponent,
+  defineComponent,
+  h,
+  markRaw,
+  nextTick,
+  onMounted,
+  watch,
+  type Component,
+  type VNode
+} from 'vue';
 import type { ComparedId } from '@/core/comparison';
 import type { ComparisonTask } from '@/core/comparisonTasks';
 import ActivityBar from '@/ui/components/ActivityBar.vue';
@@ -17,20 +24,16 @@ import SharedProgramDialog from '@/ui/components/SharedProgramDialog.vue';
 import { Button } from '@/components/ui/button';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { PanelLeft } from '@lucide/vue';
-import { analytics } from '@/ui/analyticsClient';
-import type { ArchitectureId } from '@/ui/architectures';
-import type { SharedProgram } from '@/ui/shareLink';
 import { useAppAnalytics } from '@/ui/useAppAnalytics';
-import { startChallenge } from '@/ui/useChallenge';
+import { focusChallenge, restartChallenge } from '@/ui/useChallenge';
 import { useChallenges } from '@/ui/useChallenges';
 import { useComparison } from '@/ui/useComparison';
-import { useReplaceGuard } from '@/ui/useReplaceGuard';
+import type { CpuSession } from '@/ui/useCpuSession';
 import { sound } from '@/ui/soundEngine';
-import { useRememberedCpu } from '@/ui/useRememberedCpu';
-import type { SessionCpu } from '@/ui/useCpuSession';
 import { useFeedback } from '@/ui/useFeedback';
 import { useKeyboardInset } from '@/ui/useKeyboardInset';
 import { useLayoutMode } from '@/ui/useLayoutMode';
+import { challengesOf, useOpenProgram } from '@/ui/useOpenProgram';
 import { usePreferences } from '@/ui/usePreferences';
 import { useSettings } from '@/ui/useSettings';
 import { useSidebarLayout } from '@/ui/useSidebarLayout';
@@ -39,6 +42,7 @@ import { useShare } from '@/ui/useShare';
 import { useShellFrame } from '@/ui/useShellFrame';
 import { useShellParts } from '@/ui/useShellParts';
 import { useSharedProgram } from '@/ui/useSharedProgram';
+import { useTabs } from '@/ui/useTabs';
 import { useTopic } from '@/ui/useTopic';
 import { useTopicMoments } from '@/ui/useTopicMoments';
 
@@ -62,11 +66,9 @@ const FeedbackDialog = defineAsyncComponent(() => import('@/ui/components/Feedba
 const SettingsDialog = defineAsyncComponent(() => import('@/ui/components/SettingsDialog.vue'));
 const ShareDialog = defineAsyncComponent(() => import('@/ui/components/ShareDialog.vue'));
 
-/** Every CPU lives for the whole visit: switching shows the other one as it was left. */
-const x86 = useRememberedCpu(X86);
-const rv32 = useRememberedCpu(RV32);
-const mos6502 = useRememberedCpu(MOS6502);
 const { architecture } = usePreferences();
+const tabs = useTabs();
+const { shown } = tabs;
 const { topic } = useTopic();
 useKeyboardInset();
 useAppAnalytics();
@@ -77,43 +79,29 @@ const sidebar = useSidebarLayout();
 const { wanted: feedbackWanted } = useFeedback();
 const { wanted: settingsWanted } = useSettings();
 const { wanted: shareWanted } = useShare();
-const replaceGuard = useReplaceGuard();
 const mode = useLayoutMode();
 const shell = useShellParts();
 const { frame, view } = useShellFrame();
 const { drawerOpen } = workbenchView;
 
-/** Opens a task's program on its CPU, from the comparison. */
+const { openSolution, openShared, openChallenge } = useOpenProgram();
+
+/** Opens a task's program, from the comparison. */
 function loadSolution(task: ComparisonTask, id: ComparedId): void {
-  const from = { name: task.name, description: task.lesson };
   comparisonOpen.value = false;
-  replaceGuard.guard(programOf(id), task[id].program, task.name, () => {
-    if (id === 'x86') x86.loadProgram(task.x86.program, from);
-    else if (id === 'rv32') rv32.loadProgram(task.rv32.program, from);
-    else mos6502.loadProgram(task.mos6502.program, from);
-    architecture.value = id;
-    analytics.track({ name: 'solution-loaded', architecture: id, task: task.id });
-  });
+  openSolution(task, id);
 }
 
-/** The challenges of the CPU on show, for their list. */
-const shownChallenges = computed(
-  () =>
-    ({ x86: X86.challenges, rv32: RV32.challenges, mos6502: MOS6502.challenges })[
-      architecture.value
-    ]
-);
-
-/** The focus goes to a challenge's panel once it starts, where its task and goals are read. */
-function focusChallenge(): void {
-  void nextTick(() => document.querySelector<HTMLElement>('[data-challenge-panel]')?.focus());
-}
-
-/** Starts a challenge on the CPU on show, from the list. */
+/** Starts a challenge of the CPU on show, from the list; the one of this tab starts over in it. */
 function beginChallenge(id: string): void {
-  if (architecture.value === 'x86') startChallenge(x86, id, focusChallenge);
-  else if (architecture.value === 'rv32') startChallenge(rv32, id, focusChallenge);
-  else startChallenge(mos6502, id, focusChallenge);
+  const session = shown.value;
+  const started = (): void => void nextTick(focusChallenge);
+  if (session.cpu.challengeId.value !== id) {
+    openChallenge(session.architecture, id);
+    started();
+  } else if (session.architecture === 'x86') restartChallenge(session.cpu, started);
+  else if (session.architecture === 'rv32') restartChallenge(session.cpu, started);
+  else restartChallenge(session.cpu, started);
   topic.value = 'cpu';
   challengesOpen.value = false;
   // Its panel is in the sidebar, which may be folded, behind a drawer or another view.
@@ -121,29 +109,29 @@ function beginChallenge(id: string): void {
   sidebar.expand('challenge');
 }
 
-const programs = { x86: x86.program, rv32: rv32.program, mos6502: mos6502.program };
-const programOf = (id: ArchitectureId) => programs[id].value;
-/** What a share link is made of: the program of the CPU on show. */
-const shownProgram = computed(() => programOf(architecture.value));
+const shared = useSharedProgram(openShared);
 
-/** Opens a program that came through a share link on its CPU. */
-function loadShared(shared: SharedProgram): void {
-  const from = { name: 'Shared program', description: 'Opened from a link.' };
-  if (shared.id === 'x86') x86.loadProgram(shared.program, from);
-  else if (shared.id === 'rv32') rv32.loadProgram(shared.program, from);
-  else mos6502.loadProgram(shared.program, from);
-  architecture.value = shared.id;
-  topic.value = 'cpu';
+// The other topics show the last instruction of the CPU on show.
+const moments = useTopicMoments(() => shown.value);
+
+function workbenchOf(session: CpuSession): VNode {
+  if (session.architecture === 'x86') return h(X86Workbench, { cpu: session.cpu });
+  if (session.architecture === 'rv32') return h(Rv32Workbench, { cpu: session.cpu });
+  return h(Mos6502Workbench, { cpu: session.cpu });
 }
-const shared = useSharedProgram({ current: programOf, load: loadShared });
 
-// The other topics show the last instruction of the CPU chosen here.
-const sessions: Record<ArchitectureId, SessionCpu> = {
-  x86: { architecture: 'x86', cpu: x86 },
-  rv32: { architecture: 'rv32', cpu: rv32 },
-  mos6502: { architecture: 'mos6502', cpu: mos6502 }
-};
-const moments = useTopicMoments(() => sessions[architecture.value]);
+/**
+ * The page of each session, a component of its own named by the session's id: KeepAlive lets go
+ * of a page only by its name, once its tab is closed.
+ */
+const pages = new WeakMap<CpuSession, Component>();
+function pageOf(session: CpuSession): Component {
+  const found =
+    pages.get(session) ??
+    markRaw(defineComponent({ name: session.id, setup: () => () => workbenchOf(session) }));
+  pages.set(session, found);
+  return found;
+}
 
 // The other CPUs are fetched once the page is idle, so switching between them seldom waits.
 onMounted(() => {
@@ -153,10 +141,8 @@ onMounted(() => {
 });
 
 // A program left running on a timer would keep stepping out of sight.
-watch([architecture, topic], () => {
-  x86.pause();
-  rv32.pause();
-  mos6502.pause();
+watch([() => shown.value.id, topic], () => {
+  shown.value.cpu.pause();
   sound.play('detent');
 });
 </script>
@@ -214,8 +200,8 @@ watch([architecture, topic], () => {
       />
       <div class="workbench-frame">
         <ActivityBar v-if="mode === 'desktop'" />
-        <!-- A page once shown is kept, so switching back to it is instant. -->
-        <KeepAlive>
+        <!-- A page once shown is kept until its tab is closed, so going back to it is instant. -->
+        <KeepAlive :exclude="tabs.gone.value">
           <LogicWorkbench
             v-if="topic === 'logic'"
             :moment="moments.circuit.value"
@@ -240,9 +226,7 @@ watch([architecture, topic], () => {
             @seek="moments.seek"
             @back="topic = 'cpu'"
           />
-          <X86Workbench v-else-if="architecture === 'x86'" :cpu="x86" />
-          <Rv32Workbench v-else-if="architecture === 'rv32'" :cpu="rv32" />
-          <Mos6502Workbench v-else :cpu="mos6502" />
+          <component :is="pageOf(shown)" v-else :key="shown.id" />
         </KeepAlive>
       </div>
       <ShellOutlet part="above" />
@@ -257,20 +241,19 @@ watch([architecture, topic], () => {
     <ChallengesDialog
       v-if="challengesWanted"
       :architecture="architecture"
-      :challenges="shownChallenges"
+      :challenges="challengesOf(architecture)"
+      :active="shown.cpu.challengeId.value"
       @start="beginChallenge"
     />
     <CompareDialog v-if="comparisonWanted" v-model:open="comparisonOpen" @load="loadSolution" />
     <FeedbackDialog v-if="feedbackWanted" />
     <SettingsDialog v-if="settingsWanted" />
-    <ShareDialog v-if="shareWanted" :architecture="architecture" :program="shownProgram" />
-    <SharedProgramDialog
-      :pending="shared.pending.value"
-      :problem="shared.problem.value"
-      :replaced-lines="shared.replacedLines.value"
-      @accept="shared.accept"
-      @dismiss="shared.dismiss"
+    <ShareDialog
+      v-if="shareWanted"
+      :architecture="architecture"
+      :program="shown.cpu.program.value"
     />
+    <SharedProgramDialog :problem="shared.problem.value" @dismiss="shared.dismiss" />
     <ReplaceProgramDialog />
   </TooltipProvider>
 </template>

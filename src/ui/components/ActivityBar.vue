@@ -14,7 +14,7 @@ const startPage = useStartPage();
 
 /** The CPU's own button opens the CPU from the start page, where its topic is already on show. */
 function goTo(id: TopicId): void {
-  startPage.leave();
+  if (id === 'cpu' && topic.value === 'cpu') startPage.leave();
   topic.value = id;
 }
 </script>

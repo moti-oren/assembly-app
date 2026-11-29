@@ -23,6 +23,8 @@ import { useWorkbenchView } from './useWorkbenchView';
 /** What the palette asks of components on the page, which own the state these act on. */
 export interface PageActions {
   focusBuilder: () => void;
+  /** Opens an example in a tab of its own. */
+  openExample: (index: number) => void;
   /** Opens the confirmation; clearing cannot be undone. */
   askClearProgram: () => void;
   /** Resets, asking first when the history would be lost. */
@@ -289,9 +291,7 @@ export function useCommands(
     ...cpu.architecture.examples.map((example, index) => ({
       group: 'Examples',
       label: `Load "${example.name}"`,
-      // A dialog may ask first; the palette must not take focus back from it.
-      moves: 'focus' as const,
-      run: () => cpu.loadExample(index)
+      run: () => page.openExample(index)
     })),
     {
       group: 'Preferences',

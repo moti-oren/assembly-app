@@ -110,7 +110,9 @@ const {
   confirmReset,
   clearProgram,
   focusBuilder,
-  leaveStart
+  startShown,
+  leaveStart,
+  openExample
 } = useWorkbench(controls, {
   aluLink: x86AluLink,
   numberLink: x86NumberLink,
@@ -154,7 +156,7 @@ followBuilder(draft);
     :commands="commands"
     :program-length="program.length"
     :history-length="historyLength"
-    @load-example="cpu.loadExample"
+    @load-example="openExample"
     @clear-program="clearProgram"
     @reset-cpu="confirmReset"
   >
@@ -288,6 +290,7 @@ followBuilder(draft);
       class="workbench-pane"
       data-pane="stage"
       :keys="rightKeys"
+      :start-shown="startShown"
       @examples="examplesOpen = true"
       @write="focusBuilder"
       @commands="paletteOpen = true"

@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { cleanName, freeName, isEmptyWork, neighbourOf, stepFrom, usedLast } from './tabList';
 
 describe('isEmptyWork', () => {
-  it('is a CPU with no program that ran nothing', () => {
-    expect(isEmptyWork({ lines: 0, executed: 0 })).toBe(true);
-    expect(isEmptyWork({ lines: 1, executed: 0 })).toBe(false);
-    expect(isEmptyWork({ lines: 0, executed: 1 })).toBe(false);
+  it('is a CPU with no program and no challenge that ran nothing', () => {
+    const empty = { lines: 0, executed: 0, challenge: null };
+    expect(isEmptyWork(empty)).toBe(true);
+    expect(isEmptyWork({ ...empty, lines: 1 })).toBe(false);
+    expect(isEmptyWork({ ...empty, executed: 1 })).toBe(false);
+    expect(isEmptyWork({ ...empty, challenge: 'sum' })).toBe(false);
   });
 });
 

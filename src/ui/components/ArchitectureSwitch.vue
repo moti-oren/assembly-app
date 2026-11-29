@@ -2,11 +2,13 @@
 import { Button } from '@/components/ui/button';
 import { ARCHITECTURE_CHOICES } from '@/ui/architectures';
 import { usePreferences } from '@/ui/usePreferences';
+import { useTabs } from '@/ui/useTabs';
 
 const { architecture } = usePreferences();
+const { chooseCpu } = useTabs();
 </script>
 
-<!-- Each CPU keeps its own program and history, so switching back finds them as they were. -->
+<!-- The CPU of the tab on show; another one goes to its last tab, so no work is ever replaced. -->
 <template>
   <div
     class="segmented shrink-0"
@@ -24,7 +26,7 @@ const { architecture } = usePreferences();
       size="sm"
       class="h-7 px-3 text-xs max-sm:px-2 pointer-coarse:h-10"
       :aria-pressed="architecture === choice.id"
-      @click="architecture = choice.id"
+      @click="chooseCpu(choice.id)"
     >
       {{ choice.label }}
     </Button>

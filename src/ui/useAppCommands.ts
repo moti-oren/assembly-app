@@ -5,6 +5,7 @@ import { TOPIC_CHOICES } from './topics';
 import { useFeedback } from './useFeedback';
 import { usePreferences } from './usePreferences';
 import { useSettings } from './useSettings';
+import { useTabs } from './useTabs';
 import { useTopic } from './useTopic';
 
 /** The palette commands every topic offers: another topic, the preferences, the settings and feedback. */
@@ -27,6 +28,7 @@ export function useAppCommands(): ComputedRef<PaletteCommand[]> {
     toggleTheme
   } = usePreferences();
   const settings = useSettings();
+  const tabs = useTabs();
   /** Where prediction mode asks, each with the words of its command. */
   const asksOn = [
     { on: predictStep, what: 'on a program step' },
@@ -55,7 +57,7 @@ export function useAppCommands(): ComputedRef<PaletteCommand[]> {
       label: `Switch to ${choice.label}`,
       keywords: 'architecture processor',
       run: () => {
-        architecture.value = choice.id;
+        tabs.chooseCpu(choice.id);
       }
     })),
     {

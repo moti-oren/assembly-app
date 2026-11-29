@@ -25,7 +25,8 @@ export interface OpenedProgram {
 const isEmpty = ({ cpu }: CpuSession): boolean =>
   isEmptyWork({
     lines: cpu.program.value.length,
-    executed: cpu.history.value.length + cpu.future.value.length
+    executed: cpu.history.value.length + cpu.future.value.length,
+    challenge: cpu.challengeId.value
   });
 
 /**

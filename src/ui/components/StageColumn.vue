@@ -8,8 +8,10 @@ import StartPage from './StartPage.vue';
  * Each is marked with the view a phone shows it in. Until there is something to watch, the start
  * page stands in their place.
  */
-defineProps<{
+const props = defineProps<{
   keys: StageKey[];
+  /** Whether the start page stands in the panels' place. */
+  startShown: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -21,9 +23,9 @@ const emit = defineEmits<{
 
 defineSlots<Record<StageKey, () => unknown>>();
 
-const { shown: startShown, showCpu } = useStartPage();
+const { showCpu } = useStartPage();
 /** Whether the panels come in place of the start page, and so fade in. */
-const opened = startShown.value;
+const opened = props.startShown;
 
 /** Opens a menu or dialog over the start page. */
 function openOver(what: 'examples' | 'commands'): void {

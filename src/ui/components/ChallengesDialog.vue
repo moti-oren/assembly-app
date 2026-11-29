@@ -17,11 +17,13 @@ defineProps<{
   /** The CPU on show, whose challenges these are. */
   architecture: ArchitectureId;
   challenges: readonly ChallengeInfo[];
+  /** The challenge of the tab on show, which its button starts over there. */
+  active: string | null;
 }>();
 
 const emit = defineEmits<{ start: [id: string] }>();
 
-const { open, active, solved } = useChallenges();
+const { open, solved } = useChallenges();
 
 /**
  * A challenge is started once the list has closed: the page then puts the focus on its panel,
@@ -58,8 +60,7 @@ function onCloseAutoFocus(event: Event): void {
         </DialogDescription>
         <!-- Said before the Start buttons, not after them: it is what pressing one will do. -->
         <p class="text-xs text-muted-foreground">
-          Starting a challenge replaces that CPU's program and clears its history, as an example
-          does.
+          A challenge starts in a new tab, as an example does.
         </p>
       </DialogHeader>
       <ul class="-mr-2 flex min-h-0 flex-col gap-2 overflow-y-auto pr-2">
@@ -85,13 +86,13 @@ function onCloseAutoFocus(event: Event): void {
             </p>
           </div>
           <Button
-            :variant="active[architecture] === challenge.id ? 'outline' : 'secondary'"
+            :variant="active === challenge.id ? 'outline' : 'secondary'"
             size="sm"
             class="min-w-24 shrink-0 pointer-coarse:h-11"
-            :aria-label="`${active[architecture] === challenge.id ? 'Start over' : 'Start'}: ${challenge.title}`"
+            :aria-label="`${active === challenge.id ? 'Start over' : 'Start'}: ${challenge.title}`"
             @click="start(challenge.id)"
           >
-            {{ active[architecture] === challenge.id ? 'Start over' : 'Start' }}
+            {{ active === challenge.id ? 'Start over' : 'Start' }}
           </Button>
         </li>
       </ul>

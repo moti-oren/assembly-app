@@ -67,11 +67,16 @@ export function usePanels<Instruction, Record extends ExecutionRecord>(
     inspectedLine.value = null;
   });
 
-  watch([program, lastRecord], ([lines, record]) => {
-    if (!autoOpenDevices.value || !usesDevices(lines, record) || devicesShown.value) return;
-    devicesShown.value = true;
-    devicesOpenedByProgram.value = true;
-  });
+  // At once: a CPU that is opened with a program has it from the start.
+  watch(
+    [program, lastRecord],
+    ([lines, record]) => {
+      if (!autoOpenDevices.value || !usesDevices(lines, record) || devicesShown.value) return;
+      devicesShown.value = true;
+      devicesOpenedByProgram.value = true;
+    },
+    { immediate: true }
+  );
 
   // Closed by hand, or opened again by hand after that: the panel is the user's from then on.
   watch(devicesShown, (shown) => {
@@ -79,10 +84,14 @@ export function usePanels<Instruction, Record extends ExecutionRecord>(
   });
 
   // An example without devices closes the panel an earlier program opened, and no other.
-  watch(programSource, (source) => {
-    if (!source || !devicesOpenedByProgram.value || usesDevices(program.value, null)) return;
-    devicesShown.value = false;
-  });
+  watch(
+    programSource,
+    (source) => {
+      if (!source || !devicesOpenedByProgram.value || usesDevices(program.value, null)) return;
+      devicesShown.value = false;
+    },
+    { immediate: true }
+  );
 
   function inspect(line: number): void {
     inspectedLine.value = line;

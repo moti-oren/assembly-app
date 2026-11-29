@@ -3,15 +3,16 @@
 /** Longer than this a name says no more: the strip cuts it long before. */
 const NAME_LIMIT = 60;
 
-/** How many lines a CPU's program has, and how many instructions ran or were undone. */
+/** How many lines a CPU's program has, how many instructions ran or were undone, and its task. */
 export interface SessionWork {
   lines: number;
   executed: number;
+  challenge: string | null;
 }
 
 /** Whether nothing would be lost by putting another CPU in this one's place. */
-export function isEmptyWork({ lines, executed }: SessionWork): boolean {
-  return lines === 0 && executed === 0;
+export function isEmptyWork({ lines, executed, challenge }: SessionWork): boolean {
+  return lines === 0 && executed === 0 && challenge === null;
 }
 
 /** The tab to show once `closed` is: the one after it, or before it when it was the last. */

@@ -1,15 +1,15 @@
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, watch, type Ref } from 'vue';
 import { createGlobalState } from '@vueuse/core';
 import type { LayoutMode } from './layoutMode';
 import { useLayoutMode } from './useLayoutMode';
-import { useTopic } from './useTopic';
+import { useTabs } from './useTabs';
 
 /**
  * A phone opens where a program is written, with the CPU a view of its own: there a page in the
  * CPU's place would only hide what its tab names.
  */
-export function showsStartPage(left: boolean, mode: LayoutMode): boolean {
-  return !left && mode !== 'phone';
+export function showsStartPage(onStart: boolean, mode: LayoutMode): boolean {
+  return onStart && mode !== 'phone';
 }
 
 /**
@@ -20,18 +20,15 @@ export function focusStage(): void {
   document.querySelector<HTMLElement>('[data-pane="stage"]')?.focus();
 }
 
-/**
- * The page the stage opens with, in place of a CPU that has nothing to show yet. Left once in a
- * visit, for every CPU: it never comes back over a CPU that was seen.
- */
+/** The page the stage shows while no tab is, in place of a CPU that has nothing to show yet. */
 export const useStartPage = createGlobalState(() => {
   const mode = useLayoutMode();
-  const { topic } = useTopic();
-  const left = ref(false);
-  const shown = computed(() => showsStartPage(left.value, mode.value));
+  const tabs = useTabs();
+  const shown = computed(() => showsStartPage(tabs.onStart.value, mode.value));
 
+  /** Makes the blank CPU behind the page a tab, which takes the page's place. */
   function leave(): void {
-    left.value = true;
+    tabs.keep();
   }
 
   /** Leaves it because the CPU was asked for, which takes the focus of the button that is gone. */
@@ -40,31 +37,22 @@ export const useStartPage = createGlobalState(() => {
     void nextTick(focusStage);
   }
 
-  // Whoever has seen another topic comes back to the CPU it follows.
-  watch(
-    topic,
-    (id) => {
-      if (id !== 'cpu') leave();
-    },
-    { immediate: true }
-  );
-
   return { shown, leave, showCpu };
 });
 
 /**
- * Leaves the start page when a CPU has something to show (`hasWork`), also from the last visit,
- * and when what the stage shows was changed by hand (`stage`).
+ * The start page as one CPU's page has it. Pages kept out of sight read the same switches, so only
+ * the one on show is told apart by its program. A change by hand to what its stage shows (`stage`)
+ * leaves the start page, as work in the CPU does.
  */
-export function useStartPageEnd(hasWork: () => boolean, stage: () => readonly unknown[]): void {
-  const { leave } = useStartPage();
-  // At once, so a program from the last visit never shows the start page for a frame.
-  watch(
-    hasWork,
-    (work) => {
-      if (work) leave();
-    },
-    { immediate: true }
-  );
-  watch(stage, leave);
+export function useCpuStartPage(program: Readonly<Ref<unknown>>, stage: () => readonly unknown[]) {
+  const { shown, leave } = useStartPage();
+  const tabs = useTabs();
+  const onShow = computed(() => (tabs.shown.value.cpu.program as Ref<unknown>) === program);
+
+  watch(stage, () => {
+    if (onShow.value) leave();
+  });
+
+  return { startShown: computed(() => shown.value && onShow.value), leaveStart: leave };
 }

@@ -13,13 +13,11 @@ import {
   type ProgramInstruction
 } from '@/core/shared/program';
 import { setInputPort, type CpuState } from '@/core/shared/state';
-import { analytics } from './analyticsClient';
 import { useCpuError, type ErrorSource } from './useCpuError';
 import { useCpuHistory } from './useCpuHistory';
 import { usePhaseStepping } from './usePhaseStepping';
 import { useProgramLines, type ProgramSource, type StartingProgram } from './useProgramLines';
 import { useProgramRun } from './useProgramRun';
-import { useReplaceGuard } from './useReplaceGuard';
 import type { RunSpeed } from './runSpeeds';
 import type { ByteChange } from './stepDiff';
 
@@ -154,17 +152,6 @@ export function useCpu<
     replaceProgram(lines, from);
   }
 
-  const replaceGuard = useReplaceGuard();
-
-  /** Loads an example, after asking when it would replace the learner's own program. */
-  function loadExample(index: number): void {
-    const { program: lines, name, description } = architecture.examples[index];
-    replaceGuard.guard(program.value, lines, name, () => {
-      loadProgram(lines, { name, description });
-      analytics.track({ name: 'example-loaded', architecture: architecture.id, example: name });
-    });
-  }
-
   /** Moves through time: undoes or redoes until exactly `position` instructions have run. */
   function seek(position: number): void {
     pause();
@@ -236,7 +223,6 @@ export function useCpu<
     replaceEditedLine,
     clearProgram,
     loadProgram,
-    loadExample,
     undoLast,
     redo,
     seek,
@@ -303,6 +289,5 @@ export interface CpuControls<
   editLine(index: number | null): void;
   moveProgramLine(from: number, to: number): void;
   removeProgramLine(index: number): void;
-  loadExample(index: number): void;
   reset(): void;
 }

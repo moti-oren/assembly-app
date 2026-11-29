@@ -1,19 +1,21 @@
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onDeactivated, ref, watch } from 'vue';
 import { hasCircuit, type AluLink } from '@/core/aluLink';
 import { hasNumbers, type NumberLink } from '@/core/numberLink';
 import { hasRegisters, type RegisterLink } from '@/core/registerLink';
 import type { ExecutionRecord } from '@/core/shared/executionRecord';
 import type { ProgramInstruction } from '@/core/shared/program';
 import type { PaletteCommand } from './paletteCommand';
+import { isArchitectureId } from './architectures';
 import { useCommands, type PageActions } from './useCommands';
 import { useCpuAnalytics } from './useCpuAnalytics';
 import type { CpuControls } from './useCpu';
 import { useCpuReset } from './useCpuReset';
 import { usePanelColumns } from './usePanelOrder';
 import { usePanels, type UsesDevices } from './usePanels';
+import { useOpenProgram } from './useOpenProgram';
 import { usePreferences } from './usePreferences';
 import { useSidebarLayout } from './useSidebarLayout';
-import { useStartPage, useStartPageEnd } from './useStartPage';
+import { useCpuStartPage } from './useStartPage';
 import { useSoundEffects, type SoundOf } from './useSoundEffects';
 import { useTransportKeys } from './useTransportKeys';
 import { useWorkbenchView } from './useWorkbenchView';
@@ -22,6 +24,7 @@ import { useWorkbenchView } from './useWorkbenchView';
 export type WorkbenchPage = Omit<
   PageActions,
   | 'askClearProgram'
+  | 'openExample'
   | 'askReset'
   | 'runAgain'
   | 'hasCircuit'
@@ -101,19 +104,24 @@ export function useWorkbench<
     return record ? hooks.controlUnavailable(record) : undefined;
   });
 
-  // What a CPU holds, and any change to what its stage shows, is there to be seen.
-  const startPage = useStartPage();
+  // A change to what the stage shows is there to be seen.
   const { cpuView, registerBits } = usePreferences();
-  useStartPageEnd(
-    () => cpu.program.value.length > 0 || cpu.history.value.length > 0,
-    () => [
-      panels.devicesShown.value,
-      panels.stackShown.value,
-      cpuView.value,
-      registerBits.value,
-      ...(hooks.stage?.() ?? [])
-    ]
-  );
+  const { startShown, leaveStart } = useCpuStartPage(cpu.program, () => [
+    panels.devicesShown.value,
+    panels.stackShown.value,
+    cpuView.value,
+    registerBits.value,
+    ...(hooks.stage?.() ?? [])
+  ]);
+
+  // A run left going would keep stepping out of sight, a run that asks for guesses among them.
+  onDeactivated(() => cpu.pause());
+
+  const openProgram = useOpenProgram();
+  /** Opens an example of this CPU, in a tab of its own. */
+  function openExample(index: number): void {
+    if (isArchitectureId(cpu.architecture.id)) openProgram.openExample(cpu.architecture.id, index);
+  }
 
   /**
    * A builder out of sight or collapsed is brought back first; its input can only take focus
@@ -127,7 +135,7 @@ export function useWorkbench<
 
   /** On a phone the memory is a view of its own, and the start page may still be over it. */
   function inMemory(action: () => void): void {
-    startPage.leave();
+    leaveStart();
     show('memory');
     void nextTick(action);
   }
@@ -142,6 +150,7 @@ export function useWorkbench<
       hasRegisters: () => registerLink.value !== null && hasRegisters(registerLink.value),
       hasControl: () => controlUnavailable.value === null,
       focusBuilder,
+      openExample,
       showStackTop: () => inMemory(hooks.page.showStackTop),
       showLastAccess: () => inMemory(hooks.page.showLastAccess),
       showMemoryPlace: (label) => inMemory(() => hooks.page.showMemoryPlace(label)),
@@ -196,6 +205,8 @@ export function useWorkbench<
     confirmReset,
     clearProgram,
     focusBuilder,
-    leaveStart: startPage.leave
+    startShown,
+    leaveStart,
+    openExample
   };
 }

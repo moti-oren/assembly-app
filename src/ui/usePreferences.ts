@@ -47,9 +47,13 @@ export const usePreferences = createGlobalState(() => {
   /** Whether the 8086 diagram spells each register out in bits, beside its hex and decimal. */
   const registerBits = useLocalStorage(STORAGE_KEYS.registerBits, false);
 
-  /** The CPU on show. Each one keeps its own program and history while the other is shown. */
+  /**
+   * The architecture of the CPU on show, which useTabs alone changes: it follows the tab. Another
+   * window has tabs of its own, so what is chosen there does not change it here.
+   */
   const architecture = useLocalStorage<ArchitectureId>(STORAGE_KEYS.architecture, 'x86', {
-    serializer: { read: (raw) => (isArchitectureId(raw) ? raw : 'x86'), write: (id) => id }
+    serializer: { read: (raw) => (isArchitectureId(raw) ? raw : 'x86'), write: (id) => id },
+    listenToStorageChanges: false
   });
 
   /** How fast Run steps through a program, on every CPU. */

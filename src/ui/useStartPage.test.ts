@@ -1,91 +1,60 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick, ref } from 'vue';
+import { computed, nextTick, ref, shallowRef } from 'vue';
 
 const mode = ref('desktop');
-const topic = ref('cpu');
+const onStart = ref(true);
+const blank = { cpu: { program: ref([]) } };
+const other = { cpu: { program: ref([]) } };
+const shown = shallowRef(blank);
+const keep = vi.fn(() => (onStart.value = false));
 vi.mock('./useLayoutMode', () => ({ useLayoutMode: () => mode }));
-vi.mock('./useTopic', () => ({ useTopic: () => ({ topic }) }));
+vi.mock('./useTabs', () => ({
+  useTabs: () => ({ onStart, shown: computed(() => shown.value), keep })
+}));
 
-/** A fresh visit: the state is one for the page, so each test loads the module again. */
-async function visit() {
-  vi.resetModules();
-  return import('./useStartPage');
-}
+const { showsStartPage, useCpuStartPage, useStartPage } = await import('./useStartPage');
 
 beforeEach(() => {
   mode.value = 'desktop';
-  topic.value = 'cpu';
+  onStart.value = true;
+  shown.value = blank;
+  keep.mockClear();
 });
 
 describe('showsStartPage', () => {
-  it('is for a desktop and a tablet, until it is left', async () => {
-    const { showsStartPage } = await visit();
-    expect(showsStartPage(false, 'desktop')).toBe(true);
-    expect(showsStartPage(false, 'tablet')).toBe(true);
-    expect(showsStartPage(false, 'phone')).toBe(false);
-    expect(showsStartPage(true, 'desktop')).toBe(false);
+  it('is for a desktop and a tablet with no tab on show', () => {
+    expect(showsStartPage(true, 'desktop')).toBe(true);
+    expect(showsStartPage(true, 'tablet')).toBe(true);
+    expect(showsStartPage(true, 'phone')).toBe(false);
+    expect(showsStartPage(false, 'desktop')).toBe(false);
   });
 });
 
 describe('useStartPage', () => {
-  it('opens on show and never comes back once left', async () => {
-    const { useStartPage } = await visit();
-    const { shown, leave } = useStartPage();
-    expect(shown.value).toBe(true);
+  it('is left by making the blank CPU a tab', () => {
+    const { shown: startShown, leave } = useStartPage();
+    expect(startShown.value).toBe(true);
     leave();
-    expect(shown.value).toBe(false);
-    mode.value = 'tablet';
-    expect(useStartPage().shown.value).toBe(false);
-  });
-
-  it('is left by another topic, also the one the visit opened on', async () => {
-    const first = (await visit()).useStartPage();
-    topic.value = 'logic';
-    await nextTick();
-    expect(first.shown.value).toBe(false);
-    expect((await visit()).useStartPage().shown.value).toBe(false);
+    expect(keep).toHaveBeenCalledOnce();
+    expect(startShown.value).toBe(false);
   });
 });
 
-describe('useStartPageEnd', () => {
-  it('leaves at once for a program from the last visit', async () => {
-    const { useStartPage, useStartPageEnd } = await visit();
-    useStartPageEnd(
-      () => true,
-      () => []
-    );
-    expect(useStartPage().shown.value).toBe(false);
+describe('useCpuStartPage', () => {
+  it('is on show only in the page of the CPU on show', () => {
+    expect(useCpuStartPage(blank.cpu.program, () => []).startShown.value).toBe(true);
+    expect(useCpuStartPage(other.cpu.program, () => []).startShown.value).toBe(false);
   });
 
-  it('leaves when the CPU gets something to show, and stays left when it is cleared', async () => {
-    const { useStartPage, useStartPageEnd } = await visit();
-    const lines = ref(0);
-    useStartPageEnd(
-      () => lines.value > 0,
-      () => []
-    );
-    const { shown } = useStartPage();
-    expect(shown.value).toBe(true);
-    lines.value = 2;
+  it('is left by a change to the stage, but not from a page out of sight', async () => {
+    const stack = ref(false);
+    useCpuStartPage(other.cpu.program, () => [stack.value]);
+    stack.value = true;
     await nextTick();
-    expect(shown.value).toBe(false);
-    lines.value = 0;
-    await nextTick();
-    expect(shown.value).toBe(false);
-  });
-
-  it('leaves when a panel of the stage is changed, not for one already open', async () => {
-    const { useStartPage, useStartPageEnd } = await visit();
-    const stack = ref(true);
-    useStartPageEnd(
-      () => false,
-      () => [stack.value]
-    );
-    const { shown } = useStartPage();
-    await nextTick();
-    expect(shown.value).toBe(true);
+    expect(keep).not.toHaveBeenCalled();
+    useCpuStartPage(blank.cpu.program, () => [stack.value]);
     stack.value = false;
     await nextTick();
-    expect(shown.value).toBe(false);
+    expect(keep).toHaveBeenCalledOnce();
   });
 });
