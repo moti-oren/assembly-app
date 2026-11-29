@@ -1,28 +1,8 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, onMounted, watch, type Component } from 'vue';
 import { MOS6502 } from '@/core/mos6502/architecture';
-import { formatInstruction as formatMos6502 } from '@/core/mos6502/instructions';
-import { mos6502AluLink } from '@/core/mos6502AluLink';
-import { mos6502ControlLink } from '@/core/mos6502ControlLink';
-import { mos6502NumberLink } from '@/core/mos6502NumberLink';
-import { mos6502RegisterLink } from '@/core/mos6502RegisterLink';
 import { RV32 } from '@/core/rv32/architecture';
-import { formatInstruction as formatRv32 } from '@/core/rv32/instructions';
-import { rv32AluLink } from '@/core/rv32AluLink';
-import { rv32ControlLink } from '@/core/rv32ControlLink';
-import { memoryBefore } from '@/core/rv32ControlMemory';
-import { rv32NumberLink } from '@/core/rv32NumberLink';
-import { rv32RegisterLink } from '@/core/rv32RegisterLink';
 import { X86 } from '@/core/x86/architecture';
-import { formatInstruction as formatX86 } from '@/core/x86/instructions';
-import { x86AluLink } from '@/core/x86AluLink';
-import { x86ControlLink } from '@/core/x86ControlLink';
-import { x86NumberLink } from '@/core/x86NumberLink';
-import { x86RegisterLink } from '@/core/x86RegisterLink';
-import { hasCircuit } from '@/core/aluLink';
-import { hasControl } from '@/core/controlLink';
-import { hasNumbers } from '@/core/numberLink';
-import { hasRegisters } from '@/core/registerLink';
 import type { ComparedId } from '@/core/comparison';
 import type { ComparisonTask } from '@/core/comparisonTasks';
 import ActivityBar from '@/ui/components/ActivityBar.vue';
@@ -47,7 +27,7 @@ import { useComparison } from '@/ui/useComparison';
 import { useReplaceGuard } from '@/ui/useReplaceGuard';
 import { sound } from '@/ui/soundEngine';
 import { useRememberedCpu } from '@/ui/useRememberedCpu';
-import { followed, useCpuMoment } from '@/ui/useCpuMoment';
+import type { CpuSession } from '@/ui/useCpuSession';
 import { useFeedback } from '@/ui/useFeedback';
 import { useKeyboardInset } from '@/ui/useKeyboardInset';
 import { useLayoutMode } from '@/ui/useLayoutMode';
@@ -60,6 +40,7 @@ import { useShellFrame } from '@/ui/useShellFrame';
 import { useShellParts } from '@/ui/useShellParts';
 import { useSharedProgram } from '@/ui/useSharedProgram';
 import { useTopic } from '@/ui/useTopic';
+import { useTopicMoments } from '@/ui/useTopicMoments';
 
 // Each page is its own chunk, loaded the first time it is shown. Until it has arrived its panes
 // stand empty in the shell, which stays as it is, so a switch never leaves the window empty.
@@ -156,46 +137,13 @@ function loadShared(shared: SharedProgram): void {
 }
 const shared = useSharedProgram({ current: programOf, load: loadShared });
 
-const x86Text = (record: (typeof x86.history.value)[number]) => formatX86(record.instruction);
-const rv32Text = (record: (typeof rv32.history.value)[number]) => formatRv32(record.instruction);
-const mos6502Text = (record: (typeof mos6502.history.value)[number]) =>
-  formatMos6502(record.instruction);
-
-// The other topics show the last instruction of the CPU chosen here: its gates, its numbers, the
-// registers it wrote, and the control lines it was decoded into.
-const { moment: circuitMoment, seekShown } = useCpuMoment({
-  x86: followed(x86, x86Text, { link: x86AluLink, shows: hasCircuit }),
-  rv32: followed(rv32, rv32Text, { link: rv32AluLink, shows: hasCircuit }),
-  mos6502: followed(mos6502, mos6502Text, { link: mos6502AluLink, shows: hasCircuit })
-});
-const { moment: numberMoment } = useCpuMoment({
-  x86: followed(x86, x86Text, { link: x86NumberLink, shows: hasNumbers }),
-  rv32: followed(rv32, rv32Text, { link: rv32NumberLink, shows: hasNumbers }),
-  mos6502: followed(mos6502, mos6502Text, { link: mos6502NumberLink, shows: hasNumbers })
-});
-const { moment: registerMoment } = useCpuMoment({
-  x86: followed(x86, x86Text, {
-    link: (record) => x86RegisterLink(record, x86.afterOf(record)),
-    shows: hasRegisters
-  }),
-  rv32: followed(rv32, rv32Text, {
-    link: (record) => rv32RegisterLink(record, rv32.afterOf(record)),
-    shows: hasRegisters
-  }),
-  mos6502: followed(mos6502, mos6502Text, {
-    link: (record) => mos6502RegisterLink(record, mos6502.afterOf(record)),
-    shows: hasRegisters
-  })
-});
-
-const { moment: controlMoment } = useCpuMoment({
-  x86: followed(x86, x86Text, { link: x86ControlLink, shows: hasControl }),
-  rv32: followed(rv32, rv32Text, {
-    link: (record) => rv32ControlLink(record, memoryBefore(rv32.state, rv32.program.value, record)),
-    shows: hasControl
-  }),
-  mos6502: followed(mos6502, mos6502Text, { link: mos6502ControlLink, shows: hasControl })
-});
+// The other topics show the last instruction of the CPU chosen here.
+const sessions: Record<ArchitectureId, CpuSession> = {
+  x86: { architecture: 'x86', cpu: x86 },
+  rv32: { architecture: 'rv32', cpu: rv32 },
+  mos6502: { architecture: 'mos6502', cpu: mos6502 }
+};
+const moments = useTopicMoments(() => sessions[architecture.value]);
 
 // The other CPUs are fetched once the page is idle, so switching between them seldom waits.
 onMounted(() => {
@@ -270,26 +218,26 @@ watch([architecture, topic], () => {
         <KeepAlive>
           <LogicWorkbench
             v-if="topic === 'logic'"
-            :moment="circuitMoment"
-            @seek="seekShown"
+            :moment="moments.circuit.value"
+            @seek="moments.seek"
             @back="topic = 'cpu'"
           />
           <NumbersWorkbench
             v-else-if="topic === 'numbers'"
-            :moment="numberMoment"
-            @seek="seekShown"
+            :moment="moments.numbers.value"
+            @seek="moments.seek"
             @back="topic = 'cpu'"
           />
           <StorageWorkbench
             v-else-if="topic === 'storage'"
-            :moment="registerMoment"
-            @seek="seekShown"
+            :moment="moments.registers.value"
+            @seek="moments.seek"
             @back="topic = 'cpu'"
           />
           <ControlWorkbench
             v-else-if="topic === 'control'"
-            :moment="controlMoment"
-            @seek="seekShown"
+            :moment="moments.control.value"
+            @seek="moments.seek"
             @back="topic = 'cpu'"
           />
           <X86Workbench v-else-if="architecture === 'x86'" :cpu="x86" />

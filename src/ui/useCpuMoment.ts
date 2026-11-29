@@ -1,7 +1,5 @@
-import { computed, type ComputedRef, type Ref } from 'vue';
-import { architectureLabel, type ArchitectureId } from './architectures';
+import type { Ref } from 'vue';
 import { momentOf, type CpuMoment } from './cpuMoment';
-import { usePreferences } from './usePreferences';
 
 /** The part of a CPU another topic follows: its timeline, and the way through it. */
 interface Timeline<Record> {
@@ -56,19 +54,4 @@ export function followed<Record extends object, Link>(
       }),
     seek: cpu.seek
   };
-}
-
-/**
- * The CPU chosen in the header at its last instruction, which is what another topic shows, and
- * the way to move that CPU through its history from there.
- */
-export function useCpuMoment<Link>(cpus: Record<ArchitectureId, FollowedCpu<Link>>): {
-  moment: ComputedRef<CpuMoment<Link>>;
-  seekShown: (position: number) => void;
-} {
-  const { architecture } = usePreferences();
-  const moment = computed(() =>
-    cpus[architecture.value].moment(architectureLabel(architecture.value))
-  );
-  return { moment, seekShown: (position) => cpus[architecture.value].seek(position) };
 }
