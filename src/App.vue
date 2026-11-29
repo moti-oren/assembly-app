@@ -46,7 +46,7 @@ import { useChallenges } from '@/ui/useChallenges';
 import { useComparison } from '@/ui/useComparison';
 import { useReplaceGuard } from '@/ui/useReplaceGuard';
 import { sound } from '@/ui/soundEngine';
-import { useCpu } from '@/ui/useCpu';
+import { useRememberedCpu } from '@/ui/useRememberedCpu';
 import { followed, useCpuMoment } from '@/ui/useCpuMoment';
 import { useFeedback } from '@/ui/useFeedback';
 import { useKeyboardInset } from '@/ui/useKeyboardInset';
@@ -82,9 +82,9 @@ const SettingsDialog = defineAsyncComponent(() => import('@/ui/components/Settin
 const ShareDialog = defineAsyncComponent(() => import('@/ui/components/ShareDialog.vue'));
 
 /** Every CPU lives for the whole visit: switching shows the other one as it was left. */
-const x86 = useCpu(X86);
-const rv32 = useCpu(RV32);
-const mos6502 = useCpu(MOS6502);
+const x86 = useRememberedCpu(X86);
+const rv32 = useRememberedCpu(RV32);
+const mos6502 = useRememberedCpu(MOS6502);
 const { architecture } = usePreferences();
 const { topic } = useTopic();
 useKeyboardInset();

@@ -30,7 +30,7 @@ export function startChallenge<
   // Starting again over an attempt asks first, as any program that replaces another does.
   useReplaceGuard().guard(cpu.program.value, given, challenge.title, () => {
     cpu.loadProgram(given, { name: challenge.title, description: challenge.brief });
-    useChallenges().start(cpu.architecture.id, id);
+    cpu.challengeId.value = id;
     analytics.track({
       name: 'challenge-started',
       architecture: cpu.architecture.id,
@@ -54,8 +54,7 @@ export function useChallenge<
   const hintShown = ref(false);
 
   const challenge = computed<Challenge<Instruction, State> | null>(() => {
-    const id = challenges.active.value[architecture.id];
-    return architecture.challenges.find((each) => each.id === id) ?? null;
+    return architecture.challenges.find((each) => each.id === cpu.challengeId.value) ?? null;
   });
   const result = computed(
     () => challenge.value && checkChallenge(architecture, challenge.value, cpu.program.value)
@@ -72,7 +71,7 @@ export function useChallenge<
   // Another program loaded whole (an example, a task, a shared link) is not for this challenge.
   watch(cpu.programSource, (source) => {
     if (source && challenge.value && source.name !== challenge.value.title) {
-      challenges.leave(architecture.id);
+      cpu.challengeId.value = null;
     }
   });
 

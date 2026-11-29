@@ -1,3 +1,4 @@
+import { computed, type WritableComputedRef } from 'vue';
 import { createGlobalState, useLocalStorage } from '@vueuse/core';
 import { STORAGE_KEYS } from './storageKeys';
 import { isStoredCount, isStoredText, readStoredRecord } from './storedRecord';
@@ -24,14 +25,15 @@ export const useChallenges = createGlobalState(() => {
     { serializer: { read: (raw) => readStoredRecord(raw, isStoredCount), write } }
   );
 
-  function start(architecture: string, id: string): void {
-    active.value = { ...active.value, [architecture]: id };
-  }
-
-  function leave(architecture: string): void {
-    active.value = Object.fromEntries(
-      Object.entries(active.value).filter(([key]) => key !== architecture)
-    );
+  /** The challenge one CPU is working on, to read and to change. */
+  function idOf(architecture: string): WritableComputedRef<string | null> {
+    return computed({
+      get: () => active.value[architecture] ?? null,
+      set: (id) => {
+        const others = Object.entries(active.value).filter(([key]) => key !== architecture);
+        active.value = Object.fromEntries(id === null ? others : [...others, [architecture, id]]);
+      }
+    });
   }
 
   /** Keeps a solution that took fewer lines than the one remembered. */
@@ -41,5 +43,5 @@ export const useChallenges = createGlobalState(() => {
     solved.value = { ...solved.value, [id]: lines };
   }
 
-  return { open, wanted, active, solved, start, leave, markSolved };
+  return { open, wanted, active, solved, idOf, markSolved };
 });
