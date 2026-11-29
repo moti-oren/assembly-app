@@ -90,6 +90,11 @@ export const useTabs = createGlobalState(() => {
     if (session) add(session);
   }
 
+  /** Forgets the recent programs; the open tabs and their programs stay. */
+  function clearRecent(): void {
+    recent.clear(open.openIds.value);
+  }
+
   /** Chooses the CPU to work on; what the tab on show holds is never lost by it. */
   function chooseCpu(id: string): void {
     if (!isArchitectureId(id) || id === shown.value.architecture) return;
@@ -135,6 +140,7 @@ export const useTabs = createGlobalState(() => {
     keep: open.keep,
     open: openProgram,
     openRecent,
+    clearRecent,
     close,
     reopen,
     chooseCpu,

@@ -93,6 +93,20 @@ export function withoutRecent(list: readonly RecentProgram[], id: string): Recen
   return list.filter((entry) => entry.id !== id);
 }
 
+/** What clearing the list takes, in words. */
+export function removedText(count: number): string {
+  const programs = count === 1 ? 'program is' : 'programs are';
+  return `${count} ${programs} removed from this browser.`;
+}
+
+/** What is left when the recent programs are cleared: those open in a tab, which stay. */
+export function onlyOpen(
+  list: readonly RecentProgram[],
+  open: ReadonlySet<string>
+): RecentProgram[] {
+  return list.filter(({ id }) => open.has(id));
+}
+
 /**
  * What is offered to open: the programs that are not open already, the latest first. Two that were
  * open together may have come to say the same; only the later is offered.

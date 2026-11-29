@@ -20,6 +20,7 @@ import PageSkeleton from '@/ui/components/PageSkeleton.vue';
 import ShellOutlet from '@/ui/components/ShellOutlet.vue';
 import TabStrip from '@/ui/components/TabStrip.vue';
 import ViewTabs from '@/ui/components/ViewTabs.vue';
+import ClearRecentDialog from '@/ui/components/ClearRecentDialog.vue';
 import ReplaceProgramDialog from '@/ui/components/ReplaceProgramDialog.vue';
 import SharedProgramDialog from '@/ui/components/SharedProgramDialog.vue';
 import { Button } from '@/components/ui/button';
@@ -261,5 +262,6 @@ watch([() => shown.value.id, topic], () => {
     />
     <SharedProgramDialog :problem="shared.problem.value" @dismiss="shared.dismiss" />
     <ReplaceProgramDialog />
+    <ClearRecentDialog />
   </TooltipProvider>
 </template>

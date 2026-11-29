@@ -4,6 +4,7 @@ import { Plus, X } from '@lucide/vue';
 import { architectureLabel } from '@/ui/architectures';
 import { focusShownTab } from '@/ui/pageFocus';
 import { RECENT_LIMIT } from '@/ui/recentPrograms';
+import { useClearRecent } from '@/ui/useClearRecent';
 import { useTabs } from '@/ui/useTabs';
 import { useTopic } from '@/ui/useTopic';
 import BottomSheet from './BottomSheet.vue';
@@ -13,6 +14,7 @@ const open = defineModel<boolean>('open', { required: true });
 
 const { tabs, activeId, onStart, show, close } = useTabs();
 const { topic } = useTopic();
+const { ask: askClearRecent } = useClearRecent();
 
 const rows = useTemplateRef('rows');
 
@@ -22,14 +24,20 @@ function closeTab(id: string, index: number): void {
   void nextTick(() => {
     const closers = rows.value?.querySelectorAll<HTMLElement>('[data-close-tab]') ?? [];
     const next = closers[Math.min(index, closers.length - 1)];
-    (next ?? rows.value?.querySelector<HTMLElement>('button'))?.focus();
+    // With no tab left, a row that opens something comes before the bin beside their heading.
+    const row = rows.value?.querySelector<HTMLElement>('li button');
+    (next ?? row ?? rows.value?.querySelector<HTMLElement>('button'))?.focus();
   });
 }
 
 /** Whether the sheet closes because it led somewhere, rather than because it was dismissed. */
 let led = false;
+/** Whether it closes to ask about clearing the list: one dialog at a time. */
+let clearing = false;
 watch(open, (isOpen) => {
-  if (isOpen) led = false;
+  if (!isOpen) return;
+  led = false;
+  clearing = false;
 });
 
 /**
@@ -40,6 +48,13 @@ function onCloseAutoFocus(event: Event): void {
   event.preventDefault();
   if (led) focusShownTab();
   else document.querySelector<HTMLElement>('[data-tabs-opener]')?.focus();
+  // Asked once the focus is placed, so a "keep" leaves it there.
+  if (clearing) askClearRecent();
+}
+
+function clearFromSheet(): void {
+  clearing = true;
+  open.value = false;
 }
 
 function leave(): void {
@@ -63,7 +78,11 @@ function go(id: string | null): void {
     description="The open tabs, a new one, and the programs worked on before"
     @close-auto-focus="onCloseAutoFocus"
   >
-    <div ref="rows" class="scroll-fade -mx-1 flex min-h-0 flex-col gap-2 px-1" data-sheet-scroll>
+    <div
+      ref="rows"
+      class="scroll-fade -mx-2.5 -mt-1 flex min-h-0 flex-col gap-2 px-2.5 pt-1"
+      data-sheet-scroll
+    >
       <ul v-if="tabs.length > 0" aria-label="Open tabs">
         <li v-for="(tab, index) in tabs" :key="tab.id" class="flex items-center">
           <button
@@ -93,7 +112,12 @@ function go(id: string | null): void {
         <Plus aria-hidden="true" />
         New tab
       </button>
-      <RecentPrograms row-class="sheet-row" :limit="RECENT_LIMIT" @opened="leave" />
+      <RecentPrograms
+        row-class="sheet-row"
+        :limit="RECENT_LIMIT"
+        @opened="leave"
+        @clear="clearFromSheet"
+      />
     </div>
   </BottomSheet>
 </template>

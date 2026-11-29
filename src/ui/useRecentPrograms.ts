@@ -2,6 +2,7 @@ import { shallowRef } from 'vue';
 import { createGlobalState, useEventListener } from '@vueuse/core';
 import {
   loadRecent,
+  onlyOpen,
   readRecent,
   withoutRecent,
   withRecent,
@@ -51,6 +52,11 @@ export const useRecentPrograms = createGlobalState(() => {
     change((now) => withoutRecent(now, id));
   }
 
+  /** Forgets every program but those open in this window. */
+  function clear(open: ReadonlySet<string>): void {
+    change((now) => onlyOpen(now, open));
+  }
+
   useEventListener(
     typeof window === 'undefined' ? undefined : window,
     'storage',
@@ -59,5 +65,5 @@ export const useRecentPrograms = createGlobalState(() => {
     }
   );
 
-  return { list, save, remove };
+  return { list, save, remove, clear };
 });

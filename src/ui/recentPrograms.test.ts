@@ -7,7 +7,9 @@ import {
   linesText,
   loadRecent,
   offered,
+  onlyOpen,
   readRecent,
+  removedText,
   RECENT_LIMIT,
   withoutRecent,
   withRecent,
@@ -125,6 +127,21 @@ describe('offered', () => {
     const list = [entry('a', line(1)), entry('b', line(2)), entry('c', line(1))];
     expect(ids(offered(list, none))).toEqual(['a', 'b']);
     expect(ids(offered(list, new Set(['a'])))).toEqual(['b', 'c']);
+  });
+});
+
+describe('removedText', () => {
+  it('says how many programs go', () => {
+    expect(removedText(1)).toBe('1 program is removed from this browser.');
+    expect(removedText(3)).toBe('3 programs are removed from this browser.');
+  });
+});
+
+describe('onlyOpen', () => {
+  it('keeps what is open, and nothing else, also what is not offered', () => {
+    const list = [entry('a', line(1)), entry('b', line(2)), entry('c', line(2))];
+    expect(ids(onlyOpen(list, new Set(['b'])))).toEqual(['b']);
+    expect(onlyOpen(list, none)).toEqual([]);
   });
 });
 

@@ -3,6 +3,7 @@ import { architectureLabel } from './architectures';
 import { focusShownTab } from './pageFocus';
 import type { PaletteCommand } from './paletteCommand';
 import { RECENT_SHOWN } from './recentPrograms';
+import { useClearRecent } from './useClearRecent';
 import { useLayoutMode } from './useLayoutMode';
 import { useOpenProgram } from './useOpenProgram';
 import { useTabs } from './useTabs';
@@ -25,6 +26,7 @@ export function useTabCommands(): ComputedRef<PaletteCommand[]> {
   const { openRecent } = useOpenProgram();
   const { topic } = useTopic();
   const mode = useLayoutMode();
+  const { ask: askClearRecent } = useClearRecent();
 
   return computed<PaletteCommand[]>(() => {
     const open = tabs.tabs.value;
@@ -90,6 +92,15 @@ export function useTabCommands(): ComputedRef<PaletteCommand[]> {
           label: `Go to the tab "${tab.name.value}" (${architectureLabel(tab.architecture)})`,
           ...thenFocus(() => tabs.show(tab.id))
         })),
+      {
+        group: 'Recent programs',
+        label: 'Clear the recent programs…',
+        keywords: 'delete remove history list',
+        disabled: tabs.recentPrograms.value.length === 0,
+        // The dialog takes focus; the palette must not take it back as it closes.
+        moves: 'focus' as const,
+        run: askClearRecent
+      },
       ...tabs.recentPrograms.value.slice(0, RECENT_SHOWN).map((entry) => ({
         group: 'Recent programs',
         label: `Open "${entry.name}" (${architectureLabel(entry.architecture)})`,

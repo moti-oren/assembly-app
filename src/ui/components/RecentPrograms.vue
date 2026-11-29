@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick } from 'vue';
-import { History } from '@lucide/vue';
+import { History, Trash2 } from '@lucide/vue';
+import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { architectureLabel } from '@/ui/architectures';
 import { linesText, RECENT_SHOWN, type RecentProgram } from '@/ui/recentPrograms';
 import { useOpenProgram } from '@/ui/useOpenProgram';
@@ -16,7 +18,11 @@ const props = withDefaults(
   }>(),
   { rowClass: 'start-row', limit: RECENT_SHOWN }
 );
-const emit = defineEmits<{ opened: [] }>();
+const emit = defineEmits<{
+  opened: [];
+  /** Asks for the list to be cleared. */
+  clear: [];
+}>();
 
 const { recentPrograms } = useTabs();
 const { openRecent } = useOpenProgram();
@@ -35,7 +41,24 @@ function open(entry: RecentProgram): void {
 <!-- The programs worked on before that are not open now, the latest first. -->
 <template>
   <section v-if="listed.length > 0" aria-label="Recent programs">
-    <h3 class="sheet-heading px-2">Recent</h3>
+    <!-- The bin's icon ends where the rows' own text does, also in a finger's larger button. -->
+    <div class="flex items-center justify-between gap-2 pr-1 pointer-coarse:pr-0">
+      <h3 class="sheet-heading px-2">Recent</h3>
+      <Tooltip>
+        <TooltipTrigger as-child>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            class="text-muted-foreground pointer-coarse:-mr-1.5 pointer-coarse:size-11"
+            aria-label="Clear the recent programs"
+            @click="emit('clear')"
+          >
+            <Trash2 />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>Clear the recent programs</TooltipContent>
+      </Tooltip>
+    </div>
     <ul>
       <li v-for="entry in listed" :key="entry.id">
         <button type="button" class="w-full" :class="rowClass" @click="open(entry)">

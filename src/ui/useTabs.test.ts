@@ -235,6 +235,18 @@ describe('a recent program', () => {
   });
 });
 
+describe('clearing the recent programs', () => {
+  it('forgets what is not open, and keeps the open tabs', async () => {
+    const tabs = await visit();
+    const kept = openExample(tabs, 0);
+    tabs.close(openExample(tabs, 1).id);
+    tabs.clearRecent();
+    expect(tabs.recentPrograms.value).toEqual([]);
+    expect(stored().map(({ id }) => id)).toEqual([kept.id]);
+    expect(tabs.tabs.value).toHaveLength(1);
+  });
+});
+
 describe('choosing a CPU', () => {
   it('changes the blank one, opening nothing', async () => {
     const tabs = await visit();

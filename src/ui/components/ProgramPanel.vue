@@ -16,6 +16,7 @@ import {
 import { Kbd, KbdGroup } from '@/components/ui/kbd';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { CodePlace, LineCode } from '@/ui/programCode';
+import { useClearRecent } from '@/ui/useClearRecent';
 import { useLayoutMode } from '@/ui/useLayoutMode';
 import { usePreferences } from '@/ui/usePreferences';
 import { lineMoveOf, rowAfterRemove } from '@/ui/programKeys';
@@ -94,6 +95,7 @@ const list = ref<HTMLElement | null>(null);
 const marker = ref<{ top: number; height: number } | null>(null);
 
 const mode = useLayoutMode();
+const { ask: askClearRecent } = useClearRecent();
 const { calm } = usePreferences();
 
 function placeMarker(): void {
@@ -426,6 +428,7 @@ function machineCode(index: number): string {
         v-if="program.length === 0 && mode === 'phone'"
         class="-mx-2 mt-4"
         row-class="sheet-row"
+        @clear="askClearRecent"
       />
     </CardContent>
   </Card>
