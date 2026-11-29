@@ -13,6 +13,8 @@ import type { Instruction as X86Instruction } from '@/core/x86/instructions';
 import type { CpuState as X86State } from '@/core/x86/state';
 import type { CheckedProgram } from './checkedProgram';
 import { newId } from './newId';
+import { serializeProgram } from './programStorage';
+import type { RecentProgram } from './recentPrograms';
 import { useCpu, type CpuOf } from './useCpu';
 import type { ProgramSource } from './useProgramLines';
 
@@ -44,6 +46,19 @@ export interface SessionStart {
   onChange?: (session: CpuSession) => void;
   /** Told when something first ran, or the program first had a line. */
   onWork?: (session: CpuSession) => void;
+}
+
+/** What is kept of a session: its lines under its name, or null while it has none. */
+export function recentEntryOf({ id, architecture, name, cpu }: CpuSession): RecentProgram | null {
+  const lines = cpu.program.value;
+  if (lines.length === 0) return null;
+  return {
+    id,
+    architecture,
+    name: name.value,
+    program: serializeProgram(lines),
+    challenge: cpu.challengeId.value
+  };
 }
 
 function cpuOf(

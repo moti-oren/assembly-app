@@ -10,7 +10,8 @@ import type { ArchitectureId } from './architectures';
 import { checkProgram, type CheckedProgram } from './checkedProgram';
 import { serializeProgram } from './programStorage';
 import type { RecentProgram } from './recentPrograms';
-import { useTabs, type OpenedProgram } from './useTabs';
+import type { OpenedProgram } from './useOpenTabs';
+import { useTabs } from './useTabs';
 import { useTopic } from './useTopic';
 
 /** What the app itself offers for each CPU. */
