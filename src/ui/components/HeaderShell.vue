@@ -72,7 +72,7 @@ function settingsFromMenu(): void {
         <div
           class="die-mark hidden shrink-0 min-[25rem]:grid"
           aria-hidden="true"
-          data-splash-target
+          data-splash-target="header"
         >
           {{ badge }}
         </div>

@@ -1,4 +1,4 @@
-/** When the chip is complete (splash.css) and may move into the header. */
+/** When the chip is complete (splash.css) and may move into a mark. */
 const CHIP_READY_MS = 1900;
 const MORPH_MS = 520;
 const FALLBACK_MS = 220;
@@ -45,9 +45,9 @@ const animate = (
 ): Animation | null => element?.animate(frames, { fill: 'forwards', ...options }) ?? null;
 
 /**
- * A copy of the header's mark over the real one. It is animated through a frame of its own: an
+ * A copy of the mark landed on, over the real one. It is animated through a frame of its own: an
  * animated element is a stacking context, which would draw the mark's pins (z-index -1) over its
- * own lid, while inside the frame they sit behind it as they do in the header.
+ * own lid, while inside the frame they sit behind it as they do in the page.
  */
 function twinOf(target: HTMLElement, at: DOMRect): HTMLElement {
   const frame = document.createElement('div');
@@ -66,7 +66,7 @@ function twinOf(target: HTMLElement, at: DOMRect): HTMLElement {
 }
 
 /**
- * The chip shrinks and slides into the header's mark. A copy of the mark rides along the same
+ * The chip moves into the mark it lands on. A copy of the mark rides along the same
  * path the other way, from the chip's size down to its own, and covers the chip as it goes: it
  * lands as the real mark's exact twin, so the swap at the end cannot shift a pixel.
  */
@@ -109,10 +109,19 @@ function fade(splash: HTMLElement, chip: HTMLElement): Animation[] {
   ].filter((animation) => animation !== null);
 }
 
+/** The mark to land on: the start page's when it is on show, or the header's where that is. */
+function landingMark(): HTMLElement | null {
+  const marks = [
+    document.querySelector<HTMLElement>('[data-splash-target="start"]'),
+    document.querySelector<HTMLElement>('[data-splash-target="header"]')
+  ];
+  return marks.find((mark) => mark && isLandable(mark.getBoundingClientRect())) ?? null;
+}
+
 /**
- * Ends the opening animation of index.html once the app has mounted: when the chip is complete
- * it moves into the header's mark (or fades, with no mark to land on), and is removed. A skipped
- * splash (splash.css hides it) is removed at once.
+ * Ends the opening animation of index.html once the app has mounted: when the chip is complete it
+ * moves into the mark of the start page or the header (or fades, with no mark to land on), and is
+ * removed. A skipped splash (splash.css hides it) is removed at once.
  */
 export function dismissSplash(): void {
   const splash = document.getElementById('splash');
@@ -129,9 +138,8 @@ export function dismissSplash(): void {
     removeEventListener('keydown', skip, true);
     // What is behind it can be seen and pressed again as it goes.
     splash.style.pointerEvents = 'none';
-    const target = document.querySelector<HTMLElement>('[data-splash-target]');
-    const landable = target !== null && isLandable(target.getBoundingClientRect());
-    const playing = landable ? morph(splash, chip, target) : fade(splash, chip);
+    const target = landingMark();
+    const playing = target ? morph(splash, chip, target) : fade(splash, chip);
     const finish = (): void => {
       if (target) target.style.opacity = '';
       splash.remove();
