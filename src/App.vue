@@ -14,7 +14,6 @@ import type { ComparedId } from '@/core/comparison';
 import type { ComparisonTask } from '@/core/comparisonTasks';
 import ActivityBar from '@/ui/components/ActivityBar.vue';
 import AppErrorNotice from '@/ui/components/AppErrorNotice.vue';
-import ArchitectureSwitch from '@/ui/components/ArchitectureSwitch.vue';
 import HeaderShell from '@/ui/components/HeaderShell.vue';
 import PageSkeleton from '@/ui/components/PageSkeleton.vue';
 import ShellOutlet from '@/ui/components/ShellOutlet.vue';
@@ -181,9 +180,6 @@ watch([() => shown.value.id, topic], () => {
             <PanelLeft />
             {{ frame.drawer.word }}
           </Button>
-        </template>
-        <template #context>
-          <ArchitectureSwitch />
         </template>
         <template #actions><ShellOutlet part="actions" /></template>
         <template #menu-actions><ShellOutlet part="menuActions" /></template>

@@ -22,6 +22,7 @@ import { usePreferences } from '@/ui/usePreferences';
 import { lineMoveOf, rowAfterRemove } from '@/ui/programKeys';
 import { canMove, moveRefusal } from '@/ui/programLock';
 import type { ProgramSource } from '@/ui/useProgramLines';
+import CpuChoice from './CpuChoice.vue';
 import ProgramLineActions from './ProgramLineActions.vue';
 import RecentPrograms from './RecentPrograms.vue';
 
@@ -423,6 +424,12 @@ function machineCode(index: number): string {
           >start from an example</Button
         >.
       </p>
+      <!-- A phone has no start page: the CPU is chosen where an empty program is. -->
+      <CpuChoice
+        v-if="program.length === 0 && mode === 'phone'"
+        class="-mx-2 mt-4"
+        row-class="sheet-row"
+      />
       <!-- Off a phone the start page lists them, beside the empty program. -->
       <RecentPrograms
         v-if="program.length === 0 && mode === 'phone'"

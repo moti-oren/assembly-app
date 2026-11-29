@@ -3,6 +3,7 @@ import { BookOpen, Cpu, PencilLine, Search } from '@lucide/vue';
 import { Kbd } from '@/components/ui/kbd';
 import { isApple } from '@/ui/platform';
 import { useClearRecent } from '@/ui/useClearRecent';
+import CpuChoice from './CpuChoice.vue';
 import RecentPrograms from './RecentPrograms.vue';
 
 defineEmits<{
@@ -57,6 +58,9 @@ const shortcut = isApple ? '⌘K' : 'Ctrl K';
         <Kbd class="ml-auto touch:hidden">{{ shortcut }}</Kbd>
       </button>
     </div>
-    <RecentPrograms class="mt-5 w-80 max-w-full" @clear="askClearRecent" />
+    <div class="mt-5 w-80 max-w-full border-t pt-2">
+      <CpuChoice />
+    </div>
+    <RecentPrograms class="mt-3 w-80 max-w-full" @clear="askClearRecent" />
   </div>
 </template>
