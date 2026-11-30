@@ -6,7 +6,12 @@ defineProps<{ width: number; tailed?: boolean }>();
 
 <!-- The number of each column's bit, above the rows of a circuit. -->
 <template>
-  <div class="logic-row text-2xs text-tertiary-foreground" data-compact aria-hidden="true">
+  <div
+    class="logic-row text-2xs text-tertiary-foreground"
+    data-compact
+    :data-width="width"
+    aria-hidden="true"
+  >
     <div class="logic-label font-normal!">bit</div>
     <div class="logic-cell" />
     <div
