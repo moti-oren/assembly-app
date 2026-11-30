@@ -3,7 +3,7 @@ import { computed, useTemplateRef } from 'vue';
 import { rv32AluLink } from '@/core/rv32AluLink';
 import { rv32NumberLink } from '@/core/rv32NumberLink';
 import { rv32RegisterLink } from '@/core/rv32RegisterLink';
-import { assemble, encode } from '@/core/rv32/encode';
+import { assemble, encode, type AssembledLine } from '@/core/rv32/encode';
 import type { ExecutionRecord } from '@/core/rv32/execute';
 import { formatInstruction, type Instruction } from '@/core/rv32/instructions';
 import { DATA_BASE, type CpuState } from '@/core/rv32/state';
@@ -11,7 +11,7 @@ import { formatLabel } from '@/core/shared/program';
 import { RV32_DEVICE_ACCESS } from '@/ui/deviceAccess';
 import { RV32_CODE_PLACE, SHORT_LINE_ADDRESS, rv32LineCode } from '@/ui/programCode';
 import { memoryAccessOf } from '@/ui/rv32Explain';
-import { RV32_GRAMMAR } from '@/ui/rv32Grammar';
+import { RV32_GRAMMAR, type Rv32Action } from '@/ui/rv32Grammar';
 import { rv32Predictor } from '@/ui/rv32Prediction';
 import { rv32Stack } from '@/ui/rv32Stack';
 import { byteAt, rv32MemoryPlaces, RV32_ADDRESSES } from '@/ui/rv32View';
@@ -60,13 +60,7 @@ const memoryView = useTemplateRef<MemoryHandle>('memoryView');
 const memoryPlaces = rv32MemoryPlaces(state);
 const memoryAccess = computed(() => lastRecord.value && memoryAccessOf(lastRecord.value));
 
-const kit: WorkbenchKit<
-  ReturnType<typeof RV32_GRAMMAR.parse>[number],
-  Instruction,
-  CpuState,
-  ExecutionRecord,
-  Parameters<typeof rv32LineCode>[0]
-> = {
+const kit: WorkbenchKit<Rv32Action, Instruction, CpuState, ExecutionRecord, AssembledLine> = {
   coding: { format: formatInstruction, assemble, encode },
   lineCode: rv32LineCode,
   codePlace: RV32_CODE_PLACE,

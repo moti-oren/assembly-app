@@ -4,7 +4,7 @@ import { x86AluLink } from '@/core/x86AluLink';
 import { x86ControlLink } from '@/core/x86ControlLink';
 import { x86NumberLink } from '@/core/x86NumberLink';
 import { x86RegisterLink } from '@/core/x86RegisterLink';
-import { assemble, encode } from '@/core/x86/encode';
+import { assemble, encode, type AssembledLine } from '@/core/x86/encode';
 import type { ExecutionRecord } from '@/core/x86/execute';
 import { formatInstruction, type Instruction } from '@/core/x86/instructions';
 import type { CpuState } from '@/core/x86/state';
@@ -19,7 +19,7 @@ import { useDataFlow } from '@/ui/useDataFlow';
 import { usePreferences } from '@/ui/usePreferences';
 import { x86UsesDevices } from '@/ui/usesDevices';
 import type { MemoryHandle } from '@/ui/useWorkbenchPage';
-import { X86_GRAMMAR } from '@/ui/x86Grammar';
+import { X86_GRAMMAR, type OptionAction } from '@/ui/x86Grammar';
 import { x86Predictor } from '@/ui/x86Prediction';
 import { x86Stack } from '@/ui/x86Stack';
 import ChangeStrip from './ChangeStrip.vue';
@@ -56,13 +56,7 @@ useDataFlow(state, history);
 const { registerBits } = usePreferences();
 const memoryView = useTemplateRef<MemoryHandle>('memoryView');
 
-const kit: WorkbenchKit<
-  ReturnType<typeof X86_GRAMMAR.parse>[number],
-  Instruction,
-  CpuState,
-  ExecutionRecord,
-  Parameters<typeof x86LineCode>[0]
-> = {
+const kit: WorkbenchKit<OptionAction, Instruction, CpuState, ExecutionRecord, AssembledLine> = {
   coding: { format: formatInstruction, assemble, encode },
   lineCode: x86LineCode,
   codePlace: X86_CODE_PLACE,
