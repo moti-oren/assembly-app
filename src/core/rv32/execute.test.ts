@@ -244,7 +244,10 @@ describe('branches and jumps', () => {
     set('t0', 6);
     expect(() => run(line('jalr', r('zero'), at(0, 't0')), program)).toThrow(/misaligned/);
     set('t0', 0x40);
-    expect(() => run(line('jalr', r('zero'), at(0, 't0')), program)).toThrow(/No program line/);
+    const end = (program.length * 4).toString(16).toUpperCase().padStart(8, '0');
+    expect(() => run(line('jalr', r('zero'), at(0, 't0')), program)).toThrow(
+      `No program line at 0x00000040: the code is 0x00000000 up to 0x${end}, the end of the program.`
+    );
     expect(cpu.registers.pc).toBe(0);
   });
 
