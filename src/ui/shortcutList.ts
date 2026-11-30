@@ -37,6 +37,16 @@ export function shortcutList(apple: boolean): Shortcut[] {
       where: "On a sidebar panel's handle"
     },
     { label: 'Resize a panel', keys: ['↑ ↓'], where: 'On the line under a sidebar panel' },
+    {
+      label: 'Go along a row or a list',
+      keys: ['← ↑ ↓ →'],
+      where: 'On bits, choices and program lines'
+    },
+    {
+      label: 'Go to its first or last',
+      keys: ['Home End'],
+      where: 'On bits, choices and program lines'
+    },
     { label: 'Move a line of the program', keys: ['Alt', '↑ ↓'], where: 'On a program line' }
   ];
 }

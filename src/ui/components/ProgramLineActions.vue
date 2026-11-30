@@ -18,6 +18,8 @@ import BottomSheet from './BottomSheet.vue';
 const props = defineProps<{
   /** The line as the program names it: `L3`. */
   label: string;
+  /** The control that is the list's stop for Tab, when it is one of this line's. */
+  stop: string | null;
   /** Whether there is a line above, and one below, to move past. */
   canMoveUp: boolean;
   canMoveDown: boolean;
@@ -86,11 +88,12 @@ function run(action: Action): void {
 }
 
 /**
- * Editing and moving send the focus somewhere: to the builder, or along with the moved line.
+ * Editing, moving and deleting send the focus somewhere: to the builder, along with the moved line,
+ * or to the line that takes the deleted one's place.
  * The menu takes the focus back to its button as it closes, which would undo that, so these
  * wait for the menu or the sheet to close and then run in place of its own focus move.
  */
-const MOVES_FOCUS: ReadonlySet<Action> = new Set(['edit', 'moveUp', 'moveDown']);
+const MOVES_FOCUS: ReadonlySet<Action> = new Set(['edit', 'moveUp', 'moveDown', 'remove']);
 let pending: Action | null = null;
 
 function choose(action: Action): void {
@@ -114,6 +117,8 @@ function onCloseAutoFocus(event: Event): void {
 -->
 <template>
   <span
+    role="toolbar"
+    :aria-label="`Line ${label}`"
     class="flex opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 has-data-[state=open]:opacity-100 pointer-coarse:opacity-100"
   >
     <Tooltip>
@@ -123,6 +128,7 @@ function onCloseAutoFocus(event: Event): void {
           size="icon-xs"
           class="pointer-coarse:hidden"
           data-action="edit"
+          :tabindex="stop === 'edit' ? 0 : -1"
           :aria-label="`Edit ${label}`"
           @click="emit('edit')"
         >
@@ -138,6 +144,7 @@ function onCloseAutoFocus(event: Event): void {
         size="icon-xs"
         class="pointer-coarse:size-11"
         data-action="more"
+        :tabindex="stop === 'more' ? 0 : -1"
         :aria-label="`More for ${label}: move, insert, inspect, delete`"
         aria-haspopup="dialog"
         :aria-expanded="sheetOpen"
@@ -179,6 +186,7 @@ function onCloseAutoFocus(event: Event): void {
           size="icon-xs"
           class="pointer-coarse:size-11"
           data-action="more"
+          :tabindex="stop === 'more' ? 0 : -1"
           :aria-label="`More for ${label}: move, insert, inspect, delete`"
         >
           <Ellipsis />
@@ -216,6 +224,7 @@ function onCloseAutoFocus(event: Event): void {
           size="icon-xs"
           class="hover:text-destructive pointer-coarse:hidden"
           data-action="remove"
+          :tabindex="stop === 'remove' ? 0 : -1"
           :aria-label="`Delete ${label}`"
           @click="emit('remove')"
         >
