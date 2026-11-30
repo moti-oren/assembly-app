@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import { ARCHITECTURE_CHOICES, architectureLabel } from '@/ui/architectures';
-import { focusStage } from '@/ui/pageFocus';
+import { focusCpuChoice, focusOncePageShown } from '@/ui/pageFocus';
 import { useShownArchitecture } from '@/ui/useShownArchitecture';
 import { useTabs } from '@/ui/useTabs';
 
@@ -35,11 +35,7 @@ function onCloseAutoFocus(event: Event): void {
   if (id === null) return;
   event.preventDefault();
   chooseCpu(id);
-  void nextTick(() => {
-    const next = document.querySelector<HTMLElement>('[data-cpu-choice]');
-    if (next) next.focus();
-    else focusStage();
-  });
+  void nextTick(() => focusOncePageShown(focusCpuChoice));
 }
 </script>
 
@@ -66,7 +62,11 @@ function onCloseAutoFocus(event: Event): void {
       <DropdownMenuLabel class="text-xs font-normal text-muted-foreground">
         New tabs open with it
       </DropdownMenuLabel>
-      <DropdownMenuRadioGroup :model-value="architecture" @update:model-value="pick">
+      <DropdownMenuRadioGroup
+        :model-value="architecture"
+        aria-label="CPU: new tabs open with it"
+        @update:model-value="pick"
+      >
         <DropdownMenuRadioItem
           v-for="choice in ARCHITECTURE_CHOICES"
           :key="choice.id"

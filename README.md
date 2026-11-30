@@ -253,8 +253,8 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
   program stays in view under a long CPU column, and the bottom bar sits below both.
 - The page fits the screen it is on. On a tablet the right column takes the whole width, and the
   left one is a drawer that **Code**, at the top, slides over it (Esc, or a press on the page beside it, closes it); Reset and the
-  panel buttons move behind **⋯** at the end of the bottom bar, and the header keeps the CPU
-  switch and the commands, with the topics, Share, Compare, Challenges, the examples and the settings
+  panel buttons move behind **⋯** at the end of the bottom bar, and the header keeps the
+  commands, with the topics, Share, Compare, Challenges, the examples and the settings
   in its own **⋯** menu. On a phone one view shows at a
   time, chosen under the header: **Code** (the left column), **CPU** (with the stack), or
   **Memory & I/O**. The
@@ -592,7 +592,7 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
   ran; so does **Control** in the cycle panel of a wide window, and **Show how the last
   instruction was decoded** in the command palette.
 - The control unit drawn is RISC-V's. With another CPU on show, **Open a RISC-V tab** beside the
-  explanation opens one, and leaves your choice of CPU as it was.
+  explanation (or in the command palette) opens one, and leaves your choice of CPU as it was.
 - The page is laid out like the logic topic's: on the left where the instruction came from, its
   word in hex (to type another) and the fields its bits fall into; on the right the bits, the
   two decoders, the lines, what they make the CPU do and PC; and under both a bar with the steps
@@ -919,7 +919,7 @@ npm run verify:6502 # check the 6502 core against py65
   מתחת לשתיהן.
 - העמוד מתאים את עצמו למסך. בטאבלט העמודה הימנית תופסת את כל הרוחב, והשמאלית היא מגירה
   שהכפתור **Code** שבראש העמוד מחליק מעליה (Esc, או לחיצה על העמוד שלידה, סוגרים אותה); Reset וכפתורי החלוניות עוברים אל
-  **⋯** שבקצה הסרגל התחתון, ובכותרת נשארים בורר המעבד והפקודות, כשהנושאים, Share, Compare,
+  **⋯** שבקצה הסרגל התחתון, ובכותרת נשארות הפקודות, כשהנושאים, Share, Compare,
   Challenges, הדוגמאות וההגדרות נמצאים בתפריט **⋯** שלה. בטלפון מוצגת תצוגה אחת בכל רגע, ובוחרים אותה מתחת לכותרת: **Code**
   (העמודה השמאלית), **CPU** (יחד עם המחסנית) או **Memory & I/O**. הפס שמעליהן מציג תמיד את ההוראה האחרונה ומה
   שהיא שינתה, בצורה `CX 0000 → 000A`, יחד עם השורה שתרוץ הבאה, והקשה עליו עוברת ל-CPU. כשהשתנה
@@ -1217,8 +1217,8 @@ npm run verify:6502 # check the 6502 core against py65
 
 - **Control**, לאורך הקצה השמאלי, פותח את נושא הבקרה על ההוראה האחרונה שהמעבד הריץ; כך גם **Control**
   בחלונית המחזור בחלון רחב, ו-**Show how the last instruction was decoded** בפלטת הפקודות.
-- יחידת הבקרה שמצוירת היא של RISC-V. כשמוצג מעבד אחר, **Open a RISC-V tab** שליד ההסבר פותח טאב
-  כזה, ומשאיר את בחירת המעבד כפי שהייתה.
+- יחידת הבקרה שמצוירת היא של RISC-V. כשמוצג מעבד אחר, **Open a RISC-V tab** שליד ההסבר (או בפלטת
+  הפקודות) פותח טאב כזה, ומשאיר את בחירת המעבד כפי שהייתה.
 - העמוד בנוי כמו העמוד של נושא הלוגיקה: משמאל מאין הגיעה ההוראה, המילה שלה ב-hex (כדי להקליד
   אחרת) והשדות שהסיביות שלה מתחלקות אליהם; מימין הסיביות, שני המפענחים, הקווים, מה שהם גורמים
   למעבד לעשות ו-PC; ומתחת לשניהם סרגל עם הצעדים בהיסטוריה של המעבד, **Put back** והמעברים ל-**Logic**

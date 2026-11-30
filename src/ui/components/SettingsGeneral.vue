@@ -17,6 +17,7 @@ const CPUS = ARCHITECTURE_CHOICES.map(({ id, label }) => ({ value: id, label }))
     v-slot="{ named }"
     label="CPU"
     description="New tabs and the start page use it. Open tabs keep their own."
+    class="max-sm:flex-col max-sm:items-start"
   >
     <SettingsChoice
       :model-value="architecture"

@@ -218,7 +218,7 @@ function machineCode(index: number): string {
         Program
         <!-- A phone has no strip of tabs to say which CPU this is. -->
         <span v-if="mode === 'phone'" class="font-normal text-muted-foreground"
-          >· {{ cpuName }}</span
+          >· {{ cpuName }}{{ ' ' }}</span
         >
         <!-- The sidebar is this tab's, as the stage is: the strip is over the stage alone. -->
         <span v-if="tab" class="font-normal text-muted-foreground">· {{ tab }}</span>
@@ -431,11 +431,9 @@ function machineCode(index: number): string {
         >.
       </p>
       <!-- A phone has no start page: the CPU is chosen where an empty program is. -->
-      <CpuChoice
-        v-if="program.length === 0 && mode === 'phone'"
-        class="-mx-2 mt-4"
-        row-class="sheet-row"
-      />
+      <div v-if="program.length === 0 && mode === 'phone'" class="-mx-2 mt-4">
+        <CpuChoice row-class="sheet-row" />
+      </div>
       <!-- Off a phone the start page lists them, beside the empty program. -->
       <RecentPrograms
         v-if="program.length === 0 && mode === 'phone'"
