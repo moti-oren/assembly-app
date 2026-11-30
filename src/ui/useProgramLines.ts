@@ -14,6 +14,7 @@ import {
 } from '@/core/shared/program';
 import type { CpuState } from '@/core/shared/state';
 import { canChange, canMove, insertionAfterLock } from './programLock';
+import type { LineChange } from './programNews';
 
 /** Where a loaded program came from: an example, or a task of the comparison. */
 export interface ProgramSource {
@@ -58,8 +59,8 @@ export function useProgramLines<
    */
   const stale = ref(false);
 
-  /** The last move of a line, for the panel to say: a move changes no text a reader would hear. */
-  const lastMove = ref<{ from: number; to: number } | null>(null);
+  /** The last move or delete of a line, for the panel to say. */
+  const lastChange = shallowRef<LineChange | null>(null);
 
   /**
    * Swaps in an edited program, moving the instruction pointer as `moveLine` says. `shifts` is
@@ -73,8 +74,8 @@ export function useProgramLines<
   ): void {
     const next = moveLine && moveLine(architecture.nextLine(state, program.value));
     if (shifts && hasRun()) stale.value = true;
-    // Any other edit ends the last move's turn, so the same move made again is said again.
-    lastMove.value = null;
+    // Any other edit ends the last change's turn, so the same one made again is said again.
+    lastChange.value = null;
     onEdit();
     source.value = null;
     // The line being edited may have moved or gone: the edit is dropped, the line is kept.
@@ -110,6 +111,7 @@ export function useProgramLines<
   function removeProgramLine(index: number): void {
     if (!canChange(index, locked.value)) return;
     edit(removeLine(program.value, index), (next) => lineAfterRemove(next, index));
+    lastChange.value = { kind: 'removed', line: index };
     if (insertAt.value !== null && insertAt.value > index) {
       insertAt.value--;
     }
@@ -133,7 +135,7 @@ export function useProgramLines<
     if (from === to || from < 0 || to < 0 || from > last || to > last) return;
     if (!canMove(from, to, locked.value)) return;
     edit(moveLine(program.value, from, to), (next) => lineAfterMove(next, from, to));
-    lastMove.value = { from, to };
+    lastChange.value = { kind: 'moved', from, to };
     if (insertAt.value !== null) insertAt.value = lineAfterMove(insertAt.value, from, to);
   }
 
@@ -180,7 +182,7 @@ export function useProgramLines<
     locked,
     source,
     stale,
-    lastMove,
+    lastChange,
     insertAt,
     editing,
     editLine,
