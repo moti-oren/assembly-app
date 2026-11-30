@@ -1,13 +1,18 @@
 import { onBeforeUnmount } from 'vue';
 import type { SashMove, SidebarState } from './sidebarColumn';
 
-/** How far an arrow key moves the line between two panels. */
-const KEY_STEP = 16;
+/** How far a key moves the line between two panels: Home and End, as far as it goes. */
+const KEY_STEPS: Partial<Record<string, number>> = {
+  ArrowUp: -16,
+  ArrowDown: 16,
+  Home: -Infinity,
+  End: Infinity
+};
 
 type Measured<K extends string> = Omit<SashMove<K>, 'dy'>;
 
 /**
- * Moving the line between two open sidebar panels, by dragging it or with the arrow keys. What
+ * Moving the line between two open sidebar panels, by dragging it or with the keyboard. What
  * the move does to their sizes is the page's (`state`); it is told how tall they were drawn.
  */
 export function useSidebarResize<K extends string>(
@@ -60,8 +65,9 @@ export function useSidebarResize<K extends string>(
   }
 
   function onKey(event: KeyboardEvent, open: readonly K[], above: K, below: K): void {
-    const dy = event.key === 'ArrowUp' ? -KEY_STEP : event.key === 'ArrowDown' ? KEY_STEP : 0;
-    if (dy === 0) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const dy = KEY_STEPS[event.key];
+    if (dy === undefined) return;
     event.preventDefault();
     state().resize({ ...measure(open, above, below), dy });
   }

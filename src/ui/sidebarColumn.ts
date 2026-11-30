@@ -20,6 +20,8 @@ export interface SashMove<K extends string> {
 export interface SidebarState<K extends string> {
   isCollapsed: (key: K) => boolean;
   toggle: (key: K) => void;
+  /** The least an open panel is given. */
+  leastOf: (key: K) => number;
   /** Where a panel sits in the pane, as CSS variables (sidebar.css). */
   styleOf: (key: K) => Record<string, string>;
   resize: (move: SashMove<K>) => void;
@@ -80,5 +82,26 @@ export function panelStyle(
     '--section-flex': `${size} 1 0px`,
     '--section-min': `${least}px`,
     '--section-max': 'max-content'
+  };
+}
+
+/** Where a line stands between its two panels: the one above's share of them, in percent. */
+export interface SashValue {
+  now: number;
+  min: number;
+  max: number;
+}
+
+/** The share the panel above a line has of the two, and the least and the most it can have. */
+export function sashValue(above: PanelHeight, below: PanelHeight): SashValue {
+  const total = above.height + below.height;
+  if (total === 0) return { now: 0, min: 0, max: 0 };
+  const share = (height: number): number => Math.round((height / total) * 100);
+  const now = share(above.height);
+  // Panels drawn smaller than their least height are where they are, whatever the limits say.
+  return {
+    now,
+    min: Math.min(now, share(Math.min(above.least, total))),
+    max: Math.max(now, share(Math.max(total - below.least, 0)))
   };
 }
