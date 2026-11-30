@@ -1,20 +1,16 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue';
+import { computed } from 'vue';
 import { ADDER } from '@/core/logic/adder';
 import type { Bit } from '@/core/logic/gates';
 import { bitsLeftToRight, startsDigit } from '@/ui/logicLayout';
 import { pendingBits, readyRow, readySummary } from '@/ui/logicTime';
 import type { LogicLens } from '@/ui/useLogicLens';
 import { useBitKeys } from '@/ui/useBitKeys';
-import { useScrollEnd } from '@/ui/useScrollEnd';
-import LogicBitNumbers from './LogicBitNumbers.vue';
 import LogicRow from './LogicRow.vue';
+import LogicRows from './LogicRows.vue';
 import LogicTimeNote from './LogicTimeNote.vue';
 
 const props = defineProps<{ lens: LogicLens }>();
-
-// A wide circuit starts at its low bits, where a carry or a shift begins.
-useScrollEnd(useTemplateRef<HTMLElement>('rows'), () => props.lens.request.value.width);
 
 const width = computed(() => props.lens.request.value.width);
 
@@ -73,8 +69,7 @@ const sumReady = computed(
 <template>
   <div class="flex flex-col gap-3">
     <LogicTimeNote :lens="lens" />
-    <div ref="rows" class="logic-rows" :data-timed="propagation ? '' : undefined">
-      <LogicBitNumbers :width="width" />
+    <LogicRows :width="width" :timed="propagation !== null" lead="carry">
       <LogicRow
         class="logic-ripple"
         label="Carry"
@@ -161,6 +156,6 @@ const sumReady = computed(
           {{ sumReady[bit] }}
         </div>
       </div>
-    </div>
+    </LogicRows>
   </div>
 </template>

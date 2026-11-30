@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue';
+import { computed } from 'vue';
 import type { ValueRequest, ValueSolution } from '@/core/representation/request';
 import { bitsOf } from '@/ui/numbersView';
 import { valueRows } from '@/ui/numbersValue';
 import { useHexStyle } from '@/ui/useHexStyle';
 import type { NumberLens } from '@/ui/useNumberLens';
-import { useScrollEnd } from '@/ui/useScrollEnd';
-import LogicBitNumbers from './LogicBitNumbers.vue';
 import LogicRow from './LogicRow.vue';
+import LogicRows from './LogicRows.vue';
 import NumbersBytes from './NumbersBytes.vue';
 
 const props = defineProps<{
@@ -16,16 +15,13 @@ const props = defineProps<{
   solution: ValueSolution;
 }>();
 
-useScrollEnd(useTemplateRef<HTMLElement>('rows'), () => props.request.width);
-
 const hexStyle = useHexStyle();
 const rows = computed(() => valueRows(props.solution.readings, hexStyle.value));
 </script>
 
 <!-- One row of bits, and everything it can be taken to mean. -->
 <template>
-  <div ref="rows" class="logic-rows">
-    <LogicBitNumbers :width="request.width" />
+  <LogicRows :width="request.width">
     <LogicRow
       label="Bits"
       name="The value"
@@ -33,7 +29,7 @@ const rows = computed(() => valueRows(props.solution.readings, hexStyle.value));
       :bits="bitsOf(request.bits, request.width)"
       @flip="lens.flipBit('a', $event)"
     />
-  </div>
+  </LogicRows>
   <dl class="mt-3 divide-y text-sm" aria-live="polite">
     <div
       v-for="row in rows"

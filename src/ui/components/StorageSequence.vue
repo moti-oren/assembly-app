@@ -13,8 +13,8 @@ import {
   valueText
 } from '@/ui/storageSequence';
 import type { StorageSequence } from '@/ui/useStorageSequence';
-import LogicBitNumbers from './LogicBitNumbers.vue';
 import LogicRow from './LogicRow.vue';
+import LogicRows from './LogicRows.vue';
 import StageSection from './StageSection.vue';
 import StorageTiming from './StorageTiming.vue';
 
@@ -90,8 +90,7 @@ const press = computed(() =>
       </div>
     </div>
 
-    <div class="logic-rows">
-      <LogicBitNumbers :width="SEQUENCE_WIDTH" />
+    <LogicRows :width="SEQUENCE_WIDTH">
       <LogicRow
         v-for="row in rows"
         :key="row.label"
@@ -100,7 +99,7 @@ const press = computed(() =>
         :tone="row.tone"
         :bits="row.bits"
       />
-    </div>
+    </LogicRows>
     <p class="-mt-2 font-mono text-sm font-semibold tabular-nums">{{ valueText(signals) }}</p>
 
     <StorageTiming :chart="chart" :told="told" :press="press" />

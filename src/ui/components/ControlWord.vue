@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue';
+import { computed } from 'vue';
 import { bitsOf } from '@/ui/controlView';
 import type { ControlLens } from '@/ui/useControlLens';
-import { useScrollEnd } from '@/ui/useScrollEnd';
 import ControlFieldMarks from './ControlFieldMarks.vue';
 import ControlFields from './ControlFields.vue';
-import LogicBitNumbers from './LogicBitNumbers.vue';
 import LogicRow from './LogicRow.vue';
+import LogicRows from './LogicRows.vue';
 
 const props = defineProps<{
   lens: ControlLens;
@@ -16,9 +15,6 @@ const props = defineProps<{
 
 const WIDTH = 32;
 
-// The word starts at its low bits, where the opcode is.
-useScrollEnd(useTemplateRef<HTMLElement>('rows'), () => WIDTH);
-
 const bits = computed(() => bitsOf(props.lens.word.value, WIDTH));
 </script>
 
@@ -26,9 +22,10 @@ const bits = computed(() => bitsOf(props.lens.word.value, WIDTH));
 <template>
   <div class="flex flex-col gap-3">
     <!-- Its bits are pressed one by one: on a phone each gets a finger's room, and the row scrolls. -->
-    <div ref="rows" class="logic-rows" data-touch-cells>
-      <ControlFieldMarks :fields="lens.fields.value" :width="WIDTH" />
-      <LogicBitNumbers :width="WIDTH" />
+    <LogicRows :width="WIDTH" touch-cells>
+      <template #over>
+        <ControlFieldMarks :fields="lens.fields.value" :width="WIDTH" />
+      </template>
       <LogicRow
         label="Word"
         name="The instruction word"
@@ -36,7 +33,7 @@ const bits = computed(() => bitsOf(props.lens.word.value, WIDTH));
         :bits="bits"
         @flip="lens.flipBit($event)"
       />
-    </div>
+    </LogicRows>
     <ControlFields v-if="withFields" :lens="lens" />
   </div>
 </template>

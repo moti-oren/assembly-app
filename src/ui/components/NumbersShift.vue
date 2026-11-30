@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue';
+import { computed } from 'vue';
 import { Minus, Plus } from '@lucide/vue';
 import type { Scale } from '@/core/representation/readings';
 import type { ScalingRequest, ScalingSolution } from '@/core/representation/scaling';
@@ -7,18 +7,14 @@ import { Button } from '@/components/ui/button';
 import { placesText, shiftSummary, withCount } from '@/ui/numbersShift';
 import { bitsOf } from '@/ui/numbersView';
 import type { NumberLens } from '@/ui/useNumberLens';
-import { useScrollEnd } from '@/ui/useScrollEnd';
-import LogicBitNumbers from './LogicBitNumbers.vue';
 import LogicRow from './LogicRow.vue';
+import LogicRows from './LogicRows.vue';
 
 const props = defineProps<{
   lens: NumberLens;
   request: ScalingRequest;
   solution: ScalingSolution;
 }>();
-
-// A wide row starts at its low bits, where the small numbers are.
-useScrollEnd(useTemplateRef<HTMLElement>('rows'), () => props.request.width);
 
 const SCALES: readonly Scale[] = ['unsigned', 'signed'];
 
@@ -70,8 +66,7 @@ function move(by: number): void {
     </div>
   </div>
 
-  <div ref="rows" class="logic-rows mt-3">
-    <LogicBitNumbers :width="request.width" />
+  <LogicRows class="mt-3" :width="request.width">
     <LogicRow
       label="Value"
       name="The value"
@@ -85,7 +80,7 @@ function move(by: number): void {
       :tone="lens.written.value ? 'result' : 'plain'"
       :bits="bitsOf(solution.result, request.width)"
     />
-  </div>
+  </LogicRows>
 
   <div class="mt-4 grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-4 @xl:grid-cols-2">
     <section v-for="each in scales" :key="each.scale" :aria-label="`As ${each.scale} numbers`">

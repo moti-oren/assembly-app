@@ -16,8 +16,8 @@ import { CLOCK_ACTION } from '@/ui/storageView';
 import { useHexStyle } from '@/ui/useHexStyle';
 import { useListKeys } from '@/ui/useListKeys';
 import type { StorageFile } from '@/ui/useStorageFile';
-import LogicBitNumbers from './LogicBitNumbers.vue';
 import LogicRow from './LogicRow.vue';
+import LogicRows from './LogicRows.vue';
 import StageSection from './StageSection.vue';
 
 const props = defineProps<{ file: StorageFile }>();
@@ -83,8 +83,7 @@ const keys = useListKeys(useTemplateRef<HTMLElement>('file-list'), () => rows.va
       own with another, so each is stepped by itself.
     </template>
 
-    <div class="logic-rows">
-      <LogicBitNumbers :width="address.length" />
+    <LogicRows :width="address.length">
       <LogicRow
         label="Address"
         name="The address"
@@ -92,7 +91,7 @@ const keys = useListKeys(useTemplateRef<HTMLElement>('file-list'), () => rows.va
         :bits="address"
         @flip="file.flipAddress($event)"
       />
-    </div>
+    </LogicRows>
     <div
       class="-mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 [--cell-height:2.25rem] [--cell:2.25rem] pointer-coarse:[--cell-height:2.75rem] pointer-coarse:[--cell:2.75rem]"
     >

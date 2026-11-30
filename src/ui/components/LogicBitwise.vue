@@ -1,18 +1,14 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue';
+import { computed } from 'vue';
 import { ADDER } from '@/core/logic/adder';
 import type { Bit } from '@/core/logic/gates';
 import { bitsLeftToRight, startsDigit } from '@/ui/logicLayout';
 import type { LogicLens } from '@/ui/useLogicLens';
 import { useBitKeys } from '@/ui/useBitKeys';
-import { useScrollEnd } from '@/ui/useScrollEnd';
-import LogicBitNumbers from './LogicBitNumbers.vue';
 import LogicRow from './LogicRow.vue';
+import LogicRows from './LogicRows.vue';
 
 const props = defineProps<{ lens: LogicLens }>();
-
-// A wide circuit starts at its low bits, where a carry or a shift begins.
-useScrollEnd(useTemplateRef<HTMLElement>('rows'), () => props.lens.request.value.width);
 
 const width = computed(() => props.lens.request.value.width);
 
@@ -33,8 +29,7 @@ function wires(name: (bit: number) => string): Bit[] {
 
 <!-- AND, OR or XOR: one gate under every column, each working on its own two bits. -->
 <template>
-  <div ref="rows" class="logic-rows">
-    <LogicBitNumbers :width="width" />
+  <LogicRows :width="width">
     <LogicRow
       label="A"
       name="A"
@@ -88,5 +83,5 @@ function wires(name: (bit: number) => string): Bit[] {
       :bits="wires(ADDER.sum)"
       :wrong="lens.wrong.value"
     />
-  </div>
+  </LogicRows>
 </template>

@@ -1,17 +1,13 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue';
+import { computed } from 'vue';
 import type { Bit } from '@/core/logic/gates';
 import { COLUMN_UNITS, columnCentre, rowUnits } from '@/ui/logicLayout';
 import { shifterView } from '@/ui/logicShift';
 import type { LogicLens } from '@/ui/useLogicLens';
-import { useScrollEnd } from '@/ui/useScrollEnd';
-import LogicBitNumbers from './LogicBitNumbers.vue';
 import LogicRow from './LogicRow.vue';
+import LogicRows from './LogicRows.vue';
 
 const props = defineProps<{ lens: LogicLens }>();
-
-// A wide circuit starts at its low bits, where a carry or a shift begins.
-useScrollEnd(useTemplateRef<HTMLElement>('rows'), () => props.lens.request.value.width);
 
 const view = computed(() => shifterView(props.lens.solution.value));
 
@@ -28,8 +24,7 @@ function carryEnd(value: Bit, label = 'the carry: the last bit pushed out') {
   bit takes drawn between the rows. The bit that falls off the end goes to the carry beside it.
 -->
 <template>
-  <div v-if="view" ref="rows" class="logic-rows" data-tailed>
-    <LogicBitNumbers :width="view.width" tailed />
+  <LogicRows v-if="view" :width="view.width" tailed :lead="view.left ? 'carry' : null">
     <LogicRow
       label="In"
       name="The value"
@@ -112,7 +107,7 @@ function carryEnd(value: Bit, label = 'the carry: the last bit pushed out') {
     <p v-if="view.stages.length === 0" class="py-2 text-xs text-muted-foreground">
       A count of 0: the value passes through unchanged.
     </p>
-  </div>
+  </LogicRows>
   <!-- A shift tried by hand is drawn as RISC-V does it, whatever CPU is on show. -->
   <p
     v-if="view?.switched && !lens.followsCpu.value"

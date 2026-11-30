@@ -4,8 +4,8 @@ import type { BcdRequest, BcdSolution } from '@/core/representation/bcd';
 import { formatBits } from '@/core/shared/numbers';
 import { bitsOf, bcdExtraFrom } from '@/ui/numbersView';
 import type { NumberLens } from '@/ui/useNumberLens';
-import LogicBitNumbers from './LogicBitNumbers.vue';
 import LogicRow from './LogicRow.vue';
+import LogicRows from './LogicRows.vue';
 
 const props = defineProps<{
   lens: NumberLens;
@@ -35,8 +35,7 @@ const text = (value: number): string => String(value).replace('-', '−');
     </label>
   </div>
 
-  <div class="logic-rows mt-3">
-    <LogicBitNumbers :width="8" />
+  <LogicRows class="mt-3" :width="8">
     <LogicRow
       label="A"
       name="A"
@@ -57,7 +56,7 @@ const text = (value: number): string => String(value).replace('-', '−');
       :tone="lens.written.value ? 'result' : 'plain'"
       :bits="bitsOf(solution.result, 8)"
     />
-  </div>
+  </LogicRows>
 
   <div class="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 @xl:grid-cols-2">
     <section
