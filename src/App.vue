@@ -35,6 +35,7 @@ import { useFeedback } from '@/ui/useFeedback';
 import { useKeyboardInset } from '@/ui/useKeyboardInset';
 import { useLayoutMode } from '@/ui/useLayoutMode';
 import { challengesOf, useOpenProgram } from '@/ui/useOpenProgram';
+import { usePageLoad } from '@/ui/usePageLoad';
 import { useShownArchitecture } from '@/ui/useShownArchitecture';
 import { useSettings } from '@/ui/useSettings';
 import { useSidebarLayout } from '@/ui/useSidebarLayout';
@@ -50,8 +51,11 @@ import { useTopicMoments } from '@/ui/useTopicMoments';
 
 // Each page is its own chunk, loaded the first time it is shown. Until it has arrived its panes
 // stand empty in the shell, which stays as it is, so a switch never leaves the window empty.
-const page = (loader: () => Promise<Component>) =>
-  defineAsyncComponent({ loader, loadingComponent: PageSkeleton, delay: 0 });
+function page(loader: () => Promise<Component>): Component {
+  const load = usePageLoad();
+  const loadingComponent = { render: () => h(PageSkeleton, { load }) };
+  return defineAsyncComponent({ loader, loadingComponent, delay: 0, onError: load.onError });
+}
 const loadX86 = () => import('@/ui/components/X86Workbench.vue');
 const loadRv32 = () => import('@/ui/components/Rv32Workbench.vue');
 const loadMos6502 = () => import('@/ui/components/Mos6502Workbench.vue');
@@ -138,7 +142,8 @@ function pageOf(session: CpuSession): Component {
 
 // The other CPUs are fetched once the page is idle, so switching between them seldom waits.
 onMounted(() => {
-  const prefetch = (): void => void Promise.all([loadX86(), loadRv32(), loadMos6502()]);
+  // One that does not arrive is asked for again, and reported, when its page is shown.
+  const prefetch = (): void => void Promise.allSettled([loadX86(), loadRv32(), loadMos6502()]);
   if ('requestIdleCallback' in window) requestIdleCallback(prefetch);
   else setTimeout(prefetch, 1500);
 });

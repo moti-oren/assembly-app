@@ -294,6 +294,8 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
   three CPUs) and **Guess** in the bar at the bottom, and RISC-V's pipeline chart, forwarding and branch predictor on the
   **Cycle** panel. Each is remembered. The command palette has all of them too, and **Open the
   settings…**. The app starts in the light theme until you pick one.
+- A page that cannot be loaded (no connection, or the app was updated since) says so, with **Try
+  again**, and after a second failure **Reload the app**.
 - With the sound on, the app plays short, quiet cues, all synthesized in the browser. Fetch,
   decode and execute climb three notes, and each instruction sounds like what it did: a register
   or memory write, the stack, a jump taken or not, a call or a return. The devices, undo and redo,
@@ -959,6 +961,8 @@ npm run verify:6502 # check the 6502 core against py65
   ותרשים ה-pipeline, ה-forwarding וחיזוי הענפים של RISC-V בלוח **Cycle**. כל אחד מהם נשמר. פלטת
   הפקודות מציעה את כולם, ואת **Open the settings…**. האפליקציה נפתחת בערכת הנושא הבהירה עד
   שבוחרים אחרת.
+- דף שלא נטען (אין חיבור, או שהאפליקציה עודכנה מאז שנפתחה) אומר זאת, עם **Try again**, ואחרי כישלון
+  שני גם עם **Reload the app**.
 - כשהצליל פועל, האפליקציה משמיעה רמזים קצרים ושקטים, שכולם נוצרים בדפדפן. Fetch, decode ו-execute
   עולים בשלושה צלילים, וכל הוראה נשמעת כמו מה שעשתה: כתיבה לרגיסטר או לזיכרון, המחסנית, קפיצה
   שבוצעה או לא, קריאה או חזרה. להתקנים, ל-undo ול-redo, לבונה ולעריכות בתוכנית יש רמזים קלים יותר
