@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { written } from '@/core/registerLink';
 import {
+  bitToShow,
   cpuWriteIndex,
   keptBits,
   rewrittenText,
@@ -158,5 +159,25 @@ describe('rewrittenText', () => {
   it('is null where no line was added, or an added bit changes', () => {
     expect(rewrittenText({ ...request, enabled: 0x00ff }, 0x00ff)).toBeNull();
     expect(rewrittenText({ ...request, input: 0x9205, enabled: 0x80ff }, 0x00ff)).toBeNull();
+  });
+});
+
+describe('bitToShow', () => {
+  const request = { width: 16 as const, held: 0x0012, input: 0x7812, enabled: 0xffff };
+
+  it('is the lowest bit the write changes', () => {
+    expect(bitToShow(request)).toBe(11);
+    expect(
+      bitToShow({ ...request, width: 32, held: 0, input: 0x80000000, enabled: 0xffffffff })
+    ).toBe(31);
+  });
+
+  it('is the lowest bit written when none changes, and none when none is written', () => {
+    expect(bitToShow({ ...request, input: 0x0012, enabled: 0xff00 })).toBe(8);
+    expect(bitToShow({ ...request, enabled: 0 })).toBeNull();
+  });
+
+  it('leaves out a bit that differs but is not written', () => {
+    expect(bitToShow({ ...request, held: 0x0013, enabled: 0xff00 })).toBe(11);
   });
 });

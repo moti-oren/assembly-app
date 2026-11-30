@@ -182,3 +182,13 @@ export const UNSETTLED =
 export function keptBits({ width, enabled }: RegisterRequest): boolean[] {
   return Array.from({ length: width }, (_, bit) => ((enabled >>> bit) & 1) === 0);
 }
+
+/**
+ * The bit a register's rows open on when they do not fit: the lowest the write changes, or the
+ * lowest it writes, so a write to the high half is seen; null when it writes none.
+ */
+export function bitToShow({ held, input, enabled }: RegisterRequest): number | null {
+  const changed = ((held ^ input) & enabled) >>> 0;
+  const bits = changed || enabled >>> 0;
+  return bits === 0 ? null : 31 - Math.clz32(bits & -bits);
+}

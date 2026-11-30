@@ -5,7 +5,7 @@ import type { Bit } from '@/core/logic/gates';
 import { REGISTER } from '@/core/logic/register';
 import { Button } from '@/components/ui/button';
 import { bitsLeftToRight, startsDigit } from '@/ui/logicLayout';
-import { CLOCK_ACTION, keptBits, phaseText } from '@/ui/storageView';
+import { bitToShow, CLOCK_ACTION, keptBits, phaseText } from '@/ui/storageView';
 import { useBitKeys } from '@/ui/useBitKeys';
 import type { StorageLens } from '@/ui/useStorageLens';
 import LogicRow from './LogicRow.vue';
@@ -35,7 +35,7 @@ function wires(name: (bit: number) => string): Bit[] {
 -->
 <template>
   <div class="flex flex-col gap-3">
-    <LogicRows :width="width" :moment="lens.fromCpu.value">
+    <LogicRows :width="width" :moment="lens.fromCpu.value" :bit="bitToShow(lens.request.value)">
       <LogicRow
         label="Input"
         name="The input"
