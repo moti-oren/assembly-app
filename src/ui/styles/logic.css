@@ -35,6 +35,8 @@
     overflow-x: auto;
     overscroll-behavior-x: contain;
     padding-block: 0.25rem;
+    /* A bit the keyboard goes to stops clear of the row's name and of the fades at both edges. */
+    scroll-padding-inline: calc(var(--label) + 1.25rem) 1.75rem;
   }
   @media (pointer: coarse) {
     .logic-rows {
@@ -99,6 +101,35 @@
     font-size: var(--text-xs);
     font-weight: 500;
     line-height: 1.1;
+  }
+  /*
+   * With a mouse the columns narrow until the whole row is in sight, down to what can still be
+   * pressed; below that it scrolls. The row keeps its height, so a bit becomes taller than wide.
+   * --all is how many columns the row takes: the carry's, its bits, and the gaps between digits.
+   */
+  @media (pointer: fine) and (width >= 48rem) {
+    .logic-rows {
+      --all: 9.25;
+      --tail: 0;
+      --cell: clamp(1.5rem, (100cqw - var(--label) - 1px) / (var(--all) + var(--tail)), 2.25rem);
+      --cell-height: 2.25rem;
+    }
+    .logic-rows[data-width='16'] {
+      --all: 17.75;
+    }
+    .logic-rows[data-width='32'] {
+      --all: 34.75;
+    }
+    .logic-rows[data-tailed] {
+      --tail: 1;
+    }
+    .logic-rows :is(.logic-bit:not([data-tone='quiet']), .logic-unit) {
+      height: calc(var(--cell-height) - 0.375rem);
+    }
+    /* Never narrower than the two letters in it. */
+    .logic-rows .logic-unit {
+      width: max(var(--cell) - 0.625rem, 1.125rem);
+    }
   }
   /*
    * A phone keeps less of its width for the names, and sizes a column so that eight bits fit

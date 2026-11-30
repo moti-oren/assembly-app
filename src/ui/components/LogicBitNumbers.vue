@@ -13,6 +13,7 @@ defineProps<{ width: number; tailed?: boolean }>();
       v-for="bit in bitsLeftToRight(width)"
       :key="bit"
       class="logic-cell font-mono"
+      :data-bit-number="bit"
       :data-digit-start="startsDigit(width, bit) ? '' : undefined"
     >
       {{ bit }}

@@ -1,21 +1,24 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue';
+import { computed } from 'vue';
 import { ADDER } from '@/core/logic/adder';
 import type { Bit } from '@/core/logic/gates';
 import { bitsLeftToRight, startsDigit } from '@/ui/logicLayout';
 import { pendingBits, readyRow, readySummary } from '@/ui/logicTime';
 import type { LogicLens } from '@/ui/useLogicLens';
-import { useScrollEnd } from '@/ui/useScrollEnd';
-import LogicBitNumbers from './LogicBitNumbers.vue';
+import { useBitKeys } from '@/ui/useBitKeys';
 import LogicRow from './LogicRow.vue';
+import LogicRows from './LogicRows.vue';
 import LogicTimeNote from './LogicTimeNote.vue';
 
 const props = defineProps<{ lens: LogicLens }>();
 
-// A wide circuit starts at its low bits, where a carry or a shift begins.
-useScrollEnd(useTemplateRef<HTMLElement>('rows'), () => props.lens.request.value.width);
-
 const width = computed(() => props.lens.request.value.width);
+
+// One stop for Tab: the gates on show, or the lowest bit's.
+const keys = useBitKeys(
+  () => width.value,
+  () => props.lens.bit.value ?? 0
+);
 const subtracting = computed(() => props.lens.request.value.kind === 'subtract');
 const signals = computed(() => props.lens.shown.value.signals);
 /** The adder through time, while time is slowed down. */
@@ -66,8 +69,7 @@ const sumReady = computed(
 <template>
   <div class="flex flex-col gap-3">
     <LogicTimeNote :lens="lens" />
-    <div ref="rows" class="logic-rows" :data-timed="propagation ? '' : undefined">
-      <LogicBitNumbers :width="width" />
+    <LogicRows :width="width" :timed="propagation !== null" lead="carry">
       <LogicRow
         class="logic-ripple"
         label="Carry"
@@ -90,7 +92,14 @@ const sumReady = computed(
         :bits="bits.y"
         :pending="unsettled.y"
       />
-      <div class="logic-row logic-ripple">
+      <div
+        class="logic-row logic-ripple"
+        role="toolbar"
+        aria-label="The full adders"
+        data-bit-row
+        @focusin="keys.onFocusin"
+        @keydown="keys.onKeydown"
+      >
         <div class="logic-label">Adders</div>
         <div class="logic-cell" />
         <div
@@ -109,6 +118,8 @@ const sumReady = computed(
           <button
             type="button"
             class="logic-unit"
+            :data-bit-stop="bit"
+            :tabindex="keys.stop.value === bit ? 0 : -1"
             :aria-pressed="lens.bit.value === bit"
             :data-stuck="lens.broken.value?.[bit] ? '' : undefined"
             :aria-label="`The full adder of bit ${bit}${lens.broken.value?.[bit] ? ', with a broken gate' : ''}: show its gates`"
@@ -145,6 +156,6 @@ const sumReady = computed(
           {{ sumReady[bit] }}
         </div>
       </div>
-    </div>
+    </LogicRows>
   </div>
 </template>

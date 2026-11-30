@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue';
+import { computed } from 'vue';
 import { ArrowDown, ArrowRight, ArrowUp, Rewind } from '@lucide/vue';
 import { PC, type PcSolution } from '@/core/logic/programCounter';
 import { heldAt } from '@/core/logic/register';
@@ -7,9 +7,8 @@ import { Button } from '@/components/ui/button';
 import { bitsOf, pcChoiceText, pcClockAction, pcPhaseText } from '@/ui/controlView';
 import { hexOf } from '@/ui/logicView';
 import type { ControlLens } from '@/ui/useControlLens';
-import { useScrollEnd } from '@/ui/useScrollEnd';
-import LogicBitNumbers from './LogicBitNumbers.vue';
 import LogicRow from './LogicRow.vue';
+import LogicRows from './LogicRows.vue';
 
 const props = defineProps<{
   lens: ControlLens;
@@ -28,9 +27,6 @@ function press(): void {
 }
 
 const WIDTH = 32;
-
-// The addresses of a small program differ in their low bits.
-useScrollEnd(useTemplateRef<HTMLElement>('rows'), () => props.solution.request.held);
 
 const phase = computed(() => props.lens.phase.value);
 const clockHigh = computed(() => phase.value === 'high');
@@ -55,8 +51,7 @@ const SWITCHES = [
 -->
 <template>
   <div class="flex flex-col gap-3">
-    <div ref="rows" class="logic-rows">
-      <LogicBitNumbers :width="WIDTH" />
+    <LogicRows :width="WIDTH" :moment="solution.request.held">
       <LogicRow label="PC+4" name="PC plus 4" :bits="bitsOf(solution.next.result, WIDTH)" />
       <LogicRow
         label="PC+imm"
@@ -76,7 +71,7 @@ const SWITCHES = [
         :tone="loaded ? 'result' : 'plain'"
         :bits="bitsOf(holds, WIDTH)"
       />
-    </div>
+    </LogicRows>
 
     <dl class="flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs">
       <div class="flex gap-1.5">

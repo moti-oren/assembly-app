@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import { ArrowDown, ArrowUp, Rewind, Undo2 } from '@lucide/vue';
 import type { RegisterWrite } from '@/core/registerLink';
 import { Button } from '@/components/ui/button';
@@ -14,9 +14,10 @@ import {
 } from '@/ui/storageFile';
 import { CLOCK_ACTION } from '@/ui/storageView';
 import { useHexStyle } from '@/ui/useHexStyle';
+import { useListKeys } from '@/ui/useListKeys';
 import type { StorageFile } from '@/ui/useStorageFile';
-import LogicBitNumbers from './LogicBitNumbers.vue';
 import LogicRow from './LogicRow.vue';
+import LogicRows from './LogicRows.vue';
 import StageSection from './StageSection.vue';
 
 const props = defineProps<{ file: StorageFile }>();
@@ -51,6 +52,8 @@ function open(index: number): void {
   const write = registerOf(props.file.view.value, solution.value, index);
   if (write) emit('show', write);
 }
+
+const keys = useListKeys(useTemplateRef<HTMLElement>('file-list'), () => rows.value.length);
 </script>
 
 <!--
@@ -80,8 +83,7 @@ function open(index: number): void {
       own with another, so each is stepped by itself.
     </template>
 
-    <div class="logic-rows">
-      <LogicBitNumbers :width="address.length" />
+    <LogicRows :width="address.length">
       <LogicRow
         label="Address"
         name="The address"
@@ -89,7 +91,7 @@ function open(index: number): void {
         :bits="address"
         @flip="file.flipAddress($event)"
       />
-    </div>
+    </LogicRows>
     <div
       class="-mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 [--cell-height:2.25rem] [--cell:2.25rem] pointer-coarse:[--cell-height:2.75rem] pointer-coarse:[--cell:2.75rem]"
     >
@@ -117,34 +119,43 @@ function open(index: number): void {
       {{ decoderText(file.view.value, solution) }}
     </p>
 
-    <ul
-      class="grid grid-cols-[repeat(auto-fill,minmax(13.5rem,1fr))] gap-1"
+    <div
+      ref="file-list"
+      role="toolbar"
       aria-label="The registers, by address"
+      @focusin="keys.onFocusin"
+      @keydown="keys.onKeydown"
     >
-      <li v-for="row in rows" :key="row.index">
-        <button
-          type="button"
-          class="flex h-9 w-full items-center gap-2 rounded-md border bg-inset px-2 text-xs outline-none hover:border-foreground focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-default aria-disabled:hover:border-border pointer-coarse:h-11"
-          :class="row.load ? 'border-foreground' : row.wired ? '' : 'border-wire'"
-          :aria-disabled="row.wired"
-          :aria-label="row.wired ? row.label : `${row.label}. Show its flip-flops`"
-          @click="open(row.index)"
-        >
-          <span class="font-mono text-2xs text-tertiary-foreground">{{ row.address }}</span>
-          <span class="min-w-8 text-left font-semibold">{{ row.name }}</span>
-          <span class="font-mono text-code tabular-nums" :class="TONES[row.tone]">{{
-            row.value
-          }}</span>
-          <span v-if="row.wired" class="ml-auto text-2xs text-tertiary-foreground">wired to 0</span>
-          <span v-else class="ml-auto flex items-center gap-1 text-2xs text-tertiary-foreground">
-            load
-            <span class="logic-bit" data-tone="quiet" :data-on="row.load ? '' : undefined">{{
-              row.load
+      <ul class="grid grid-cols-[repeat(auto-fill,minmax(13.5rem,1fr))] gap-1">
+        <li v-for="(row, index) in rows" :key="row.index">
+          <button
+            type="button"
+            :data-stop="index"
+            :tabindex="keys.stop.value === index ? 0 : -1"
+            class="flex h-9 w-full items-center gap-2 rounded-md border bg-inset px-2 text-xs outline-none hover:border-foreground focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-default aria-disabled:hover:border-border pointer-coarse:h-11"
+            :class="row.load ? 'border-foreground' : row.wired ? '' : 'border-wire'"
+            :aria-disabled="row.wired"
+            :aria-label="row.wired ? row.label : `${row.label}. Show its flip-flops`"
+            @click="open(row.index)"
+          >
+            <span class="font-mono text-2xs text-tertiary-foreground">{{ row.address }}</span>
+            <span class="min-w-8 text-left font-semibold">{{ row.name }}</span>
+            <span class="font-mono text-code tabular-nums" :class="TONES[row.tone]">{{
+              row.value
             }}</span>
-          </span>
-        </button>
-      </li>
-    </ul>
+            <span v-if="row.wired" class="ml-auto text-2xs text-tertiary-foreground"
+              >wired to 0</span
+            >
+            <span v-else class="ml-auto flex items-center gap-1 text-2xs text-tertiary-foreground">
+              load
+              <span class="logic-bit" data-tone="quiet" :data-on="row.load ? '' : undefined">{{
+                row.load
+              }}</span>
+            </span>
+          </button>
+        </li>
+      </ul>
+    </div>
 
     <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
       <Button variant="outline" size="sm" class="pointer-coarse:h-11" @click="file.clock()">

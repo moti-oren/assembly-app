@@ -1,19 +1,16 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue';
+import { computed } from 'vue';
 import type { ExtensionRequest, ExtensionSolution } from '@/core/representation/extension';
 import { bitsLeftToRight, startsDigit } from '@/ui/logicLayout';
 import { bitsOf, numberText as text } from '@/ui/numbersView';
 import type { NumberLens } from '@/ui/useNumberLens';
-import { useScrollEnd } from '@/ui/useScrollEnd';
-import LogicBitNumbers from './LogicBitNumbers.vue';
+import LogicRows from './LogicRows.vue';
 
 const props = defineProps<{
   lens: NumberLens;
   request: ExtensionRequest;
   solution: ExtensionSolution;
 }>();
-
-useScrollEnd(useTemplateRef<HTMLElement>('rows'), () => props.request.to);
 
 const narrow = computed(() => bitsOf(props.solution.value, props.request.from));
 const wide = computed(() => bitsOf(props.solution.result, props.request.to));
@@ -32,8 +29,7 @@ const scales = computed(() => {
 
 <!-- A narrow value above the wide one it becomes: the new places all take one bit. -->
 <template>
-  <div ref="rows" class="logic-rows">
-    <LogicBitNumbers :width="request.to" />
+  <LogicRows :width="request.to">
     <div class="logic-row">
       <div class="logic-label">Value</div>
       <div class="logic-cell" />
@@ -78,7 +74,7 @@ const scales = computed(() => {
         </span>
       </div>
     </div>
-  </div>
+  </LogicRows>
 
   <p class="mt-3 text-sm text-pretty">
     The {{ request.to - request.from }} new bits are all

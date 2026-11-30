@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { faultRows, faultSummary, lineName } from '@/ui/controlFault';
 import type { LinkedTopic } from '@/ui/topics';
 import type { ControlLens } from '@/ui/useControlLens';
+import { useListKeys } from '@/ui/useListKeys';
 import ControlFault from './ControlFault.vue';
 import DisabledReason from './DisabledReason.vue';
 
@@ -49,6 +50,8 @@ async function repairAll(): Promise<void> {
   await nextTick();
   note.value?.focus({ preventScroll: true });
 }
+
+const offKeys = useListKeys(useTemplateRef<HTMLElement>('off-lines'), () => off.value.length);
 </script>
 
 <!--
@@ -130,12 +133,22 @@ async function repairAll(): Promise<void> {
       </li>
     </ul>
 
-    <div v-if="off.length > 0" class="flex flex-wrap items-center gap-1.5 text-xs">
+    <div
+      v-if="off.length > 0"
+      ref="off-lines"
+      class="flex flex-wrap items-center gap-1.5 text-xs"
+      role="toolbar"
+      aria-label="Control lines that are 0"
+      @focusin="offKeys.onFocusin"
+      @keydown="offKeys.onKeydown"
+    >
       <span class="text-muted-foreground">At 0:</span>
-      <ul class="contents" aria-label="Control lines that are 0">
-        <li v-for="row in off" :key="row.id">
+      <ul class="contents">
+        <li v-for="(row, index) in off" :key="row.id">
           <button
             type="button"
+            :data-stop="index"
+            :tabindex="offKeys.stop.value === index ? 0 : -1"
             class="control-line px-1.5 py-0.5 text-muted-foreground pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:px-2.5"
             :aria-pressed="picked?.id === row.id"
             :aria-label="lineName(row)"

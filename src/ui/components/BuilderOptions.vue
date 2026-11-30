@@ -1,11 +1,13 @@
 <script setup lang="ts" generic="Action">
+import { computed, useTemplateRef } from 'vue';
 import { CornerDownLeft } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/ui/kbd';
 import type { BuilderOption } from '@/ui/builderGrammar';
+import { useListKeys } from '@/ui/useListKeys';
 
 /** The choices for the next word, in their families, with the one Enter would pick marked. */
-defineProps<{
+const props = defineProps<{
   groups: [string, BuilderOption<Action>[]][];
   enterOption: BuilderOption<Action> | null;
   filter: string;
@@ -19,13 +21,28 @@ const emit = defineEmits<{
   /** The option under the pointer or keyboard focus, or null when it leaves. */
   hover: [option: BuilderOption<Action> | null];
 }>();
+
+const places = computed(
+  () => new Map(props.groups.flatMap(([, options]) => options).map((option, at) => [option, at]))
+);
+/** One stop for Tab: the choice Enter would pick from the box. */
+const keys = useListKeys(
+  useTemplateRef<HTMLElement>('choices'),
+  () => places.value.size,
+  () => (props.enterOption && places.value.get(props.enterOption)) ?? 0
+);
 </script>
 
 <template>
   <!-- Squeezed, it still shows a heading and a row of choices (--fill-min, sidebar.css). -->
   <div
+    ref="choices"
+    role="toolbar"
+    aria-label="Choices for the next word"
     data-fill
     class="scroll-fade -mx-1 max-h-[min(21rem,40svh)] scroll-pb-7 overflow-y-auto px-1 [--fill-min:5.5rem]"
+    @focusin="keys.onFocusin"
+    @keydown="keys.onKeydown"
   >
     <!-- Families are told apart by their headings and the space between them, not by colour. -->
     <div v-for="[group, options] in groups" :key="group" class="mb-4 last:mb-0">
@@ -41,6 +58,8 @@ const emit = defineEmits<{
           class="font-mono pointer-coarse:h-11 pointer-coarse:px-3.5"
           :data-selected="option === enterOption"
           data-option
+          :data-stop="places.get(option)"
+          :tabindex="keys.stop.value === places.get(option) ? 0 : -1"
           :class="
             option === enterOption
               ? 'border-foreground/70 bg-muted text-foreground dark:border-foreground/60 dark:bg-muted'

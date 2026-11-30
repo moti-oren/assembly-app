@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { Faults } from '@/core/logic/fault';
 import type { Signals } from '@/core/logic/gates';
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import { polyline, type SliceDiagram } from '@/ui/logicSlice';
+import { useListKeys } from '@/ui/useListKeys';
 import LogicGate from './LogicGate.vue';
 
 const props = withDefaults(
@@ -32,6 +33,13 @@ const inputs = computed(
 );
 const unknown = (signal: string) => props.undecided && !inputs.value.has(signal);
 defineEmits<{ choose: [gate: number] }>();
+
+/** One stop for Tab: the gate picked, or the first. */
+const keys = useListKeys(
+  useTemplateRef<SVGElement>('drawing'),
+  () => props.diagram.gates.length,
+  () => props.chosen ?? 0
+);
 </script>
 
 <!--
@@ -40,11 +48,14 @@ defineEmits<{ choose: [gate: number] }>();
 -->
 <template>
   <svg
+    ref="drawing"
     class="logic-diagram"
     :viewBox="`0 0 ${diagram.width} ${diagram.height}`"
     :style="{ minWidth: `${diagram.width}px`, maxWidth: `${diagram.width * 1.15}px` }"
-    role="group"
+    :role="still ? 'group' : 'toolbar'"
     :aria-label="`${label}: ${diagram.gates.length} gates`"
+    @focusin="keys.onFocusin"
+    @keydown="keys.onKeydown"
   >
     <polyline
       v-for="(wire, index) in diagram.wires"
@@ -74,6 +85,8 @@ defineEmits<{ choose: [gate: number] }>();
       :output="unknown(each.id) ? null : (signals[each.id] ?? null)"
       :stuck="stuck[each.id] ?? null"
       :still="still"
+      :data-stop="still ? undefined : index"
+      :tabindex="still ? undefined : keys.stop.value === index ? 0 : -1"
       @choose="$emit('choose', index)"
     />
     <text

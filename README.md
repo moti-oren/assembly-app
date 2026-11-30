@@ -149,6 +149,9 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
   takes the CPU chosen. The mark in the header says which CPU is on show, and so does each tab.
 - An instruction can run immediately (Enter) or be added to the program (Shift+Enter).
 - In the instruction box, the arrow keys move through the choices below it (Left/Right one at a time, Up/Down by row) and Enter picks the highlighted one. Once the box holds words or text, hold Alt to use the arrows this way; without Alt, Left and Right move between the words and through the text, and Up and Down go to the start and the end of the box. The row of keys under the box shows the ones that work at that moment.
+- A row of bits, a list of choices, a circuit's gates and the program's lines are each one stop for
+  Tab. Inside, the arrows move (on bits, Up and Down go to the same bit of the next row; in the
+  program, Up and Down go by line, Left and Right along its buttons), and Home and End go to the ends.
 - An instruction can also be typed as it is written: a space or a comma picks the word typed so
   far, so `mov ax 3`, `lw a0, 8(sp)` and `adc #$10` read as they look. A number written as an
   operand (`#$10`, `$10,x`, `($10),y`) puts the choice written that way first.
@@ -455,6 +458,8 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
   and can be moved and resized as on the CPU's page. On a tablet
   the left side is a drawer (**Controls**, in the header); on a phone **Controls** and
   **Circuit** are two views.
+- A row of bits too wide for its place scrolls, and a button under each end says which bits are out
+  of sight (`31–28`) and brings them in.
 - Press an adder, a gate or a bit of a shifter's row to see that one bit gate by gate, with the
   truth table of any gate you press and the Boolean expressions it works out.
 - **Slow down time**, in the bar while an adder is on show, shows it one gate delay at a time: every gate takes one
@@ -831,6 +836,9 @@ npm run verify:6502 # check the 6502 core against py65
   שבכותרת אומר איזה מעבד מוצג, וכך גם כל טאב.
 - אפשר להריץ הוראה מיד (Enter) או להוסיף אותה לתוכנית (Shift+Enter).
 - בתיבת ההוראה, מקשי החיצים עוברים בין האפשרויות שמתחתיה (ימינה/שמאלה אחת-אחת, למעלה/למטה לפי שורות) ו-Enter בוחר את המסומנת. כשיש בתיבה מילים או טקסט, מחזיקים Alt כדי להשתמש בחיצים כך; בלי Alt, ימינה ושמאלה עוברים בין המילים ובתוך הטקסט, ולמעלה ולמטה מגיעים לתחילת התיבה ולסופה. שורת המקשים שמתחת לתיבה מציגה את המקשים שפועלים באותו רגע.
+- שורת סיביות, רשימת אפשרויות, השערים של מעגל ושורות התוכנית הן כל אחת עצירת Tab אחת. בתוכן
+  החיצים זזים (בסיביות, למעלה ולמטה עוברים לאותה סיבית בשורה הסמוכה; בתוכנית, למעלה ולמטה עוברים
+  בין שורות, ימינה ושמאלה בין הכפתורים שלהן), ו-Home ו-End מגיעים לקצוות.
 - אפשר גם להקליד הוראה כמו שכותבים אותה: רווח או פסיק בוחרים את המילה שהוקלדה עד כה, כך ש-`mov ax 3`,
   `lw a0, 8(sp)` ו-`adc #$10` נקראים כפי שהם נראים. מספר שנכתב כאופרנד (`#$10`, `$10,x`, `($10),y`)
   מעמיד בראש את האפשרות שנכתבת כך.
@@ -1108,6 +1116,8 @@ npm run verify:6502 # check the 6502 core against py65
   להזיז אותה ולשנות את גודלה כמו במסך המעבד. בטאבלט הצד
   השמאלי הוא מגירה (**Controls**, בכותרת העליונה); בטלפון **Controls** ו-**Circuit** הן שתי
   תצוגות.
+- שורת סיביות רחבה ממקומה נגללת, וכפתור מתחת לכל קצה אומר אילו סיביות מוסתרות (`31–28`) ומביא
+  אותן לתצוגה.
 - לחיצה על מחבר, על שער או על סיבית בשורה של מעגל ההזזה מציגה את אותה סיבית שער אחר שער, עם
   טבלת האמת של כל שער שלוחצים עליו והביטויים הבוליאניים שהוא מחשב.
 - **Slow down time**, בסרגל כשמוצג מחבר, מציג אותו השהיית שער אחת בכל פעם: לכל שער לוקח השהיה אחת להגיב,

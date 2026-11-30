@@ -1,5 +1,6 @@
-import { computed, nextTick, ref, type Ref } from 'vue';
+import { nextTick, type Ref } from 'vue';
 import { gridMove } from './gridMove';
+import { useRovingStop } from './useRovingStop';
 
 /** What the grid points at: a cell by its row and column among those on show, or nothing. */
 interface GridPointing {
@@ -17,24 +18,19 @@ export function useGridKeys(
   size: () => { rows: number; columns: number },
   pointing: GridPointing
 ) {
-  /** The byte the keyboard is on, by its place among those on show. */
-  const cursor = ref(0);
-  const stop = computed(() => {
-    const { rows, columns } = size();
-    return Math.min(cursor.value, rows * columns - 1);
-  });
+  const { stop, moveTo } = useRovingStop(() => size().rows * size().columns);
 
   function onKey(event: KeyboardEvent): void {
     const { rows, columns } = size();
     const next = gridMove(event.key, stop.value, columns, rows);
     if (next === null) return;
     event.preventDefault();
-    cursor.value = next;
+    moveTo(next);
     void nextTick(() => well.value?.querySelector<HTMLElement>(`[data-cell="${next}"]`)?.focus());
   }
 
   function onCellFocus(row: number, column: number): void {
-    cursor.value = row * size().columns + column;
+    moveTo(row * size().columns + column);
     pointing.point(row, column);
   }
 

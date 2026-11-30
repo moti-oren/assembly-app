@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue';
+import { computed } from 'vue';
 import { refDebounced } from '@vueuse/core';
 import type { ArithmeticRequest, ArithmeticSolution } from '@/core/representation/arithmetic';
 import type { Scale } from '@/core/representation/readings';
@@ -7,9 +7,8 @@ import { scaleSummary, scalesSaid } from '@/ui/numbersFlags';
 import { bitsOf, operandsText } from '@/ui/numbersView';
 import { journeyKey, wheelOf } from '@/ui/numbersWheel';
 import type { NumberLens } from '@/ui/useNumberLens';
-import { useScrollEnd } from '@/ui/useScrollEnd';
-import LogicBitNumbers from './LogicBitNumbers.vue';
 import LogicRow from './LogicRow.vue';
+import LogicRows from './LogicRows.vue';
 import NumbersExtra from './NumbersExtra.vue';
 import NumbersWheel from './NumbersWheel.vue';
 
@@ -20,9 +19,6 @@ const props = defineProps<{
   /** With the one more coming in under the rows: where no sidebar beside them holds it. */
   withExtra?: boolean;
 }>();
-
-// A wide row starts at its low bits, where the small numbers are.
-useScrollEnd(useTemplateRef<HTMLElement>('rows'), () => props.request.width);
 
 const SCALES: readonly Scale[] = ['unsigned', 'signed'];
 const named = computed(() => operandsText(props.lens.view.value, props.lens.followsCpu.value));
@@ -82,8 +78,7 @@ const said = refDebounced(
   <!-- The region is there before its text is, or the first change would not be announced. -->
   <p class="sr-only" aria-live="polite">{{ said }}</p>
 
-  <div ref="rows" class="logic-rows mt-5">
-    <LogicBitNumbers :width="request.width" />
+  <LogicRows class="mt-5" :width="request.width">
     <LogicRow
       label="A"
       name="A"
@@ -104,7 +99,7 @@ const said = refDebounced(
       :tone="lens.written.value ? 'result' : 'plain'"
       :bits="bitsOf(solution.result, request.width)"
     />
-  </div>
+  </LogicRows>
   <p v-if="named" class="mt-1 text-xs text-muted-foreground">{{ named }}</p>
   <NumbersExtra v-if="withExtra" class="mt-2" :lens="lens" />
 </template>

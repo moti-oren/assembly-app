@@ -19,7 +19,8 @@ import type { CodePlace, LineCode } from '@/ui/programCode';
 import { useClearRecent } from '@/ui/useClearRecent';
 import { useLayoutMode } from '@/ui/useLayoutMode';
 import { usePreferences } from '@/ui/usePreferences';
-import { lineMoveOf, rowAfterRemove } from '@/ui/programKeys';
+import { useProgramKeys } from '@/ui/useProgramKeys';
+import { rowAfterRemove } from '@/ui/programKeys';
 import { canMove, moveRefusal } from '@/ui/programLock';
 import type { ProgramSource } from '@/ui/useProgramLines';
 import CpuChoice from './CpuChoice.vue';
@@ -173,9 +174,7 @@ function move(from: number, to: number, action: string): void {
  * takes its place, or the line above when it was the last; with no line left, to the list.
  */
 function remove(index: number): void {
-  const removedFrom = list.value?.contains(document.activeElement) ?? false;
   emit('remove', index);
-  if (!removedFrom) return;
   void nextTick(() => {
     const at = rowAfterRemove(index, props.program.length);
     const row = list.value?.querySelector<HTMLElement>(`[data-row="${at}"]`);
@@ -184,24 +183,18 @@ function remove(index: number): void {
   });
 }
 
-/** Alt with Up or Down moves the line whose control has the focus. */
-function onListKeydown(event: KeyboardEvent): void {
-  if (!(event.target instanceof HTMLElement)) return;
-  const row = Number(event.target.closest<HTMLElement>('li[data-row]')?.dataset.row);
-  const change = lineMoveOf(event, row, props.program.length);
-  if (!change) return;
-  event.preventDefault();
-  // A given line stays where it is, and nothing moves in above it. The program itself would
-  // refuse the move too: asking here keeps the focus where it is, and says why.
-  if (!canMove(change.from, change.to, props.locked)) {
-    announce(moveRefusal(change.from, props.locked));
-    return;
+const keys = useProgramKeys({
+  list,
+  length: () => props.program.length,
+  locked: () => props.locked,
+  next: () => props.ip,
+  move: ({ from, to }, action) => {
+    // A given line stays where it is, and nothing moves in above it. The program itself would
+    // refuse the move too: asking here keeps the focus where it is, and says why.
+    if (canMove(from, to, props.locked)) move(from, to, action);
+    else announce(moveRefusal(from, props.locked));
   }
-  // Caught on the way down and stopped: on the menu button, Arrow Down would open the menu too.
-  event.stopPropagation();
-  const control = event.target.closest<HTMLElement>('[data-action]');
-  move(change.from, change.to, control?.dataset.action ?? 'more');
-}
+});
 
 const ROW =
   'group relative col-span-full grid h-7 pointer-coarse:h-auto pointer-coarse:min-h-11 grid-cols-subgrid items-center pr-1 pl-2';
@@ -283,7 +276,9 @@ function machineCode(index: number): string {
         data-fill
         class="well relative grid max-h-80 grid-cols-[1.25rem_minmax(2.75rem,auto)_fit-content(28ch)_minmax(0,1fr)_auto] content-start gap-x-1 overflow-y-auto rounded-lg py-1 font-mono text-code lg:max-h-112"
         aria-label="Program lines"
-        @keydown.capture="onListKeydown"
+        @focusin="keys.onFocusin"
+        @focusout="keys.onFocusout"
+        @keydown.capture="keys.onKeydown"
       >
         <li
           v-if="marker"
@@ -348,6 +343,7 @@ function machineCode(index: number): string {
                   <button
                     type="button"
                     data-action="code"
+                    :tabindex="keys.stopOf(index) === 'code' ? 0 : -1"
                     class="rounded-sm pr-1 pl-3 text-left text-xs whitespace-nowrap pointer-coarse:leading-11 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
                     :class="code[index].problem ? 'text-destructive' : 'text-muted-foreground'"
                     :aria-label="
@@ -384,6 +380,7 @@ function machineCode(index: number): string {
               v-else
               class="col-start-5 justify-self-end pointer-fine:absolute pointer-fine:inset-y-0 pointer-fine:right-1 pointer-fine:items-center pointer-fine:rounded-sm pointer-fine:bg-inset"
               :label="formatLabel(index)"
+              :stop="keys.stopOf(index)"
               :can-move-up="index > locked"
               :can-move-down="index < program.length - 1"
               :can-inspect="!!code[index]"
