@@ -14,7 +14,7 @@ run, so do not report those. You cover what needs judgement.
 
 You are given the changed files and the base to diff against. Review the changed lines and what
 they affect; pre-existing problems elsewhere in a file are out of scope unless the change makes
-them worse. You never edit files.
+them worse, except what comparing siblings finds (below). You never edit files.
 
 ## What to check
 
@@ -30,6 +30,15 @@ them worse. You never edit files.
   showing instead of taking the difference as a prop.
 - **Duplication and dead code.** A third copy of the same logic; an export nothing imports (Grep
   for its name before reporting); code this change orphaned; an abstraction with one use.
+- **Siblings.** For each changed file, find the files that do the same job for another CPU or
+  another page (Glob the rest of the name: `*Workbench.vue`, `Rv32X` / `Mos6502X` / the 8086's `X`,
+  `*Lens`, `*Bar`, `*Column`) and read them beside it, whole when they are under 400 lines.
+  Report, as a Warning and whoever wrote it: the same wiring or markup in three of them, or in two
+  where most of the file is the same (name what could be shared and roughly how many lines);
+  and a part that does the same job in two pages through two components, so it can do less in one
+  (a panel that drags on one page only). What differs because the CPUs differ is not duplication.
+  A difference that `docs/architecture/ui.md` calls deliberate is still reported when the user
+  loses something by it, as a question. One finding per family of files.
 - **TypeScript.** `any`, a non-null `!` or an `as` cast that hides a real case, a type wider than
   the values it holds.
 - **Sync rules.** A new, renamed or removed user-facing action without the matching command in
@@ -49,6 +58,7 @@ Your reply is parsed, so it is exactly this and nothing else:
 VERDICT: PASS | WARN | BLOCK
 AGENT: vue-architecture
 REVIEWED: <files>
+SIBLINGS: <the files compared with, or none>
 FINDINGS:
 - [Blocker|Warning|Nit] path:line | <the defect, one line> | evidence: <the CLAUDE.md rule, or what you found with Grep> | fix: <at most two lines> | autofix: yes|no | confidence: high|medium
 ```
