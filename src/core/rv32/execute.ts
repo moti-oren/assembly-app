@@ -121,7 +121,7 @@ class Run {
     }
     if (lineAt(address, this.program.length) === null) {
       throw new CpuError(
-        `No program line at ${at}: the code is 0x00000000 up to 0x${formatHex32(this.program.length * INSTRUCTION_SIZE)}, the end of the program.`
+        `No program line at ${at}: the code is 0x00000000 up to 0x${formatHex32(addressOfLine(this.program.length))}, the end of the program.`
       );
     }
     this.state.registers.pc = address;
