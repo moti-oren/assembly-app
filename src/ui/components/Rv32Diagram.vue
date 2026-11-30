@@ -204,7 +204,7 @@ function change(index: number): ValueChange | null {
               :tick="pulse"
             />
             <DatapathStage
-              class="min-h-24 flex-1"
+              class="flex-1 @min-[37rem]:min-h-24"
               :title="stage.title"
               :tag="stage.tag"
               chip
