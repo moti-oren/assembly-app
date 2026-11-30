@@ -448,6 +448,8 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
   operation that CPU just made; so does **Show the gates behind the last operation** in the
   command palette. In the diagram view **Gates**, **Numbers** and **Storage** sit in the CPU
   panel's header, and after a shift, NOT or a multiplication they stay beside the ALU too.
+- **Go to …** in the command palette goes to any section of a topic's page, such as **Go to the main
+  decoder**; a command that works a circuit further down (a clock, a memory cell) brings it in sight.
 - The page shows that operation as a circuit, with the CPU's own bits on its wires: a full adder
   under every bit with the carry rippling between them (a subtraction is the same adder with B
   inverted), one gate per bit for AND, OR and XOR, or a shifter whose rows of switches move the
@@ -1107,6 +1109,8 @@ npm run verify:6502 # check the 6502 core against py65
   **Show the gates behind the last operation** בפלטת הפקודות. בתצוגת הדיאגרמה **Gates**,
   **Numbers** ו-**Storage** נמצאים בכותרת של חלונית ה-CPU, ואחרי הזזה, NOT או כפל הם נשארים גם ליד
   ה-ALU.
+- **Go to …** בפלטת הפקודות עובר לכל חלק בעמוד של נושא, למשל **Go to the main decoder**; פקודה
+  שמפעילה מעגל שנמצא בהמשך העמוד (שעון, תא זיכרון) מביאה אותו לתצוגה.
 - העמוד מציג את הפעולה כמעגל, עם הסיביות של המעבד עצמו על החוטים: מחבר מלא מתחת לכל סיבית,
   כשהנשא מתגלגל ביניהם (חיסור הוא אותו מחבר עם B הפוך), שער אחד לכל סיבית ב-AND, ב-OR וב-XOR, או
   מעגל הזזה ששורות המתגים שלו מזיזות את הסיביות. ה-8086 וה-6502 מזיזים מקום אחד בכל שורה;

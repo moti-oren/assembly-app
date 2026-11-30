@@ -11,6 +11,15 @@ import type { StorageFile } from './useStorageFile';
 import type { StorageLens } from './useStorageLens';
 import type { StorageSequence } from './useStorageSequence';
 
+/** The circuits of the storage topic's stage. */
+export type StorageCircuit = 'register' | 'cell' | 'file' | 'sequence';
+
+/** What the palette asks of the storage topic's page. */
+interface StoragePageActions extends TopicPageActions {
+  /** Brings a circuit in sight: a command that works it is seen to do something. */
+  reveal: (circuit: StorageCircuit) => void;
+}
+
 function registerCommands(lens: StorageLens): PaletteCommand[] {
   const phase = lens.phase.value;
   return [
@@ -141,16 +150,25 @@ export function useStorageCommands(
   file: StorageFile,
   sequence: StorageSequence,
   moment: () => CpuMoment<unknown>,
-  page: TopicPageActions
+  page: StoragePageActions
 ): ComputedRef<PaletteCommand[]> {
   const app = useAppCommands();
+  const on = (circuit: StorageCircuit, commands: PaletteCommand[]): PaletteCommand[] =>
+    commands.map((command) => ({
+      ...command,
+      moves: 'scroll',
+      run: () => {
+        command.run();
+        page.reveal(circuit);
+      }
+    }));
 
   return computed<PaletteCommand[]>(() => [
     ...momentCommands(moment(), page),
-    ...registerCommands(lens),
-    ...cellCommands(lens),
-    ...fileCommands(file),
-    ...sequenceCommands(sequence),
+    ...on('register', registerCommands(lens)),
+    ...on('cell', cellCommands(lens)),
+    ...on('file', fileCommands(file)),
+    ...on('sequence', sequenceCommands(sequence)),
     ...app.value
   ]);
 }

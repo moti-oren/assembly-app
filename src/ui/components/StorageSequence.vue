@@ -46,7 +46,7 @@ const press = computed(() =>
   a counter, with what each flip-flop will take in at the next tick above what it holds.
 -->
 <template>
-  <StageSection title="Flip-flops that feed one another">
+  <StageSection title="Flip-flops that feed one another" place="The flip-flops in a row">
     <template #lesson>{{ SEQUENCE_LESSONS[kind] }}</template>
 
     <div

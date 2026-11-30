@@ -12,12 +12,12 @@ import {
 } from '@/ui/storageView';
 import type { TopicSectionInfo } from '@/ui/topicSections';
 import { useHexStyle } from '@/ui/useHexStyle';
+import { useStageReveal } from '@/ui/useStageSections';
 import { useStorageCommands } from '@/ui/useStorageCommands';
 import { useStorageFile } from '@/ui/useStorageFile';
 import { useStorageLens } from '@/ui/useStorageLens';
 import { useStorageSequence } from '@/ui/useStorageSequence';
 import { useTopic } from '@/ui/useTopic';
-import { useTopicView } from '@/ui/useTopicView';
 import ChoiceGroup from './ChoiceGroup.vue';
 import StageSection from './StageSection.vue';
 import StorageCell from './StorageCell.vue';
@@ -43,7 +43,8 @@ const sequence = useStorageSequence();
 const { topic } = useTopic();
 const commands = useStorageCommands(lens, file, sequence, () => props.moment, {
   seek: (position) => emit('seek', position),
-  back: () => emit('back')
+  back: () => emit('back'),
+  reveal: (circuit) => void reveal(circuits[circuit].value?.$el)
 });
 
 const hexStyle = useHexStyle();
@@ -63,21 +64,23 @@ async function showRegister(write: RegisterWrite): Promise<void> {
 
 // A circuit picked in the sidebar may be far down the stage, or on a phone in another view: the
 // page goes to it, so the pick is seen to do something.
-const { showStage } = useTopicView();
+const reveal = useStageReveal();
 const cellSection = useTemplateRef<{ $el: HTMLElement }>('cellSection');
+const fileSection = useTemplateRef<{ $el: HTMLElement }>('fileSection');
 const sequenceSection = useTemplateRef<{ $el: HTMLElement }>('sequenceSection');
-async function reveal(section: { $el: HTMLElement } | null): Promise<void> {
-  showStage();
-  await nextTick();
-  section?.$el.scrollIntoView({ block: 'start' });
-}
+const circuits = {
+  register: registerSection,
+  cell: cellSection,
+  file: fileSection,
+  sequence: sequenceSection
+};
 function pickCell(id: Parameters<typeof lens.cell.pick>[0]): void {
   lens.cell.pick(id);
-  void reveal(cellSection.value);
+  void reveal(cellSection.value?.$el);
 }
 function pickSequence(id: Parameters<typeof sequence.pick>[0]): void {
   sequence.pick(id);
-  void reveal(sequenceSection.value);
+  void reveal(sequenceSection.value?.$el);
 }
 
 /** The registers the CPU's instruction wrote, when it wrote more than one. */
@@ -147,10 +150,9 @@ const SECTIONS: readonly TopicSectionInfo[] = [
       <!-- Every circuit here has a clock of its own, beside the wires it moves. -->
       <StageSection
         ref="registerSection"
-        class="outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        tabindex="-1"
         :title="registerTitle(lens.write.value)"
         :label="`The register ${registerTitle(lens.write.value)}`"
+        place="The register"
       >
         <template #lesson>
           A register is one flip-flop per bit, all on the same clock. A flip-flop takes its input at
@@ -161,7 +163,7 @@ const SECTIONS: readonly TopicSectionInfo[] = [
       </StageSection>
 
       <StorageCell ref="cellSection" :lens="lens" />
-      <StorageFile :file="file" @show="showRegister" />
+      <StorageFile ref="fileSection" :file="file" @show="showRegister" />
       <StorageSequence ref="sequenceSection" :sequence="sequence" @control="topic = 'control'" />
 
       <p class="max-w-prose px-4 py-(--pane-section-py) text-xs text-pretty text-muted-foreground">
