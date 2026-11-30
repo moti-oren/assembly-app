@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="K extends string">
 import { computed, nextTick, useTemplateRef } from 'vue';
 import { panelAbove, type SidebarState } from '@/ui/sidebarColumn';
+import { useSashValues } from '@/ui/useSashValues';
 import { useSidebarResize } from '@/ui/useSidebarResize';
 import SidebarSection from './SidebarSection.vue';
 import SortableColumn from './SortableColumn.vue';
@@ -30,10 +31,14 @@ defineSlots<Record<K, () => unknown>>();
 
 // SortableColumn is generic, so its instance type is not inferred; only its element is used.
 const column = useTemplateRef<{ $el: HTMLElement }>('column');
+
+function panelOf(key: K): HTMLElement | null {
+  return column.value?.$el.querySelector<HTMLElement>(`[data-sortable="${key}"]`) ?? null;
+}
+
 const resize = useSidebarResize<K>(
   () => props.state,
-  (key) =>
-    column.value?.$el.querySelector(`[data-sortable="${key}"]`)?.getBoundingClientRect().height ?? 0
+  (key) => panelOf(key)?.getBoundingClientRect().height ?? 0
 );
 
 const open = computed(() => props.keys.filter((key) => !props.state.isCollapsed(key)));
@@ -54,6 +59,13 @@ function close(key: K): void {
 /** The line above each panel, as the panel above it: null where no line can move. */
 const uppers = computed(() =>
   props.keys.map((_, index) => panelAbove(props.keys, index, props.state.isCollapsed))
+);
+
+const sashValues = useSashValues<K>(
+  () => props.state,
+  () => props.keys,
+  uppers,
+  panelOf
 );
 
 function startResize(event: PointerEvent, index: number): void {
@@ -84,6 +96,7 @@ function resizeByKey(event: KeyboardEvent, index: number): void {
         :closable="closable.includes(key)"
         :close-label="closeLabels?.[key]"
         :resizable="uppers[index] !== null"
+        :sash="sashValues[index] ?? null"
         @toggle="state.toggle(key)"
         @close="close(key)"
         @resize-start="startResize($event, index)"

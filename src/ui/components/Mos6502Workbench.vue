@@ -4,14 +4,14 @@ import { mos6502AluLink } from '@/core/mos6502AluLink';
 import { mos6502ControlLink } from '@/core/mos6502ControlLink';
 import { mos6502NumberLink } from '@/core/mos6502NumberLink';
 import { mos6502RegisterLink } from '@/core/mos6502RegisterLink';
-import { assemble, encode } from '@/core/mos6502/encode';
+import { assemble, encode, type AssembledLine } from '@/core/mos6502/encode';
 import type { ExecutionRecord } from '@/core/mos6502/executionContext';
 import { formatInstruction, type Instruction } from '@/core/mos6502/instructions';
 import type { CpuState } from '@/core/mos6502/state';
 import { formatLabel } from '@/core/shared/program';
 import { MOS6502_DEVICE_ACCESS } from '@/ui/deviceAccess';
 import { memoryAccessOf } from '@/ui/mos6502Access';
-import { MOS6502_GRAMMAR } from '@/ui/mos6502Grammar';
+import { MOS6502_GRAMMAR, type Mos6502Action } from '@/ui/mos6502Grammar';
 import { mos6502Predictor } from '@/ui/mos6502Prediction';
 import { mos6502Stack } from '@/ui/mos6502Stack';
 import { byteAt, mos6502MemoryPlaces, MOS6502_ADDRESSES } from '@/ui/mos6502View';
@@ -56,13 +56,7 @@ const memoryAccess = computed(
   () => lastRecord.value && memoryAccessOf(lastRecord.value, state.memory)
 );
 
-const kit: WorkbenchKit<
-  ReturnType<typeof MOS6502_GRAMMAR.parse>[number],
-  Instruction,
-  CpuState,
-  ExecutionRecord,
-  Parameters<typeof mos6502LineCode>[0]
-> = {
+const kit: WorkbenchKit<Mos6502Action, Instruction, CpuState, ExecutionRecord, AssembledLine> = {
   coding: { format: formatInstruction, assemble, encode },
   lineCode: mos6502LineCode,
   codePlace: MOS6502_CODE_PLACE,

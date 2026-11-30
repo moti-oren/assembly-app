@@ -38,6 +38,7 @@ export function useTopicColumn(topic: LinkedTopic, sections: () => readonly Topi
   const state: SidebarState<string> = {
     isCollapsed: (id) => kept.isCollapsed(nameOf(id)),
     toggle: (id) => kept.toggle(nameOf(id)),
+    leastOf,
     styleOf: (id) => panelStyle(kept.isCollapsed(nameOf(id)), sizeOf(id), leastOf(id)),
     resize: (line) => {
       const sizes = movedSizes(line, leastOf);

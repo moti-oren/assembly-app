@@ -107,7 +107,7 @@ onActivated(() => void focusStage());
       @close="column.close"
     >
       <template v-for="id in keys" #[id] :key="id">
-        <TopicSection :label="labels[id]">
+        <TopicSection :label="labels[id]" :read-only="closable.includes(id)">
           <TopicSource
             v-if="id === SOURCE_SECTION.id"
             :moment="moment"

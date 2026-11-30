@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ChevronRight, X } from '@lucide/vue';
+import type { SashValue } from '@/ui/sidebarColumn';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 /**
@@ -13,6 +14,8 @@ const props = defineProps<{
   closable: boolean;
   /** Whether the line above it moves: only between two open panels. */
   resizable: boolean;
+  /** Where that line stands between the two panels beside it. */
+  sash: SashValue | null;
   /** What its close button says, when closing does more than hide it. */
   closeLabel?: string;
 }>();
@@ -46,6 +49,10 @@ function onClick(event: MouseEvent): void {
       aria-orientation="horizontal"
       tabindex="0"
       :aria-label="`Resize the ${label} panel`"
+      :aria-valuenow="sash?.now"
+      :aria-valuemin="sash?.min"
+      :aria-valuemax="sash?.max"
+      :aria-valuetext="sash ? `${sash.now}% to the panel above` : undefined"
       title="Drag to resize"
       @pointerdown="emit('resizeStart', $event)"
       @keydown="emit('resizeKey', $event)"

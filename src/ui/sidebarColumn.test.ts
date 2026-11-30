@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { movedSizes, panelAbove, panelStyle } from './sidebarColumn';
+import { movedSizes, panelAbove, panelStyle, sashValue } from './sidebarColumn';
 
 describe('panelAbove', () => {
   const keys = ['a', 'b', 'c'];
@@ -36,10 +36,35 @@ describe('movedSizes', () => {
   it('stops each panel at its own least height', () => {
     expect(moved(300, 200, 500)).toEqual([404, 96]);
     expect(moved(300, 200, -500)).toEqual([208, 292]);
+    expect(moved(300, 200, Infinity)).toEqual([404, 96]);
+    expect(moved(300, 200, -Infinity)).toEqual([208, 292]);
   });
 
   it('leaves two panels that are already too small as they are', () => {
     expect(moved(90, 80, 20)).toEqual([90, 80]);
+  });
+});
+
+describe('sashValue', () => {
+  it('is the share the panel above has, between what it can have', () => {
+    expect(sashValue({ height: 300, least: 100 }, { height: 100, least: 80 })).toEqual({
+      now: 75,
+      min: 25,
+      max: 80
+    });
+  });
+
+  it('holds the value it is at, even for panels under their least height', () => {
+    expect(sashValue({ height: 50, least: 200 }, { height: 50, least: 200 })).toEqual({
+      now: 50,
+      min: 50,
+      max: 50
+    });
+    expect(sashValue({ height: 0, least: 9 }, { height: 0, least: 9 })).toEqual({
+      now: 0,
+      min: 0,
+      max: 0
+    });
   });
 });
 

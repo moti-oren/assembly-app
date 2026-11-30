@@ -197,6 +197,19 @@
     height: 2px;
     transition: background-color var(--motion-quick);
   }
+  /*
+   * A finger's line reaches further into the header under it, over its padding: no control of the
+   * panels beside it is under the line.
+   */
+  @media (pointer: coarse) {
+    .sidebar-sash {
+      top: -0.625rem;
+      height: 1.5rem;
+    }
+    .sidebar-sash::after {
+      top: calc(0.625rem - 1px);
+    }
+  }
   .sidebar-sash:hover::after,
   .sidebar-sash:focus-visible::after,
   :root.resizing .sidebar-sash:active::after {

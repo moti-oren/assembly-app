@@ -1,5 +1,24 @@
 /* The logic topic: rows of bits in columns, and one bit drawn gate by gate. */
 
+@property --side-fade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes side-fade {
+  from {
+    --side-fade: 1.75rem;
+  }
+  to {
+    --side-fade: 0px;
+  }
+}
+@keyframes side-cover {
+  to {
+    opacity: 1;
+  }
+}
+
 @layer components {
   /*
    * Rows of bits that share their columns, the top bit on the left. --cell is one column; a
@@ -25,6 +44,31 @@
   /* A shifter has one more column, for the bit that falls off the right. */
   .logic-rows[data-tailed] {
     --columns: 10.25;
+  }
+  /*
+   * A row that scrolls sideways fades at each edge there is more past, as a pane does at its foot
+   * (surfaces.css), so a bit cut by the edge reads as "more". The left edge is the row's name.
+   */
+  @supports (animation-timeline: scroll()) {
+    .logic-rows {
+      mask-image: linear-gradient(to right, #000 calc(100% - var(--side-fade)), transparent);
+      animation: side-fade linear both;
+      animation-timeline: scroll(self inline);
+      animation-range: calc(100% - 1.75rem) 100%;
+    }
+    .logic-label::after {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      left: 100%;
+      width: 1.25rem;
+      background: linear-gradient(to right, var(--page), transparent);
+      pointer-events: none;
+      opacity: 0;
+      animation: side-cover linear both;
+      animation-timeline: scroll(nearest inline);
+      animation-range: 0 1.25rem;
+    }
   }
   .logic-row {
     display: flex;

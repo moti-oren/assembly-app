@@ -117,6 +117,7 @@ export function usePanelColumns(panels: Panels, programRows: () => number) {
   const state: SidebarState<SidebarKey> = {
     isCollapsed: sidebar.isCollapsed,
     toggle: sidebar.toggle,
+    leastOf,
     styleOf: (key) => panelStyle(sidebar.isCollapsed(key), sidebar.sizeOf(key), leastOf(key)),
     resize: (line) => sidebar.setSizes(Object.fromEntries(movedSizes(line, leastOf)))
   };
