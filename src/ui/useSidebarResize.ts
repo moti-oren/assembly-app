@@ -12,8 +12,7 @@ type Measured<K extends string> = Omit<SashMove<K>, 'dy'>;
  */
 export function useSidebarResize<K extends string>(
   state: () => SidebarState<K>,
-  height: (key: K) => number,
-  natural: (key: K) => number
+  height: (key: K) => number
 ) {
   let drag: { pointerId: number; startY: number; measured: Measured<K> } | null = null;
   /** Where the pointer is, and the frame that will follow it there: one write a frame. */
@@ -22,7 +21,7 @@ export function useSidebarResize<K extends string>(
 
   function measure(open: readonly K[], above: K, below: K): Measured<K> {
     const heights = new Map(open.map((key) => [key, height(key)] as const));
-    return { above, below, heights, natural: natural(above) };
+    return { above, below, heights };
   }
 
   function onMove(event: PointerEvent): void {

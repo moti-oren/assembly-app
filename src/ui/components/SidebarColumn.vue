@@ -7,8 +7,8 @@ import SortableColumn from './SortableColumn.vue';
 
 /**
  * The sidebar of every page, a CPU's or a topic's: a column of panels the user can reorder,
- * collapse to their headers, close where the page allows it and, on a wide screen, resize. How
- * the panels share the pane is the page's (`state`).
+ * collapse to their headers, close where the page allows it and, on a wide screen, resize, the
+ * open ones sharing the pane's height between them. How big each is, is the page's (`state`).
  */
 const props = defineProps<{
   /** What the column holds, for a screen reader. */
@@ -30,22 +30,11 @@ defineSlots<Record<K, () => unknown>>();
 
 // SortableColumn is generic, so its instance type is not inferred; only its element is used.
 const column = useTemplateRef<{ $el: HTMLElement }>('column');
-
-function panelOf(key: K): HTMLElement | null {
-  return column.value?.$el.querySelector<HTMLElement>(`[data-sortable="${key}"]`) ?? null;
-}
-
-function heightOf(key: K): number {
-  return panelOf(key)?.getBoundingClientRect().height ?? 0;
-}
-
-/** How tall the panel would be with nothing of it scrolled out of sight. */
-function naturalOf(key: K): number {
-  const content = panelOf(key)?.querySelector('[data-slot="card-content"]');
-  return heightOf(key) + (content ? content.scrollHeight - content.clientHeight : 0);
-}
-
-const resize = useSidebarResize<K>(() => props.state, heightOf, naturalOf);
+const resize = useSidebarResize<K>(
+  () => props.state,
+  (key) =>
+    column.value?.$el.querySelector(`[data-sortable="${key}"]`)?.getBoundingClientRect().height ?? 0
+);
 
 const open = computed(() => props.keys.filter((key) => !props.state.isCollapsed(key)));
 

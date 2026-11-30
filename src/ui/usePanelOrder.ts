@@ -1,14 +1,8 @@
 import { computed, watch, type Ref } from 'vue';
 import { createGlobalState, useLocalStorage } from '@vueuse/core';
 import { isRecord, moveAmongVisible, sanitizeOrder } from './reorder';
-import { resizePair, type SidebarState } from './sidebarColumn';
-import {
-  isSidebarKey,
-  leastHeight,
-  sectionStyle,
-  SIDEBAR_PANELS,
-  type SidebarKey
-} from './sidebarLayout';
+import { movedSizes, panelStyle, type SidebarState } from './sidebarColumn';
+import { isSidebarKey, leastHeight, SIDEBAR_PANELS, type SidebarKey } from './sidebarLayout';
 import { STAGE, type StageKey } from './stagePanels';
 import { STORAGE_KEYS } from './storageKeys';
 import type { Panels } from './usePanels';
@@ -119,20 +113,12 @@ export function usePanelColumns(panels: Panels, programRows: () => number) {
     if (panel) panel.value = false;
   }
 
+  const leastOf = (key: SidebarKey): number => leastHeight(key, programRows());
   const state: SidebarState<SidebarKey> = {
     isCollapsed: sidebar.isCollapsed,
     toggle: sidebar.toggle,
-    styleOf: (key) =>
-      sectionStyle(key, sidebar.isCollapsed(key), sidebar.sizeOf(key), programRows()),
-    // Every open panel is given the height it is drawn at, so only the two beside the line move.
-    resize: ({ above, below, dy, heights }) => {
-      const panel = (key: SidebarKey) => ({
-        height: heights.get(key) ?? 0,
-        least: leastHeight(key, programRows())
-      });
-      const [up, down] = resizePair(panel(above), panel(below), dy);
-      sidebar.setSizes({ ...Object.fromEntries(heights), [above]: up, [below]: down });
-    }
+    styleOf: (key) => panelStyle(sidebar.isCollapsed(key), sidebar.sizeOf(key), leastOf(key)),
+    resize: (line) => sidebar.setSizes(Object.fromEntries(movedSizes(line, leastOf)))
   };
 
   return {

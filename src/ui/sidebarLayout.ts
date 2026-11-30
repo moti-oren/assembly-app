@@ -102,21 +102,3 @@ export function isDefaultLayout(layout: SidebarLayout): boolean {
     SIDEBAR_PANELS.every((key) => layout.sizes[key] === DEFAULT_SIZES[key])
   );
 }
-
-/**
- * Where one panel sits in the pane, as CSS variables. The style sheet applies them only on a
- * wide screen, where the sidebar has a height of its own to share.
- */
-export function sectionStyle(
-  key: SidebarKey,
-  collapsed: boolean,
-  size: number,
-  programRows = 0
-): Record<string, string> {
-  if (collapsed) return { '--section-flex': '0 0 auto', '--section-min': 'auto' };
-  return {
-    '--section-flex': `${size} 1 0px`,
-    '--section-min': `${leastHeight(key, programRows)}px`,
-    '--section-max': 'max-content'
-  };
-}

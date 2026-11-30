@@ -11,13 +11,11 @@ export interface SashMove<K extends string> {
   dy: number;
   /** How tall every open panel was drawn. */
   heights: ReadonlyMap<K, number>;
-  /** How tall the panel above the line would be with all it holds in sight. */
-  natural: number;
 }
 
 /**
  * What a page keeps of its sidebar, for the column every page shares: which panels are collapsed,
- * how tall each is, and what moving a line between two of them does to that.
+ * how big each is, and what moving a line between two of them does to that.
  */
 export interface SidebarState<K extends string> {
   isCollapsed: (key: K) => boolean;
@@ -45,10 +43,42 @@ export function panelAbove<K extends string>(
  * Moves the line between two neighbouring open panels by `dy` pixels. Their total stays the
  * same, and neither goes below its least height; two panels already that small do not move.
  */
-export function resizePair(above: PanelHeight, below: PanelHeight, dy: number): [number, number] {
+function resizePair(above: PanelHeight, below: PanelHeight, dy: number): [number, number] {
   const total = above.height + below.height;
   const most = total - below.least;
   if (most < above.least) return [above.height, below.height];
   const next = Math.min(Math.max(above.height + dy, above.least), most);
   return [next, total - next];
+}
+
+/**
+ * The sizes every open panel is left with by a move: each the height it was drawn at, so only the
+ * two beside the line change and nothing else in the pane shifts.
+ */
+export function movedSizes<K extends string>(
+  { above, below, dy, heights }: SashMove<K>,
+  leastOf: (key: K) => number
+): Map<K, number> {
+  const panel = (key: K) => ({ height: heights.get(key) ?? 0, least: leastOf(key) });
+  const [up, down] = resizePair(panel(above), panel(below), dy);
+  return new Map([...heights, [above, up], [below, down]]);
+}
+
+/**
+ * Where one panel sits in the pane, as CSS variables. Sizes are weights: the open panels share the
+ * pane in proportion to them, so the layout follows the window's height. No panel grows past its
+ * content, so the room a short one leaves goes to the others. The style sheet applies them only
+ * on a wide screen, where the sidebar has a height of its own to share.
+ */
+export function panelStyle(
+  collapsed: boolean,
+  size: number,
+  least: number
+): Record<string, string> {
+  if (collapsed) return { '--section-flex': '0 0 auto', '--section-min': 'auto' };
+  return {
+    '--section-flex': `${size} 1 0px`,
+    '--section-min': `${least}px`,
+    '--section-max': 'max-content'
+  };
 }
