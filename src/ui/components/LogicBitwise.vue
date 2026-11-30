@@ -4,6 +4,7 @@ import { ADDER } from '@/core/logic/adder';
 import type { Bit } from '@/core/logic/gates';
 import { bitsLeftToRight, startsDigit } from '@/ui/logicLayout';
 import type { LogicLens } from '@/ui/useLogicLens';
+import { useBitKeys } from '@/ui/useBitKeys';
 import { useScrollEnd } from '@/ui/useScrollEnd';
 import LogicBitNumbers from './LogicBitNumbers.vue';
 import LogicRow from './LogicRow.vue';
@@ -14,6 +15,12 @@ const props = defineProps<{ lens: LogicLens }>();
 useScrollEnd(useTemplateRef<HTMLElement>('rows'), () => props.lens.request.value.width);
 
 const width = computed(() => props.lens.request.value.width);
+
+// One stop for Tab: the gates on show, or the lowest bit's.
+const keys = useBitKeys(
+  () => width.value,
+  () => props.lens.bit.value ?? 0
+);
 const SYMBOLS: Record<string, string> = { and: '&', or: '≥1', xor: '=1' };
 const symbol = computed(() => SYMBOLS[props.lens.request.value.kind] ?? '');
 const gateName = computed(() => props.lens.request.value.kind.toUpperCase());
@@ -42,7 +49,14 @@ function wires(name: (bit: number) => string): Bit[] {
       :bits="wires(ADDER.b)"
       @flip="lens.flipBit('b', $event)"
     />
-    <div class="logic-row">
+    <div
+      class="logic-row"
+      role="toolbar"
+      aria-label="The gates"
+      data-bit-row
+      @focusin="keys.onFocusin"
+      @keydown="keys.onKeydown"
+    >
       <!-- The gate's name beside its symbol: & is AND, ≥1 is OR, =1 is XOR. -->
       <div class="logic-label">{{ gateName }}</div>
       <div class="logic-cell" />
@@ -55,6 +69,8 @@ function wires(name: (bit: number) => string): Bit[] {
         <button
           type="button"
           class="logic-unit"
+          :data-bit-stop="bit"
+          :tabindex="keys.stop.value === bit ? 0 : -1"
           :aria-pressed="lens.bit.value === bit"
           :data-stuck="lens.broken.value?.[bit] ? '' : undefined"
           :title="`${gateName} gate`"

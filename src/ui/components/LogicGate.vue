@@ -35,7 +35,6 @@ const SHAPES: Record<GateKind, string> = {
   <g
     class="logic-gate"
     :role="still ? 'img' : 'button'"
-    :tabindex="still ? undefined : 0"
     :data-still="still ? '' : undefined"
     :transform="`translate(${x} ${y})`"
     :aria-pressed="still ? undefined : chosen"

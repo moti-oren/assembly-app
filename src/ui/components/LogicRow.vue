@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import type { Bit } from '@/core/logic/gates';
 import { bitsLeftToRight, rowSaid, startsDigit } from '@/ui/logicLayout';
+import { useBitKeys } from '@/ui/useBitKeys';
 
 /** A bit shown beside the row: the carry out on the left, or a bit that fell off the right. */
 interface EndBit {
@@ -53,6 +54,13 @@ function isButton(bit: number): boolean {
   return props.mode === 'flip' || props.mode === 'choose' || (props.mode === 'lowest' && bit === 0);
 }
 
+/** A row of buttons is one stop for Tab: the bit picked, or the lowest. */
+const isRow = computed(() => props.mode === 'flip' || props.mode === 'choose');
+const keys = useBitKeys(
+  () => props.bits.length,
+  () => (props.mode === 'choose' ? (props.chosen ?? 0) : 0)
+);
+
 const toneOf = (bit: number) => (props.plain?.[bit] ? 'plain' : props.tone);
 
 /** What a screen reader hears for one bit of the row. */
@@ -86,8 +94,11 @@ function press(bit: number): void {
 <template>
   <div
     class="logic-row"
-    :role="heardWhole ? 'img' : undefined"
-    :aria-label="heardWhole ? rowSaid(name, bits) : undefined"
+    :role="heardWhole ? 'img' : isRow ? 'toolbar' : undefined"
+    :aria-label="heardWhole ? rowSaid(name, bits) : isRow ? name : undefined"
+    :data-bit-row="mode === 'static' ? undefined : ''"
+    @focusin="keys.onFocusin"
+    @keydown="keys.onKeydown"
   >
     <div class="logic-label" :aria-hidden="heardWhole || undefined">{{ label }}</div>
     <div class="logic-cell">
@@ -116,6 +127,8 @@ function press(bit: number): void {
         v-if="isButton(bit)"
         type="button"
         class="logic-bit"
+        :data-bit-stop="bit"
+        :tabindex="!isRow || keys.stop.value === bit ? 0 : -1"
         :data-tone="toneOf(bit)"
         :data-on="bits[bit] ? '' : undefined"
         :data-pending="pending?.[bit] ? '' : undefined"
