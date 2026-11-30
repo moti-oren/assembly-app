@@ -1,4 +1,4 @@
-import { computed, ref, shallowRef, watch, type Ref } from 'vue';
+import { computed, ref, shallowRef, watch, type Ref, type ShallowRef } from 'vue';
 import { chooseEncoding, type EncodeNext } from './encodingShown';
 
 /** What the CPU knows about its program, as a workbench gets it from `useCpu`. */
@@ -29,7 +29,7 @@ export function useProgramCode<Instruction, Line>(
   /** The machine code of every program line; the program itself is never run from these bytes. */
   const assembled = computed(() => coding.assemble(cpu.program.value));
   /** The complete instruction sitting in the builder, if any. */
-  const draft = shallowRef<Instruction | null>(null);
+  const draft: ShallowRef<Instruction | null> = shallowRef(null);
   /**
    * Whichever was chosen last is taken apart: a line clicked after an instruction was left in
    * the builder wins, until the builder's instruction changes again.
