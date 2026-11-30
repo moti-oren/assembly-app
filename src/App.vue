@@ -36,6 +36,7 @@ import { useKeyboardInset } from '@/ui/useKeyboardInset';
 import { useLayoutMode } from '@/ui/useLayoutMode';
 import { challengesOf, useOpenProgram } from '@/ui/useOpenProgram';
 import { usePageLoad } from '@/ui/usePageLoad';
+import { usePageNews } from '@/ui/usePageNews';
 import { useShownArchitecture } from '@/ui/useShownArchitecture';
 import { useSettings } from '@/ui/useSettings';
 import { useSidebarLayout } from '@/ui/useSidebarLayout';
@@ -89,6 +90,7 @@ const { wanted: shareWanted } = useShare();
 const mode = useLayoutMode();
 const shell = useShellParts();
 const { frame, view } = useShellFrame();
+const pageNews = usePageNews();
 const { drawerOpen } = workbenchView;
 
 const { openSolution, openShared, openChallenge } = useOpenProgram();
@@ -163,6 +165,8 @@ watch([() => shown.value.id, topic], () => {
       (ShellParts.vue), so going to another page changes only what is in them.
     -->
     <div class="app-surface">
+      <!-- `aria-live` rather than a role alone: an open dialog hides everything else of the page. -->
+      <p class="sr-only" aria-live="polite" data-page-news>{{ pageNews }}</p>
       <HeaderShell
         v-model:menu-open="shell.menuOpen.value"
         :badge="frame.badge"
