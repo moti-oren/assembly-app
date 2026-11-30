@@ -4,17 +4,22 @@ import { isRecord, sanitizeOrder } from './reorder';
 export interface TopicLayout {
   /** The order each topic's sections were dragged into, by topic. */
   order: Record<string, string[]>;
-  /** The sections made shorter than what they hold, by name (sectionKey). */
-  heights: Record<string, number>;
+  /** How big the sections are whose lines were moved, by name (sectionKey). */
+  sizes: Record<string, number>;
   /** The sections closed, by name. */
   closed: string[];
 }
 
-/** The least a section can be dragged down to: its header and a row or two. */
-const LEAST_SECTION_HEIGHT = 96;
+/**
+ * The least an open section is given: its header and a row, as the shortest one is. One that is
+ * only read keeps two of its rows, since it is the one that is cut.
+ */
+export function leastSection(readOnly: boolean): number {
+  return readOnly ? 136 : 84;
+}
 
 export function defaultTopicLayout(): TopicLayout {
-  return { order: {}, heights: {}, closed: [] };
+  return { order: {}, sizes: {}, closed: [] };
 }
 
 function names(value: unknown): string[] {
@@ -31,7 +36,7 @@ export function readTopicLayout(raw: string): TopicLayout {
     parsed = null;
   }
   if (!isRecord(parsed)) return defaultTopicLayout();
-  const heights = Object.entries(isRecord(parsed.heights) ? parsed.heights : {}).filter(
+  const sizes = Object.entries(isRecord(parsed.sizes) ? parsed.sizes : {}).filter(
     (entry): entry is [string, number] =>
       typeof entry[1] === 'number' && Number.isFinite(entry[1]) && entry[1] > 0
   );
@@ -40,7 +45,7 @@ export function readTopicLayout(raw: string): TopicLayout {
   );
   return {
     order: Object.fromEntries(order),
-    heights: Object.fromEntries(heights),
+    sizes: Object.fromEntries(sizes),
     closed: names(parsed.closed)
   };
 }
@@ -54,32 +59,9 @@ export function wholeOrder(stored: readonly string[], ids: readonly string[]): s
 }
 
 /**
- * Where a section sits in the pane, as CSS variables: as tall as what it holds, with the pane
- * scrolling them all, until it is made shorter; then it scrolls inside itself.
+ * How big a section is until a line beside it moves. What is set keeps all it holds in sight; what
+ * is only read gives its room up first, and scrolls inside itself.
  */
-export function topicSectionStyle(
-  collapsed: boolean,
-  height: number | undefined
-): Record<string, string> {
-  if (collapsed || height === undefined) {
-    return {
-      '--section-flex': '0 0 auto',
-      '--section-min': 'auto',
-      '--section-overflow': 'visible'
-    };
-  }
-  return {
-    '--section-flex': `0 0 ${height}px`,
-    '--section-min': `${LEAST_SECTION_HEIGHT}px`,
-    '--section-max': 'max-content'
-  };
-}
-
-/**
- * How tall a section is after the line under it moved by `dy`: never taller than what it holds,
- * which is no height of its own (undefined), so it follows what it holds again.
- */
-export function movedHeight(height: number, natural: number, dy: number): number | undefined {
-  const next = Math.max(height + dy, LEAST_SECTION_HEIGHT);
-  return next >= natural ? undefined : next;
+export function firstSize(readOnly: boolean): number {
+  return readOnly ? 40 : 400;
 }

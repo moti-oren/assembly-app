@@ -4,7 +4,6 @@ import {
   isDefaultLayout,
   isSidebarKey,
   readLayout,
-  sectionStyle,
   leastHeight
 } from './sidebarLayout';
 
@@ -64,23 +63,6 @@ describe('isSidebarKey', () => {
   });
 });
 
-describe('sectionStyle', () => {
-  it('folds a collapsed panel to its header', () => {
-    expect(sectionStyle('program', true, 300)['--section-flex']).toBe('0 0 auto');
-  });
-
-  it('sizes an open panel by its weight, never past its content', () => {
-    const open = sectionStyle('program', false, 300);
-    expect(open['--section-flex']).toBe('300 1 0px');
-    expect(open['--section-max']).toBe('max-content');
-  });
-
-  it('keeps the builder tall enough for its input, a row of choices and its buttons', () => {
-    expect(sectionStyle('builder', false, 100)['--section-min']).toBe('296px');
-    expect(sectionStyle('history', false, 100)['--section-min']).toBe('96px');
-  });
-});
-
 describe('leastHeight', () => {
   it('keeps as many program lines in sight as there are, up to a handful', () => {
     // Room for four lines is kept even before there are any.
@@ -88,7 +70,6 @@ describe('leastHeight', () => {
     expect(leastHeight('program', 2)).toBe(208);
     expect(leastHeight('program', 6)).toBe(264);
     expect(leastHeight('program', 40)).toBe(264);
-    expect(sectionStyle('program', false, 100, 40)['--section-min']).toBe('264px');
   });
 
   it('gives the other panels their fixed least height', () => {

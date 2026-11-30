@@ -1,7 +1,7 @@
 import { computed } from 'vue';
 import { moveAmongVisible } from './reorder';
-import type { SidebarState } from './sidebarColumn';
-import { movedHeight, topicSectionStyle, wholeOrder } from './topicLayout';
+import { movedSizes, panelStyle, type SidebarState } from './sidebarColumn';
+import { firstSize, leastSection, wholeOrder } from './topicLayout';
 import { sectionKey, type TopicSectionInfo, type TopicSwitch } from './topicSections';
 import type { LinkedTopic } from './topics';
 import { useTopicSections } from './useTopicSections';
@@ -30,12 +30,19 @@ export function useTopicColumn(topic: LinkedTopic, sections: () => readonly Topi
     Object.fromEntries(sections().map((section) => [section.id, section.label]))
   );
 
+  /** A section that can be closed is one that is only read. */
+  const readOnly = (id: string): boolean => closable.value.includes(id);
+  const sizeOf = (id: string): number => kept.sizeOf(nameOf(id)) ?? firstSize(readOnly(id));
+  const leastOf = (id: string): number => leastSection(readOnly(id));
+
   const state: SidebarState<string> = {
     isCollapsed: (id) => kept.isCollapsed(nameOf(id)),
     toggle: (id) => kept.toggle(nameOf(id)),
-    styleOf: (id) => topicSectionStyle(kept.isCollapsed(nameOf(id)), kept.heightOf(nameOf(id))),
-    resize: ({ above, dy, heights, natural }) =>
-      kept.setHeight(nameOf(above), movedHeight(heights.get(above) ?? 0, natural, dy))
+    styleOf: (id) => panelStyle(kept.isCollapsed(nameOf(id)), sizeOf(id), leastOf(id)),
+    resize: (line) => {
+      const sizes = movedSizes(line, leastOf);
+      kept.setSizes(Object.fromEntries([...sizes].map(([id, size]) => [nameOf(id), size])));
+    }
   };
 
   /** Makes a section visible number `to`; those not on show keep their places. */

@@ -8,11 +8,9 @@ defineProps<{ label: string }>();
 <template>
   <Card size="sm">
     <CardHeader>
-      <CardTitle role="heading" aria-level="2">
-        <h2>{{ label }}</h2>
-      </CardTitle>
+      <CardTitle role="heading" aria-level="2">{{ label }}</CardTitle>
     </CardHeader>
-    <!-- Made shorter it scrolls, and a browser then makes it a tab stop: named. -->
+    <!-- It scrolls when the section is short, and a browser then makes it a tab stop: named. -->
     <CardContent role="group" :aria-label="label">
       <slot />
     </CardContent>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { panelAbove, resizePair } from './sidebarColumn';
+import { movedSizes, panelAbove, panelStyle } from './sidebarColumn';
 
 describe('panelAbove', () => {
   const keys = ['a', 'b', 'c'];
@@ -15,21 +15,44 @@ describe('panelAbove', () => {
   });
 });
 
-describe('resizePair', () => {
-  const tall = { height: 300, least: 208 };
-  const short = { height: 200, least: 96 };
+describe('movedSizes', () => {
+  const least = (key: string) => (key === 'tall' ? 208 : 96);
+  function moved(tall: number, short: number, dy: number): number[] {
+    const heights = new Map([
+      ['tall', tall],
+      ['short', short],
+      ['other', 120]
+    ]);
+    const sizes = movedSizes({ above: 'tall', below: 'short', dy, heights }, least);
+    expect(sizes.get('other')).toBe(120);
+    return [sizes.get('tall')!, sizes.get('short')!];
+  }
 
   it('moves the line and keeps the total', () => {
-    expect(resizePair(tall, short, 50)).toEqual([350, 150]);
-    expect(resizePair(tall, short, -80)).toEqual([220, 280]);
+    expect(moved(300, 200, 50)).toEqual([350, 150]);
+    expect(moved(300, 200, -80)).toEqual([220, 280]);
   });
 
   it('stops each panel at its own least height', () => {
-    expect(resizePair(tall, short, 500)).toEqual([404, 96]);
-    expect(resizePair(tall, short, -500)).toEqual([208, 292]);
+    expect(moved(300, 200, 500)).toEqual([404, 96]);
+    expect(moved(300, 200, -500)).toEqual([208, 292]);
   });
 
   it('leaves two panels that are already too small as they are', () => {
-    expect(resizePair({ height: 90, least: 208 }, { height: 80, least: 96 }, 20)).toEqual([90, 80]);
+    expect(moved(90, 80, 20)).toEqual([90, 80]);
+  });
+});
+
+describe('panelStyle', () => {
+  it('folds a collapsed panel to its header', () => {
+    expect(panelStyle(true, 300, 96)['--section-flex']).toBe('0 0 auto');
+  });
+
+  it('sizes an open panel by its weight, between its least height and its content', () => {
+    expect(panelStyle(false, 300, 96)).toEqual({
+      '--section-flex': '300 1 0px',
+      '--section-min': '96px',
+      '--section-max': 'max-content'
+    });
   });
 });

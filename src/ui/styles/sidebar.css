@@ -168,7 +168,7 @@
     flex: 1;
     flex-direction: column;
     min-height: 0;
-    overflow-y: var(--section-overflow, auto);
+    overflow-y: auto;
   }
   /*
    * The list that takes what room the panel has; it scrolls, the panel around it does not. A
