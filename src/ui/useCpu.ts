@@ -1,4 +1,4 @@
-import { computed, reactive, type Ref } from 'vue';
+import { computed, reactive, ref, type Ref } from 'vue';
 import type { Architecture } from '@/core/shared/architecture';
 import { keptGiven } from '@/core/shared/challenge';
 import { undo, type ExecutionRecord } from '@/core/shared/executionRecord';
@@ -13,16 +13,20 @@ import {
   type ProgramInstruction
 } from '@/core/shared/program';
 import { setInputPort, type CpuState } from '@/core/shared/state';
-import { analytics } from './analyticsClient';
-import { useChallenges } from './useChallenges';
 import { useCpuError, type ErrorSource } from './useCpuError';
 import { useCpuHistory } from './useCpuHistory';
 import { usePhaseStepping } from './usePhaseStepping';
-import { useProgramLines, type ProgramSource } from './useProgramLines';
+import { useProgramLines, type ProgramSource, type StartingProgram } from './useProgramLines';
 import { useProgramRun } from './useProgramRun';
-import { useReplaceGuard } from './useReplaceGuard';
 import type { RunSpeed } from './runSpeeds';
 import type { ByteChange } from './stepDiff';
+
+/** What a CPU starts with, when it is more than an empty program. */
+export interface CpuStart<Instruction> {
+  program?: StartingProgram<Instruction>;
+  /** The challenge its program is for; null for none. */
+  challengeId?: Ref<string | null>;
+}
 
 /**
  * Wraps a framework-free CPU core in Vue reactivity. The core mutates `state` through the
@@ -32,7 +36,7 @@ export function useCpu<
   Instruction extends ProgramInstruction,
   State extends CpuState,
   Record extends ExecutionRecord<Instruction>
->(architecture: Architecture<Instruction, State, Record>) {
+>(architecture: Architecture<Instruction, State, Record>, start: CpuStart<Instruction> = {}) {
   // The state holds no refs, so the reactive proxy has the same shape as the state itself.
   const state = reactive(architecture.createState()) as State;
   const {
@@ -46,11 +50,10 @@ export function useCpu<
     record,
     ...timeline
   } = useCpuHistory<Record>(state);
-  const challenges = useChallenges();
+  const challengeId = start.challengeId ?? ref<string | null>(null);
   /** The given lines of the challenge the program is for, while it still starts with them. */
   const givenIn = (lines: readonly Instruction[]): number => {
-    const id = challenges.active.value[architecture.id];
-    const challenge = architecture.challenges.find((each) => each.id === id);
+    const challenge = architecture.challenges.find((each) => each.id === challengeId.value);
     return challenge ? keptGiven(challenge, lines) : 0;
   };
   const {
@@ -73,7 +76,8 @@ export function useCpu<
     state,
     timeline.forgetFuture,
     () => [...history.value, ...future.value].some((entry) => entry.line !== null),
-    givenIn
+    givenIn,
+    start.program
   );
   const { error, errorFrom, attempt, report, clearError } = useCpuError();
   /** The program line the instruction pointer points at: the one that runs next. */
@@ -148,17 +152,6 @@ export function useCpu<
     replaceProgram(lines, from);
   }
 
-  const replaceGuard = useReplaceGuard();
-
-  /** Loads an example, after asking when it would replace the learner's own program. */
-  function loadExample(index: number): void {
-    const { program: lines, name, description } = architecture.examples[index];
-    replaceGuard.guard(program.value, lines, name, () => {
-      loadProgram(lines, { name, description });
-      analytics.track({ name: 'example-loaded', architecture: architecture.id, example: name });
-    });
-  }
-
   /** Moves through time: undoes or redoes until exactly `position` instructions have run. */
   function seek(position: number): void {
     pause();
@@ -195,6 +188,7 @@ export function useCpu<
 
   return {
     architecture,
+    challengeId,
     state,
     history,
     error,
@@ -229,7 +223,6 @@ export function useCpu<
     replaceEditedLine,
     clearProgram,
     loadProgram,
-    loadExample,
     undoLast,
     redo,
     seek,
@@ -259,6 +252,8 @@ export interface CpuControls<
     examples: readonly { name: string; description: string }[];
     challenges: readonly { id: string }[];
   };
+  /** The challenge the program is for; null for none. */
+  challengeId: Ref<string | null>;
   program: Readonly<Ref<readonly Instruction[]>>;
   /** The example the program was loaded from, until it is edited. */
   programSource: Readonly<Ref<ProgramSource | null>>;
@@ -294,6 +289,5 @@ export interface CpuControls<
   editLine(index: number | null): void;
   moveProgramLine(from: number, to: number): void;
   removeProgramLine(index: number): void;
-  loadExample(index: number): void;
   reset(): void;
 }

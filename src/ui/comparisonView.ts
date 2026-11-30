@@ -1,6 +1,6 @@
 import type { ComparedId, Measurement } from '@/core/comparison';
 
-/** The columns of the comparison, in the order the architecture switch lists them. */
+/** The columns of the comparison, in the order of ARCHITECTURE_CHOICES. */
 export const COMPARED: readonly ComparedId[] = ['x86', 'rv32', 'mos6502'];
 
 /** What sets each architecture apart, under its name in the comparison. */

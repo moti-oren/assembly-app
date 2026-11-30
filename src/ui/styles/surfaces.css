@@ -21,6 +21,34 @@
     min-height: 0;
   }
   /*
+   * The strip of tabs and the page under it, which shares these rows and columns: the strip is
+   * over the stage alone, and the sidebar beside it takes the whole height.
+   */
+  .page-area {
+    position: relative;
+    display: grid;
+    flex: 1;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    min-width: 0;
+    min-height: 0;
+  }
+  .tab-strip,
+  .workbench > [data-pane='stage'] {
+    grid-column: -2 / -1;
+  }
+  /* The page is laid over the strip's place too; a tablet's drawer slides over them both. */
+  .tab-strip {
+    z-index: 1;
+    grid-row: 1;
+  }
+  .workbench > [data-pane='stage'] {
+    grid-row: 2;
+  }
+  .workbench > [data-pane='sidebar'] {
+    grid-row: 1 / -1;
+    grid-column: 1;
+  }
+  /*
    * Another topic or CPU: its panes fade in while the header and the activity bar around them
    * hold still, so it reads as the same shell with something else in it. Opacity alone: a
    * transform would make the panes the containing block of what is fixed inside them.
@@ -28,8 +56,8 @@
   .workbench {
     position: relative;
     display: grid;
-    flex: 1;
-    grid-template-columns: minmax(0, 1fr);
+    grid-area: 1 / 1 / -1 / -1;
+    grid-template: subgrid / subgrid;
     min-width: 0;
     min-height: 0;
     animation: page-arrive var(--motion-enter) ease-out;
@@ -40,6 +68,22 @@
     }
   }
   :root[data-motion='reduced'] .workbench {
+    animation: none;
+  }
+  /* What fills the stage before there is anything to watch, in its middle (StartPage.vue). */
+  .start-page {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+  /* The panels that take its place come in as a page does. */
+  .panel-arrive {
+    animation: page-arrive var(--motion-enter) ease-out;
+  }
+  :root[data-motion='reduced'] .panel-arrive {
     animation: none;
   }
   /* --pane is the pane's own surface, for whatever must cover it (a panel being dragged). */
@@ -62,7 +106,7 @@
   }
   /* Side by side, each pane scrolls on its own, so the program stays put under a long stage. */
   @media (width >= 64rem) {
-    .workbench {
+    .page-area {
       /*
        * No narrower stage than the CPU diagrams need to stay laid out as a drawing: at 64rem,
        * with the activity bar beside it, that leaves the sidebar 20rem.

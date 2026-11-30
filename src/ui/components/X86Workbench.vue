@@ -108,7 +108,12 @@ const {
   askReset,
   runAgain,
   confirmReset,
-  clearProgram
+  clearProgram,
+  focusBuilder,
+  tabName,
+  startShown,
+  leaveStart,
+  openExample
 } = useWorkbench(controls, {
   aluLink: x86AluLink,
   numberLink: x86NumberLink,
@@ -152,7 +157,7 @@ followBuilder(draft);
     :commands="commands"
     :program-length="program.length"
     :history-length="historyLength"
-    @load-example="cpu.loadExample"
+    @load-example="openExample"
     @clear-program="clearProgram"
     @reset-cpu="confirmReset"
   >
@@ -240,12 +245,15 @@ followBuilder(draft);
           :editing="editing"
           :replace="cpu.replaceEditedLine"
           @cancel-edit="cpu.editLine(null)"
+          @begin="leaveStart"
           @draft="draft = $event?.[0] ?? null"
         />
       </template>
       <template #program>
         <ProgramPanel
           v-model:insert-at="insertAt"
+          :cpu-name="cpu.architecture.name"
+          :tab="tabName"
           :program="program"
           :format="formatInstruction"
           :code="assembled.lines.map(x86LineCode)"
@@ -281,7 +289,15 @@ followBuilder(draft);
       </template>
     </SidebarColumn>
 
-    <StageColumn class="workbench-pane" data-pane="stage" :keys="rightKeys">
+    <StageColumn
+      class="workbench-pane"
+      data-pane="stage"
+      :keys="rightKeys"
+      :start-shown="startShown"
+      @examples="examplesOpen = true"
+      @write="focusBuilder"
+      @commands="paletteOpen = true"
+    >
       <template #cpu>
         <CpuDiagram
           :state="state"

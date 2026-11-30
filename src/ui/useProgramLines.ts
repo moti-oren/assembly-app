@@ -1,4 +1,4 @@
-import { computed, shallowRef, ref, watch, type ShallowRef } from 'vue';
+import { computed, shallowRef, ref, type ShallowRef } from 'vue';
 import type { Architecture } from '@/core/shared/architecture';
 import type { ExecutionRecord } from '@/core/shared/executionRecord';
 import {
@@ -14,12 +14,17 @@ import {
 } from '@/core/shared/program';
 import type { CpuState } from '@/core/shared/state';
 import { canChange, canMove, insertionAfterLock } from './programLock';
-import { readStoredProgram, writeStoredProgram } from './programStorage';
 
 /** Where a loaded program came from: an example, or a task of the comparison. */
 export interface ProgramSource {
   name: string;
   description: string;
+}
+
+/** The program a CPU starts with, and what it came from. */
+export interface StartingProgram<Instruction> {
+  lines: readonly Instruction[];
+  source: ProgramSource | null;
 }
 
 /**
@@ -29,12 +34,6 @@ export interface ProgramSource {
  * says how many lines at the top of a program are not the user's to change (a challenge's given
  * lines): they are not edited, moved or removed, and nothing is put above or between them.
  */
-/** What a program that came back from the last visit is told as: only its lines were kept. */
-const RESTORED: ProgramSource = {
-  name: 'Your program from last time',
-  description: 'Only its lines were kept: the registers, memory and history start afresh.'
-};
-
 export function useProgramLines<
   Instruction extends ProgramInstruction,
   State extends CpuState,
@@ -44,13 +43,15 @@ export function useProgramLines<
   state: State,
   onEdit: () => void,
   hasRun: () => boolean,
-  lockedIn: (program: readonly Instruction[]) => number = () => 0
+  lockedIn: (program: readonly Instruction[]) => number = () => 0,
+  start: StartingProgram<Instruction> = { lines: [], source: null }
 ) {
-  const program: ShallowRef<Instruction[]> = shallowRef([]);
+  const program: ShallowRef<Instruction[]> = shallowRef([...start.lines]);
+  if (start.lines.length > 0) architecture.setNextLine(state, 0, program.value);
   /** The line being edited in the builder, which replaces it; null when none is. */
   const editingLine = ref<number | null>(null);
   /** What the program was loaded from, for as long as it is still that program. */
-  const source = ref<ProgramSource | null>(null);
+  const source = ref<ProgramSource | null>(start.source);
   /**
    * True once lines were moved under a program that has already run. What the CPU holds from
    * that run, a return address on the stack or in a register, still names the old place.
@@ -80,15 +81,6 @@ export function useProgramLines<
     editingLine.value = null;
     program.value = lines;
     if (next !== null) architecture.setNextLine(state, next, lines);
-  }
-  /** The program of the last visit, started afresh: no history comes back with it. */
-  function restore(): void {
-    const lines = readStoredProgram(architecture.id, architecture.isValid);
-    if (lines.length === 0) return;
-    program.value = lines;
-    architecture.setNextLine(state, 0, lines);
-    // Said above the lines, as an example's name is, until the program is edited.
-    source.value = RESTORED;
   }
 
   /** How many lines at the top of the program are locked. */
@@ -182,9 +174,6 @@ export function useProgramLines<
     edit(program.value.slice(0, kept), null);
     insertAt.value = null;
   }
-
-  restore();
-  watch(program, (lines) => writeStoredProgram(architecture.id, lines));
 
   return {
     program,

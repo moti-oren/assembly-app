@@ -30,6 +30,8 @@ export const STORAGE_KEYS = {
   /** The challenge each CPU is working on, and the fewest lines each solved one took. */
   challenge: '8086-challenge',
   challengesSolved: '8086-challenges-solved',
-  /** One program per architecture; the architecture's id is added to it (see programStorage). */
+  /** The programs worked on, the latest first (see recentPrograms). */
+  recent: '8086-recent',
+  /** One program per architecture, its id added: where an older version kept each CPU's. */
   program: '8086-program'
 } as const;

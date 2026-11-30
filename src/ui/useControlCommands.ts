@@ -5,6 +5,7 @@ import type { PaletteCommand } from './paletteCommand';
 import { pcClockAction } from './controlView';
 import { CLOCK_ACTION } from './storageView';
 import { useAppCommands } from './useAppCommands';
+import { useOpenRiscvTab } from './useOpenRiscvTab';
 import type { ControlLens } from './useControlLens';
 
 /** What the palette asks of the control topic's page. */
@@ -20,6 +21,7 @@ export function useControlCommands(
   page: ControlPageActions
 ): ComputedRef<PaletteCommand[]> {
   const app = useAppCommands();
+  const riscv = useOpenRiscvTab();
 
   return computed<PaletteCommand[]>(() => {
     const phase = lens.phase.value;
@@ -45,6 +47,17 @@ export function useControlCommands(
         disabled: !lens.anyBroken.value,
         run: lens.repairLines
       },
+      ...(riscv.offered.value
+        ? [
+            {
+              group: 'Control unit',
+              label: 'Open a RISC-V tab',
+              // The tab takes the focus; the palette must not take it back as it closes.
+              moves: 'focus' as const,
+              run: riscv.openRiscvTab
+            }
+          ]
+        : []),
       {
         group: 'Program counter',
         label: CLOCK_ACTION[phase],

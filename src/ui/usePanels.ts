@@ -2,7 +2,6 @@ import { computed, ref, watch, type Ref } from 'vue';
 import { createGlobalState, useLocalStorage } from '@vueuse/core';
 import type { ExecutionRecord } from '@/core/shared/executionRecord';
 import { STORAGE_KEYS } from './storageKeys';
-import { useChallenges } from './useChallenges';
 import type { CpuControls } from './useCpu';
 import { usePreferences } from './usePreferences';
 import { useSidebarLayout } from './useSidebarLayout';
@@ -54,14 +53,11 @@ export function usePanels<Instruction, Record extends ExecutionRecord>(
   const { history, program, programSource, lastRecord } = cpu;
   const { historyShown, bytesShown, devicesShown, stackShown, devicesOpenedByProgram } = useShown();
   const inspectedLine = ref<number | null>(null);
-  const challenges = useChallenges();
   const challengeShown = computed({
-    get: () => {
-      const id = challenges.active.value[cpu.architecture.id];
-      return cpu.architecture.challenges.some((challenge) => challenge.id === id);
-    },
+    get: () =>
+      cpu.architecture.challenges.some((challenge) => challenge.id === cpu.challengeId.value),
     set: (shown) => {
-      if (!shown) challenges.leave(cpu.architecture.id);
+      if (!shown) cpu.challengeId.value = null;
     }
   });
   const sidebar = useSidebarLayout();
@@ -71,11 +67,16 @@ export function usePanels<Instruction, Record extends ExecutionRecord>(
     inspectedLine.value = null;
   });
 
-  watch([program, lastRecord], ([lines, record]) => {
-    if (!autoOpenDevices.value || !usesDevices(lines, record) || devicesShown.value) return;
-    devicesShown.value = true;
-    devicesOpenedByProgram.value = true;
-  });
+  // At once: a CPU that is opened with a program has it from the start.
+  watch(
+    [program, lastRecord],
+    ([lines, record]) => {
+      if (!autoOpenDevices.value || !usesDevices(lines, record) || devicesShown.value) return;
+      devicesShown.value = true;
+      devicesOpenedByProgram.value = true;
+    },
+    { immediate: true }
+  );
 
   // Closed by hand, or opened again by hand after that: the panel is the user's from then on.
   watch(devicesShown, (shown) => {
@@ -83,10 +84,14 @@ export function usePanels<Instruction, Record extends ExecutionRecord>(
   });
 
   // An example without devices closes the panel an earlier program opened, and no other.
-  watch(programSource, (source) => {
-    if (!source || !devicesOpenedByProgram.value || usesDevices(program.value, null)) return;
-    devicesShown.value = false;
-  });
+  watch(
+    programSource,
+    (source) => {
+      if (!source || !devicesOpenedByProgram.value || usesDevices(program.value, null)) return;
+      devicesShown.value = false;
+    },
+    { immediate: true }
+  );
 
   function inspect(line: number): void {
     inspectedLine.value = line;

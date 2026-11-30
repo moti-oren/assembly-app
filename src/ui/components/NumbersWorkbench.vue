@@ -17,7 +17,7 @@ import { useHexStyle } from '@/ui/useHexStyle';
 import { useLayoutMode } from '@/ui/useLayoutMode';
 import { useNumberLens } from '@/ui/useNumberLens';
 import { useNumbersCommands } from '@/ui/useNumbersCommands';
-import { usePreferences } from '@/ui/usePreferences';
+import { useShownArchitecture } from '@/ui/useShownArchitecture';
 import NumbersArithmetic from './NumbersArithmetic.vue';
 import NumbersBcd from './NumbersBcd.vue';
 import NumbersCompare from './NumbersCompare.vue';
@@ -41,7 +41,7 @@ const emit = defineEmits<{
 
 const lens = useNumberLens(() => props.moment.link);
 const mode = useLayoutMode();
-const { architecture } = usePreferences();
+const architecture = useShownArchitecture();
 const commands = useNumbersCommands(lens, () => props.moment, {
   seek: (position) => emit('seek', position),
   back: () => emit('back')

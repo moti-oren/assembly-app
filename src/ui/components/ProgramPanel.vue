@@ -16,15 +16,23 @@ import {
 import { Kbd, KbdGroup } from '@/components/ui/kbd';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { CodePlace, LineCode } from '@/ui/programCode';
+import { useClearRecent } from '@/ui/useClearRecent';
+import { useLayoutMode } from '@/ui/useLayoutMode';
 import { usePreferences } from '@/ui/usePreferences';
 import { lineMoveOf, rowAfterRemove } from '@/ui/programKeys';
 import { canMove, moveRefusal } from '@/ui/programLock';
 import type { ProgramSource } from '@/ui/useProgramLines';
+import CpuChoice from './CpuChoice.vue';
 import ProgramLineActions from './ProgramLineActions.vue';
+import RecentPrograms from './RecentPrograms.vue';
 
 const props = withDefaults(
   defineProps<{
     program: Instruction[];
+    /** The CPU of the program, said where nothing else on show says it. */
+    cpuName: string;
+    /** What the tab of this program is called; empty before there is one. */
+    tab: string;
     /** How the architecture writes an instruction. */
     format: (instruction: Instruction) => string;
     /** The machine code of each line, shown beside it. */
@@ -89,6 +97,8 @@ const list = ref<HTMLElement | null>(null);
 /** Where the IP marker sits inside the list; it slides there instead of jumping. */
 const marker = ref<{ top: number; height: number } | null>(null);
 
+const mode = useLayoutMode();
+const { ask: askClearRecent } = useClearRecent();
 const { calm } = usePreferences();
 
 function placeMarker(): void {
@@ -204,7 +214,15 @@ function machineCode(index: number): string {
 <template>
   <Card>
     <CardHeader>
-      <CardTitle role="heading" aria-level="2">Program</CardTitle>
+      <CardTitle role="heading" aria-level="2" class="truncate" :title="tab || undefined">
+        Program
+        <!-- A phone has no strip of tabs to say which CPU this is. -->
+        <span v-if="mode === 'phone'" class="font-normal text-muted-foreground"
+          >· {{ cpuName }}{{ ' ' }}</span
+        >
+        <!-- The sidebar is this tab's, as the stage is: the strip is over the stage alone. -->
+        <span v-if="tab" class="font-normal text-muted-foreground">· {{ tab }}</span>
+      </CardTitle>
       <CardDescription>
         <template v-if="program.length === 0">No lines yet</template>
         <template v-else-if="finished">Finished</template>
@@ -232,8 +250,10 @@ function machineCode(index: number): string {
     <CardContent>
       <!-- What the lines below are for: without it a loaded example is only code. -->
       <p v-if="source" class="mb-2 px-3.5 text-xs leading-4 text-muted-foreground">
-        <span class="font-medium text-foreground">{{ source.name }}</span>
-        · {{ source.description }}
+        <template v-if="source.name !== tab">
+          <span class="font-medium text-foreground">{{ source.name }}</span> ·
+        </template>
+        {{ source.description }}
       </p>
       <!-- The stack and the registers still hold places from before the edit: say so once. -->
       <!-- The region is there before its text: a status that arrives whole is often not read. -->
@@ -410,6 +430,17 @@ function machineCode(index: number): string {
           >start from an example</Button
         >.
       </p>
+      <!-- A phone has no start page: the CPU is chosen where an empty program is. -->
+      <div v-if="program.length === 0 && mode === 'phone'" class="-mx-2 mt-4">
+        <CpuChoice row-class="sheet-row" />
+      </div>
+      <!-- Off a phone the start page lists them, beside the empty program. -->
+      <RecentPrograms
+        v-if="program.length === 0 && mode === 'phone'"
+        class="-mx-2 mt-4"
+        row-class="sheet-row"
+        @clear="askClearRecent"
+      />
     </CardContent>
   </Card>
 </template>

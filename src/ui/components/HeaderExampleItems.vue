@@ -15,7 +15,7 @@ defineEmits<{ load: [index: number] }>();
 <!-- The example programs, as the items of a menu. -->
 <template>
   <DropdownMenuLabel class="text-xs font-normal text-muted-foreground">
-    Replaces your program and clears the CPU and its history
+    Each opens in a new tab
   </DropdownMenuLabel>
   <DropdownMenuSeparator />
   <DropdownMenuItem

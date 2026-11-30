@@ -105,7 +105,9 @@ onActivated(() => void focusStage());
           :edited="edited"
           :unavailable="edited ? null : unavailable"
           :aside="aside"
-        />
+        >
+          <template #action><slot name="source-action" /></template>
+        </TopicSource>
       </TopicSection>
       <TopicSection
         v-for="section in sections"

@@ -1,6 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { ArrowRightLeft, Ellipsis, MessageSquare, Search, Settings } from '@lucide/vue';
+import { computed, ref } from 'vue';
+import {
+  ArrowRightLeft,
+  Ellipsis,
+  MessageSquare,
+  PanelsTopLeft,
+  Search,
+  Settings
+} from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/ui/kbd';
 import { isApple } from '@/ui/platform';
@@ -8,8 +15,10 @@ import { TOPIC_CHOICES, type TopicId } from '@/ui/topics';
 import { useFeedback } from '@/ui/useFeedback';
 import { useLayoutMode } from '@/ui/useLayoutMode';
 import { useSettings } from '@/ui/useSettings';
+import { useTabs } from '@/ui/useTabs';
 import { useTopic } from '@/ui/useTopic';
 import BottomSheet from './BottomSheet.vue';
+import SheetTabs from './SheetTabs.vue';
 
 defineProps<{
   /** Two letters on the chip beside the name: what is on show. */
@@ -30,6 +39,8 @@ const compact = computed(() => mode.value !== 'desktop');
 const { topic } = useTopic();
 const feedback = useFeedback();
 const settings = useSettings();
+const { tabs } = useTabs();
+const tabsOpen = ref(false);
 
 /** The palette opens with Cmd+K on Apple keyboards, Ctrl+K elsewhere. */
 const shortcut = isApple ? '⌘K' : 'Ctrl K';
@@ -44,6 +55,11 @@ function feedbackFromMenu(): void {
   feedback.open.value = true;
 }
 
+function tabsFromMenu(): void {
+  menuOpen.value = false;
+  tabsOpen.value = true;
+}
+
 /** From the menu's sheet, which closes first: the settings are a dialog of their own. */
 function settingsFromMenu(): void {
   menuOpen.value = false;
@@ -54,9 +70,9 @@ function settingsFromMenu(): void {
 <!--
   The shell's bar, one for the whole visit: the mark and the name, and the commands; below a
   desktop also one menu with the topics, feedback and the settings, which a desktop has in its
-  activity bar. App.vue puts the drawer button in `lead` and the architecture switch in
-  `context`; the page on show fills `actions`, and below a desktop the rows of the sheet: what it
-  does in `menu-actions`, and what it lists under them in `menu` (ShellParts.vue).
+  activity bar. App.vue puts the drawer button in `lead`; the page on show fills `actions`, and
+  below a desktop the rows of the sheet: what it does in `menu-actions`, and what it lists under
+  them in `menu` (ShellParts.vue). The CPU is chosen where work begins and in the settings.
 -->
 <template>
   <!-- Part of the shell, where only the panes scroll. -->
@@ -64,22 +80,17 @@ function settingsFromMenu(): void {
     <!-- The last button is an icon with no edge of its own: more room on its side sets it in. -->
     <div class="flex h-12 items-center gap-3 pr-5 pl-4 max-sm:gap-2 max-sm:px-3">
       <!--
-        The mark is the first thing in the bar at every width but the narrowest, where the opening
-        animation lands. Below a desktop the name is for a screen reader only: a narrower bar would
+        The mark is the first thing in the bar at every width, and says which CPU is on show; the
+        opening animation lands on it where there is no start page. Below a desktop the name is for a screen reader only: a narrower bar would
         squeeze it away. The topics are the activity bar's, or the menu's below a desktop.
       -->
       <div class="flex min-w-0 items-center gap-2.5 max-lg:shrink-0">
-        <div
-          class="die-mark hidden shrink-0 min-[25rem]:grid"
-          aria-hidden="true"
-          data-splash-target
-        >
+        <div class="die-mark grid shrink-0" aria-hidden="true" data-splash-target="header">
           {{ badge }}
         </div>
         <h1 class="truncate text-sm font-semibold tracking-tight max-lg:sr-only">CPU Playground</h1>
       </div>
       <slot name="lead" />
-      <slot name="context" />
 
       <div class="ml-auto flex items-center gap-1">
         <!-- A page's own actions come first: Commands stays at the right end on every page. -->
@@ -117,12 +128,27 @@ function settingsFromMenu(): void {
             data-feedback-opener
             data-share-opener
             data-settings-opener
+            data-tabs-opener
             @click="menuOpen = true"
           >
             <Ellipsis aria-hidden="true" />
           </Button>
           <BottomSheet v-model:open="menuOpen" title="Menu" :description="menuLabel">
             <div>
+              <!-- A phone has no strip of tabs: they are a sheet of their own. -->
+              <button
+                v-if="mode === 'phone'"
+                type="button"
+                class="sheet-row"
+                aria-haspopup="dialog"
+                @click="tabsFromMenu"
+              >
+                <PanelsTopLeft aria-hidden="true" />
+                Tabs
+                <span class="text-muted-foreground">{{
+                  tabs.length > 0 ? `· ${tabs.length} open` : '· new and recent'
+                }}</span>
+              </button>
               <!-- There is no activity bar below a desktop: the topics are here. -->
               <button
                 v-for="choice in TOPIC_CHOICES.filter((each) => each.id !== topic)"
@@ -155,6 +181,7 @@ function settingsFromMenu(): void {
             </div>
             <slot name="menu" />
           </BottomSheet>
+          <SheetTabs v-model:open="tabsOpen" />
         </template>
       </div>
     </div>

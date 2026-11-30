@@ -70,7 +70,7 @@ function clearEverything(): void {
   </SettingsRow>
   <SettingsRow
     label="Saved programs and settings"
-    description="This browser keeps the program of each CPU, these settings and the layout. Nothing is kept anywhere else."
+    description="This browser keeps the programs you worked on, these settings and the layout. Nothing is kept anywhere else."
   >
     <Button
       variant="outline"
@@ -94,8 +94,8 @@ function clearEverything(): void {
       <AlertDialogHeader>
         <AlertDialogTitle>Clear everything saved?</AlertDialogTitle>
         <AlertDialogDescription>
-          The program of every CPU, the settings and the panel layout are removed from this browser,
-          and the page starts again as on a first visit. This can't be undone.
+          The programs you worked on, the settings and the panel layout are removed from this
+          browser, and the page starts again as on a first visit. This can't be undone.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>

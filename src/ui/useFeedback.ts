@@ -5,6 +5,7 @@ import { emailProblem, emptyDraft, feedbackPayload, isSendable } from './feedbac
 import { modeForWidth } from './layoutMode';
 import { useLazyOpen } from './useLazyOpen';
 import { usePreferences } from './usePreferences';
+import { useShownArchitecture } from './useShownArchitecture';
 import { useTopic } from './useTopic';
 
 /** `incomplete`: Send was pressed on a draft that cannot be sent yet. */
@@ -35,7 +36,8 @@ async function post(payload: Record<string, string>): Promise<boolean> {
 
 /** The feedback dialog: whether it is open, what is written in it, and sending it. */
 export const useFeedback = createGlobalState(() => {
-  const { architecture, isDark } = usePreferences();
+  const { isDark } = usePreferences();
+  const architecture = useShownArchitecture();
   const { topic } = useTopic();
 
   /** A production build with nowhere to send feedback offers none. */
