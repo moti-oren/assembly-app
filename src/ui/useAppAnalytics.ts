@@ -1,12 +1,12 @@
 import { watch } from 'vue';
 import { analytics } from './analyticsClient';
 import { useComparison } from './useComparison';
-import { usePreferences } from './usePreferences';
+import { useShownArchitecture } from './useShownArchitecture';
 import { useTopic } from './useTopic';
 
 /** Counts what is on show: the topic and the CPU, at the start and at every change. */
 export function useAppAnalytics(): void {
-  const { architecture } = usePreferences();
+  const architecture = useShownArchitecture();
   const { topic } = useTopic();
   const { open: comparisonOpen } = useComparison();
 

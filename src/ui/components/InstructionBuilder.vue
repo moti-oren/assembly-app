@@ -36,6 +36,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   /** The instructions as built so far, once they are complete; null while they are not. */
   draft: [instructions: Instruction[] | null];
+  /** An instruction was begun: a word was picked or a letter typed into the empty box. */
+  begin: [];
   /** Leaves the line being edited as it was. */
   cancelEdit: [];
 }>();
@@ -209,6 +211,12 @@ watch(
 );
 
 watch(built, (instructions) => emit('draft', instructions));
+watch(
+  () => tokens.value.length > 0 || filter.value !== '',
+  (begun) => {
+    if (begun) emit('begin');
+  }
+);
 
 /** Runs the instructions now, or adds them to the program. */
 function submit(toProgram: boolean): void {

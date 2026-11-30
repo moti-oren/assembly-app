@@ -183,7 +183,7 @@ const listed = ref<ComparedId>(COMPARED[0]);
           </section>
         </div>
         <p class="text-xs text-muted-foreground">
-          Loading a program replaces that CPU's program and clears its history, as an example does.
+          Loading a program opens it in a new tab, as an example does.
         </p>
       </div>
     </DialogContent>

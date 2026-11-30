@@ -1,0 +1,34 @@
+/** Where the focus goes when what held it is gone: plain DOM, for whoever took it away. */
+
+function focusOn(selector: string): boolean {
+  const element = document.querySelector<HTMLElement>(selector);
+  element?.focus();
+  return element !== null && document.activeElement === element;
+}
+
+/** The stage, or the whole page where the stage is out of sight (a phone's other views). */
+export function focusStage(): void {
+  if (!focusOn('[data-pane="stage"]')) focusOn('.workbench');
+}
+
+/** The CPU's own choice, on the start page or in a phone's empty program, or the stage. */
+export function focusCpuChoice(): void {
+  if (!focusOn('[data-cpu-choice]')) focusStage();
+}
+
+/**
+ * Runs `focus` once the page on show has arrived: a CPU shown for the first time is a chunk that is
+ * still on its way, with an empty page in its place that would take the focus with it when it goes.
+ */
+export function focusOncePageShown(focus: () => void, tries = 40): void {
+  if (tries > 0 && document.querySelector('.workbench[aria-busy="true"]')) {
+    setTimeout(() => focusOncePageShown(focus, tries - 1), 50);
+    return;
+  }
+  focus();
+}
+
+/** The tab on show in the strip, or the stage where there is no strip. */
+export function focusShownTab(): void {
+  if (!focusOn('[data-tab][aria-current]')) focusStage();
+}

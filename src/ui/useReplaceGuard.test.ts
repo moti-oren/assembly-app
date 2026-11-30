@@ -26,6 +26,16 @@ describe('useReplaceGuard', () => {
     expect(pending.value).toBeNull();
   });
 
+  it('loads on a yes that is heard after the dialog has closed itself', () => {
+    const { guard, confirm, cancel } = useReplaceGuard();
+    const proceed = vi.fn();
+    guard([line('inc')], [line('nop')], 'Example', proceed);
+    cancel();
+    confirm();
+    confirm();
+    expect(proceed).toHaveBeenCalledOnce();
+  });
+
   it('keeps the program when the learner says no', () => {
     const { guard, pending, cancel } = useReplaceGuard();
     const proceed = vi.fn();

@@ -1,9 +1,9 @@
 /*
  * The opening animation: the app's mark, drawn large on the bare page while the app loads. Its
  * markup is in index.html, so it paints before Vue; once the app has mounted, splash.ts moves it
- * into the header's mark. Everything here plays from the first paint and ends with the chip
- * complete at 900ms and holding still until 1900ms; the move is splash.ts's. Only transform and
- * opacity are animated.
+ * into the mark of the start page or the header. Everything here plays from the first paint and
+ * ends with the chip complete at 900ms and holding still until 1900ms; the move is splash.ts's.
+ * Only transform and opacity are animated.
  *
  * The chip is the header's .die-mark drawn large: its shape (the --die-* sizes) is set in
  * controls.css for both. Only the label is its own size, as it has three letters to fit.

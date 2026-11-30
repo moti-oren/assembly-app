@@ -5,12 +5,14 @@ import { TOPIC_CHOICES } from './topics';
 import { useFeedback } from './useFeedback';
 import { usePreferences } from './usePreferences';
 import { useSettings } from './useSettings';
+import { useShownArchitecture } from './useShownArchitecture';
+import { useTabCommands } from './useTabCommands';
+import { useTabs } from './useTabs';
 import { useTopic } from './useTopic';
 
-/** The palette commands every topic offers: another topic, the preferences, the settings and feedback. */
+/** The palette commands every topic offers: the tabs, another topic, the preferences, the settings and feedback. */
 export function useAppCommands(): ComputedRef<PaletteCommand[]> {
   const {
-    architecture,
     theme,
     isDark,
     soundOn,
@@ -27,6 +29,9 @@ export function useAppCommands(): ComputedRef<PaletteCommand[]> {
     toggleTheme
   } = usePreferences();
   const settings = useSettings();
+  const tabs = useTabs();
+  const architecture = useShownArchitecture();
+  const tabCommands = useTabCommands();
   /** Where prediction mode asks, each with the words of its command. */
   const asksOn = [
     { on: predictStep, what: 'on a program step' },
@@ -37,6 +42,7 @@ export function useAppCommands(): ComputedRef<PaletteCommand[]> {
   const feedback = useFeedback();
 
   return computed<PaletteCommand[]>(() => [
+    ...tabCommands.value,
     ...TOPIC_CHOICES.filter((choice) => choice.id !== topic.value).map((choice) => ({
       group: 'Topics',
       // The word the activity bar shows, so the same topic is called one thing; its long name is
@@ -49,13 +55,13 @@ export function useAppCommands(): ComputedRef<PaletteCommand[]> {
         topic.value = choice.id;
       }
     })),
-    // Every topic follows the CPU chosen in the header, so any page can change it.
+    // Every topic follows the CPU on show, so any page can change it.
     ...ARCHITECTURE_CHOICES.filter((choice) => choice.id !== architecture.value).map((choice) => ({
       group: 'CPU',
       label: `Switch to ${choice.label}`,
       keywords: 'architecture processor',
       run: () => {
-        architecture.value = choice.id;
+        tabs.chooseCpu(choice.id);
       }
     })),
     {

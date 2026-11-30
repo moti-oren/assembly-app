@@ -9,9 +9,7 @@ defineEmits<{ load: [index: number] }>();
 <!-- The example programs, as the scrolling list of a phone's sheet. -->
 <template>
   <h3 class="sheet-heading">Examples</h3>
-  <p class="px-1 text-xs text-muted-foreground">
-    Replaces your program and clears the CPU and its history
-  </p>
+  <p class="px-1 text-xs text-muted-foreground">Each opens in a new tab</p>
   <ul class="scroll-fade -mx-1 px-1" data-sheet-scroll aria-label="Examples">
     <li v-for="(example, index) in examples" :key="example.name">
       <button type="button" class="sheet-row" @click="$emit('load', index)">

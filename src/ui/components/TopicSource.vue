@@ -43,6 +43,8 @@ const mode = useLayoutMode();
     <p v-if="unavailable" class="max-w-prose text-xs text-pretty">
       {{ unavailable }}
     </p>
+    <!-- A way out of what the CPU on show cannot give. -->
+    <slot name="action" />
     <!-- The tag sits on the operation's own line, so nothing under it moves as it comes and goes. -->
     <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
       <p
