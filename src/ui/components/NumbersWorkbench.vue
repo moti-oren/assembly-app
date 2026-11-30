@@ -59,7 +59,8 @@ const sections = computed<TopicSectionInfo[]>(() => [
     ? [
         {
           id: 'flags',
-          label: flagsTitle(lens.view.value, lens.followsCpu.value, props.moment.cpu)
+          label: flagsTitle(lens.view.value, lens.followsCpu.value, props.moment.cpu),
+          switchName: 'Flags'
         }
       ]
     : [])

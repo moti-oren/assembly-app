@@ -1,25 +1,23 @@
 import { computed, type ComputedRef } from 'vue';
 import type { PaletteCommand } from './paletteCommand';
-import { sectionKey, type TopicSectionInfo } from './topicSections';
-import type { LinkedTopic } from './topics';
 import { useLayoutMode } from './useLayoutMode';
-import { useTopicSections } from './useTopicSections';
+import { useLayoutReset } from './useLayoutReset';
+import type { TopicColumn } from './useTopicColumn';
 import { useTopicView } from './useTopicView';
 import { useWorkbenchView } from './useWorkbenchView';
 
 /**
  * The palette commands of a topic's shell: which view a phone shows, a tablet's drawer, and
- * the sections of the sidebar to fold away.
+ * the sections of the sidebar to close, fold away or put back as they were.
  */
 export function useTopicViewCommands(
-  topic: LinkedTopic,
-  sections: () => readonly TopicSectionInfo[],
-  stageLabel: () => string
+  stageLabel: () => string,
+  column: TopicColumn
 ): ComputedRef<PaletteCommand[]> {
   const mode = useLayoutMode();
   const { view } = useTopicView();
   const { drawerOpen } = useWorkbenchView();
-  const folded = useTopicSections();
+  const layout = useLayoutReset();
 
   return computed<PaletteCommand[]>(() => [
     ...(mode.value === 'phone'
@@ -45,13 +43,21 @@ export function useTopicViewCommands(
           }
         ]
       : []),
-    ...sections().map((section) => {
-      const key = sectionKey(topic, section.id);
-      return {
-        group: 'Sidebar',
-        label: `${folded.isCollapsed(key) ? 'Expand' : 'Collapse'} the ${section.label} panel`,
-        run: () => folded.toggle(key)
-      };
-    })
+    ...column.switches.value.map((each) => ({
+      group: 'Sidebar',
+      label: `${each.shown ? 'Hide' : 'Show'} the ${column.labels.value[each.id]} panel`,
+      run: each.flip
+    })),
+    ...column.keys.value.map((id) => ({
+      group: 'Sidebar',
+      label: `${column.state.isCollapsed(id) ? 'Expand' : 'Collapse'} the ${column.labels.value[id]} panel`,
+      run: () => column.state.toggle(id)
+    })),
+    {
+      group: 'Preferences',
+      label: 'Reset the card order and sizes',
+      disabled: layout.isDefault.value,
+      run: layout.reset
+    }
   ]);
 }

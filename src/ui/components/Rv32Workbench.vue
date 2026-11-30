@@ -15,6 +15,7 @@ import { describeAccess } from '@/ui/rv32Explain';
 import { RV32_GRAMMAR } from '@/ui/rv32Grammar';
 import { byteAt, rv32MemoryPlaces, RV32_ADDRESSES } from '@/ui/rv32View';
 import { rv32Sounds } from '@/ui/sounds';
+import { CLOSE_LABELS } from '@/ui/sidebarLayout';
 import type { CpuOf } from '@/ui/useCpu';
 import { PANEL_LABELS } from '@/ui/usePanelOrder';
 import { rv32UsesDevices } from '@/ui/usesDevices';
@@ -130,7 +131,7 @@ const {
   page
 });
 const { historyShown, bytesShown, devicesShown, inspectedLine, inspect } = panels;
-const { leftKeys, rightKeys, closable, move, close } = columns;
+const { leftKeys, rightKeys, state: sidebarState, closable, move, close } = columns;
 const stack = useStack(cpu, rv32Stack);
 const { open: challengesOpen } = useChallenges();
 const { shown: pipelineShown } = pipeline;
@@ -218,10 +219,12 @@ followBuilder(draft);
     <SidebarColumn
       class="workbench-pane"
       data-pane="sidebar"
+      label="The program and the instruction builder"
+      :state="sidebarState"
       :keys="leftKeys"
       :labels="LABELS"
       :closable="closable"
-      :program-rows="program.length"
+      :close-labels="CLOSE_LABELS"
       @move="move"
       @close="close"
     >

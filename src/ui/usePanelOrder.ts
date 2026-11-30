@@ -1,7 +1,14 @@
 import { computed, watch, type Ref } from 'vue';
 import { createGlobalState, useLocalStorage } from '@vueuse/core';
-import { moveAmongVisible, sanitizeOrder } from './reorder';
-import { isSidebarKey, SIDEBAR_PANELS, type SidebarKey } from './sidebarLayout';
+import { isRecord, moveAmongVisible, sanitizeOrder } from './reorder';
+import { resizePair, type SidebarState } from './sidebarColumn';
+import {
+  isSidebarKey,
+  leastHeight,
+  sectionStyle,
+  SIDEBAR_PANELS,
+  type SidebarKey
+} from './sidebarLayout';
 import { STAGE, type StageKey } from './stagePanels';
 import { STORAGE_KEYS } from './storageKeys';
 import type { Panels } from './usePanels';
@@ -33,10 +40,6 @@ interface Orders {
 
 function defaults(): Orders {
   return { left: [...SIDEBAR_PANELS] };
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
 }
 
 /** Anything unreadable in storage falls back to the defaults; saved stage orders are ignored. */
@@ -75,9 +78,10 @@ export const usePanelOrder = createGlobalState(() => {
 
 /**
  * The panels each column shows, in their order, leaving out the ones that are hidden, and how
- * to move one of the sidebar's. The stage follows the CPU view.
+ * to move one of the sidebar's. The stage follows the CPU view. The program's panel keeps a few
+ * of its lines in sight, so the sidebar is told how many there are.
  */
-export function usePanelColumns(panels: Panels) {
+export function usePanelColumns(panels: Panels, programRows: () => number) {
   const { orders, setOrder } = usePanelOrder();
   const { cpuView } = usePreferences();
   const sidebar = useSidebarLayout();
@@ -115,8 +119,26 @@ export function usePanelColumns(panels: Panels) {
     if (panel) panel.value = false;
   }
 
+  const state: SidebarState<SidebarKey> = {
+    isCollapsed: sidebar.isCollapsed,
+    toggle: sidebar.toggle,
+    styleOf: (key) =>
+      sectionStyle(key, sidebar.isCollapsed(key), sidebar.sizeOf(key), programRows()),
+    // Every open panel is given the height it is drawn at, so only the two beside the line move.
+    resize: ({ above, below, dy, heights }) => {
+      const panel = (key: SidebarKey) => ({
+        height: heights.get(key) ?? 0,
+        least: leastHeight(key, programRows())
+      });
+      const [up, down] = resizePair(panel(above), panel(below), dy);
+      sidebar.setSizes({ ...Object.fromEntries(heights), [above]: up, [below]: down });
+    }
+  };
+
   return {
     leftKeys,
+    /** The sidebar as the column every page shares takes it. */
+    state,
     rightKeys: computed(() => onShow<StageKey>(STAGE[cpuView.value])),
     /** The sidebar panels that can be closed, not only collapsed. */
     closable,

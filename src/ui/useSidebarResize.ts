@@ -1,55 +1,47 @@
 import { onBeforeUnmount } from 'vue';
-import { resizePair, type SidebarKey } from './sidebarLayout';
-import { useSidebarLayout } from './useSidebarLayout';
+import type { SashMove, SidebarState } from './sidebarColumn';
 
 /** How far an arrow key moves the line between two panels. */
 const KEY_STEP = 16;
 
-interface Drag {
-  pointerId: number;
-  startY: number;
-  above: SidebarKey;
-  below: SidebarKey;
-  heights: Map<SidebarKey, number>;
-}
+type Measured<K extends string> = Omit<SashMove<K>, 'dy'>;
 
 /**
- * Moving the line between two open sidebar panels, by dragging it or with the arrow keys.
- * Every open panel is given the height it is drawn at, so only the two panels on either side
- * of the line change, and nothing else in the pane shifts.
+ * Moving the line between two open sidebar panels, by dragging it or with the arrow keys. What
+ * the move does to their sizes is the page's (`state`); it is told how tall they were drawn.
  */
-export function useSidebarResize(
-  height: (key: SidebarKey) => number,
-  programRows: () => number = () => 0
+export function useSidebarResize<K extends string>(
+  state: () => SidebarState<K>,
+  height: (key: K) => number,
+  natural: (key: K) => number
 ) {
-  const layout = useSidebarLayout();
-  let drag: Drag | null = null;
+  let drag: { pointerId: number; startY: number; measured: Measured<K> } | null = null;
+  /** Where the pointer is, and the frame that will follow it there: one write a frame. */
+  let pointerY = 0;
+  let frame = 0;
 
-  function measure(open: readonly SidebarKey[]): Map<SidebarKey, number> {
-    return new Map(open.map((key) => [key, height(key)] as const));
-  }
-
-  function apply(
-    heights: Map<SidebarKey, number>,
-    above: SidebarKey,
-    below: SidebarKey,
-    dy: number
-  ) {
-    const [up, down] = resizePair(
-      { key: above, height: heights.get(above) ?? 0 },
-      { key: below, height: heights.get(below) ?? 0 },
-      dy,
-      programRows()
-    );
-    layout.setSizes({ ...Object.fromEntries(heights), [above]: up, [below]: down });
+  function measure(open: readonly K[], above: K, below: K): Measured<K> {
+    const heights = new Map(open.map((key) => [key, height(key)] as const));
+    return { above, below, heights, natural: natural(above) };
   }
 
   function onMove(event: PointerEvent): void {
     if (!drag || event.pointerId !== drag.pointerId) return;
-    apply(drag.heights, drag.above, drag.below, event.clientY - drag.startY);
+    pointerY = event.clientY;
+    frame ||= requestAnimationFrame(follow);
+  }
+
+  function follow(): void {
+    frame = 0;
+    if (drag) state().resize({ ...drag.measured, dy: pointerY - drag.startY });
   }
 
   function stop(): void {
+    // Let go between two frames: the line ends where the pointer did.
+    if (frame) {
+      cancelAnimationFrame(frame);
+      follow();
+    }
     drag = null;
     document.documentElement.classList.remove('resizing');
     window.removeEventListener('pointermove', onMove);
@@ -57,32 +49,22 @@ export function useSidebarResize(
     window.removeEventListener('pointercancel', stop);
   }
 
-  function start(
-    event: PointerEvent,
-    open: readonly SidebarKey[],
-    above: SidebarKey,
-    below: SidebarKey
-  ): void {
+  function start(event: PointerEvent, open: readonly K[], above: K, below: K): void {
     if (event.button !== 0 || drag) return;
     event.preventDefault();
-    const heights = measure(open);
-    drag = { pointerId: event.pointerId, startY: event.clientY, above, below, heights };
+    const measured = measure(open, above, below);
+    drag = { pointerId: event.pointerId, startY: event.clientY, measured };
     document.documentElement.classList.add('resizing');
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', stop);
     window.addEventListener('pointercancel', stop);
   }
 
-  function onKey(
-    event: KeyboardEvent,
-    open: readonly SidebarKey[],
-    above: SidebarKey,
-    below: SidebarKey
-  ): void {
+  function onKey(event: KeyboardEvent, open: readonly K[], above: K, below: K): void {
     const dy = event.key === 'ArrowUp' ? -KEY_STEP : event.key === 'ArrowDown' ? KEY_STEP : 0;
     if (dy === 0) return;
     event.preventDefault();
-    apply(measure(open), above, below, dy);
+    state().resize({ ...measure(open, above, below), dy });
   }
 
   onBeforeUnmount(stop);

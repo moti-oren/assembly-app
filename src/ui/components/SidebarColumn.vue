@@ -1,48 +1,59 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="K extends string">
 import { computed, nextTick, useTemplateRef } from 'vue';
-import { CLOSE_LABELS, sectionStyle, type SidebarKey } from '@/ui/sidebarLayout';
-import { useSidebarLayout } from '@/ui/useSidebarLayout';
+import { panelAbove, type SidebarState } from '@/ui/sidebarColumn';
 import { useSidebarResize } from '@/ui/useSidebarResize';
 import SidebarSection from './SidebarSection.vue';
 import SortableColumn from './SortableColumn.vue';
 
 /**
- * The sidebar: a column of panels the user can reorder, collapse to their headers and, on a
- * wide screen, resize, the open ones sharing the pane's height between them.
+ * The sidebar of every page, a CPU's or a topic's: a column of panels the user can reorder,
+ * collapse to their headers, close where the page allows it and, on a wide screen, resize. How
+ * the panels share the pane is the page's (`state`).
  */
 const props = defineProps<{
-  keys: SidebarKey[];
-  labels: Record<SidebarKey, string>;
-  closable: readonly SidebarKey[];
-  /** How many lines the program has: its panel keeps a few of them in sight. */
-  programRows?: number;
+  /** What the column holds, for a screen reader. */
+  label: string;
+  keys: K[];
+  labels: Record<K, string>;
+  state: SidebarState<K>;
+  closable: readonly K[];
+  /** What closing a panel is called, where it is more than hiding it. */
+  closeLabels?: Partial<Record<K, string>>;
 }>();
 
 const emit = defineEmits<{
-  move: [key: SidebarKey, to: number];
-  close: [key: SidebarKey];
+  move: [key: K, to: number];
+  close: [key: K];
 }>();
 
-defineSlots<Record<SidebarKey, () => unknown>>();
+defineSlots<Record<K, () => unknown>>();
 
 // SortableColumn is generic, so its instance type is not inferred; only its element is used.
 const column = useTemplateRef<{ $el: HTMLElement }>('column');
-const layout = useSidebarLayout();
-const resize = useSidebarResize(
-  (key) =>
-    column.value?.$el.querySelector(`[data-sortable="${key}"]`)?.getBoundingClientRect().height ??
-    0,
-  // The line stops where the panel drawn does: the program keeps room for its lines.
-  () => props.programRows ?? 0
-);
 
-const open = computed(() => props.keys.filter((key) => !layout.isCollapsed(key)));
+function panelOf(key: K): HTMLElement | null {
+  return column.value?.$el.querySelector<HTMLElement>(`[data-sortable="${key}"]`) ?? null;
+}
+
+function heightOf(key: K): number {
+  return panelOf(key)?.getBoundingClientRect().height ?? 0;
+}
+
+/** How tall the panel would be with nothing of it scrolled out of sight. */
+function naturalOf(key: K): number {
+  const content = panelOf(key)?.querySelector('[data-slot="card-content"]');
+  return heightOf(key) + (content ? content.scrollHeight - content.clientHeight : 0);
+}
+
+const resize = useSidebarResize<K>(() => props.state, heightOf, naturalOf);
+
+const open = computed(() => props.keys.filter((key) => !props.state.isCollapsed(key)));
 
 /**
  * Closes a panel. Its buttons go with it, so the focus goes to the header of the panel that took
  * its place, or of the one above when it was the last: never to the page behind.
  */
-function close(key: SidebarKey): void {
+function close(key: K): void {
   const index = props.keys.indexOf(key);
   emit('close', key);
   void nextTick(() => {
@@ -51,13 +62,19 @@ function close(key: SidebarKey): void {
   });
 }
 
-/** The panel above card `index`, when both are open, so the line between them can move. */
-function above(index: number): SidebarKey | null {
-  const key = props.keys[index - 1];
-  if (key === undefined || layout.isCollapsed(key) || layout.isCollapsed(props.keys[index])) {
-    return null;
-  }
-  return key;
+/** The line above each panel, as the panel above it: null where no line can move. */
+const uppers = computed(() =>
+  props.keys.map((_, index) => panelAbove(props.keys, index, props.state.isCollapsed))
+);
+
+function startResize(event: PointerEvent, index: number): void {
+  const upper = uppers.value[index];
+  if (upper !== null) resize.start(event, open.value, upper, props.keys[index]);
+}
+
+function resizeByKey(event: KeyboardEvent, index: number): void {
+  const upper = uppers.value[index];
+  if (upper !== null) resize.onKey(event, open.value, upper, props.keys[index]);
 }
 </script>
 
@@ -65,25 +82,23 @@ function above(index: number): SidebarKey | null {
   <SortableColumn
     ref="column"
     role="region"
-    aria-label="The program and the instruction builder"
+    :aria-label="label"
     :keys="keys"
     :labels="labels"
-    :item-style="
-      (key) => sectionStyle(key, layout.isCollapsed(key), layout.sizeOf(key), programRows)
-    "
+    :item-style="state.styleOf"
     @move="(key, to) => emit('move', key, to)"
   >
     <template v-for="(key, index) in keys" :key="key" #[key]>
       <SidebarSection
         :label="labels[key]"
-        :collapsed="layout.isCollapsed(key)"
+        :collapsed="state.isCollapsed(key)"
         :closable="closable.includes(key)"
-        :close-label="CLOSE_LABELS[key]"
-        :resizable="above(index) !== null"
-        @toggle="layout.toggle(key)"
+        :close-label="closeLabels?.[key]"
+        :resizable="uppers[index] !== null"
+        @toggle="state.toggle(key)"
         @close="close(key)"
-        @resize-start="resize.start($event, open, above(index)!, key)"
-        @resize-key="resize.onKey($event, open, above(index)!, key)"
+        @resize-start="startResize($event, index)"
+        @resize-key="resizeByKey($event, index)"
       >
         <slot :name="key" />
       </SidebarSection>

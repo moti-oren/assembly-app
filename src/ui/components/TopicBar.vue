@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { ChevronLeft, ChevronRight, Undo2 } from '@lucide/vue';
+import { ChevronLeft, ChevronRight, PanelLeft, Undo2 } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { CpuMoment } from '@/ui/cpuMoment';
 import type { LinkedTopic } from '@/ui/topics';
+import type { TopicSwitch } from '@/ui/topicSections';
 import type { TopicWay } from '@/ui/topicWays';
 import { useLayoutMode } from '@/ui/useLayoutMode';
 import { useTopic } from '@/ui/useTopic';
@@ -20,6 +21,8 @@ defineProps<{
   fromCpu: boolean;
   /** The ways on into the other topics. */
   ways: readonly TopicWay[];
+  /** The switches of the sidebar's sections that can be closed. */
+  switches: readonly TopicSwitch[];
 }>();
 defineEmits<{ seek: [position: number]; restore: [] }>();
 defineSlots<{
@@ -57,7 +60,7 @@ function goFromMore(to: LinkedTopic): void {
 <!--
   What a topic puts in the shell's bar under the panes, where the CPU's page has its transport
   bar. Three zones: the CPU's steps this topic follows, the topic's own controls, and the ways
-  on into other topics.
+  on into other topics, after the switches of the sidebar's sections that can be closed.
 -->
 <template>
   <div v-if="$slots.above" class="px-4 pt-2 empty:hidden"><slot name="above" /></div>
@@ -125,32 +128,75 @@ function goFromMore(to: LinkedTopic): void {
       <slot />
     </div>
 
-    <nav v-if="mode === 'desktop'" class="toggle-group" aria-label="Other topics">
-      <!-- Icons only where there is no room; what is found there is always in the tooltip. -->
-      <Tooltip v-for="way in ways" :key="way.to">
-        <TooltipTrigger as-child>
-          <Button
-            variant="ghost"
-            size="sm"
-            class="px-2.5 pointer-coarse:h-11 pointer-coarse:min-w-11"
-            :aria-label="`${way.name}: ${way.label}`"
-            @click="topic = way.to"
-          >
-            <TopicIcon :topic="way.to" />
-            <span class="hidden xl:inline">{{ way.name }}</span>
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent>{{ way.label }}</TooltipContent>
-      </Tooltip>
-    </nav>
+    <div v-if="mode === 'desktop'" class="flex items-center gap-3">
+      <div v-if="switches.length > 0" class="toggle-group" role="group" aria-label="Panels">
+        <Tooltip v-for="each in switches" :key="each.id">
+          <TooltipTrigger as-child>
+            <Button
+              variant="ghost"
+              size="sm"
+              class="px-2.5 pointer-coarse:h-11 pointer-coarse:min-w-11"
+              :aria-label="each.name"
+              :aria-pressed="each.shown"
+              @click="each.flip"
+            >
+              <PanelLeft />
+              <span class="hidden xl:inline">{{ each.name }}</span>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent class="xl:hidden">{{ each.name }}</TooltipContent>
+        </Tooltip>
+      </div>
+      <nav class="toggle-group" aria-label="Other topics">
+        <!-- Icons only where there is no room; what is found there is always in the tooltip. -->
+        <Tooltip v-for="way in ways" :key="way.to">
+          <TooltipTrigger as-child>
+            <Button
+              variant="ghost"
+              size="sm"
+              class="px-2.5 pointer-coarse:h-11 pointer-coarse:min-w-11"
+              :aria-label="`${way.name}: ${way.label}`"
+              @click="topic = way.to"
+            >
+              <TopicIcon :topic="way.to" />
+              <span class="hidden xl:inline">{{ way.name }}</span>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>{{ way.label }}</TooltipContent>
+        </Tooltip>
+      </nav>
+    </div>
     <TransportMore
       v-else
       v-model:open="moreOpen"
       :sheet="mode === 'phone'"
-      label="Other topics"
-      description="The ways on from here into the other topics."
+      :label="switches.length > 0 ? 'Panels and other topics' : 'Other topics'"
+      :description="
+        switches.length > 0
+          ? 'The panels to show, and the ways on from here into the other topics.'
+          : 'The ways on from here into the other topics.'
+      "
     >
       <slot name="more" :close="closeMore" />
+      <div
+        v-if="switches.length > 0"
+        class="toggle-group flex w-full"
+        role="group"
+        aria-label="Panels"
+      >
+        <Button
+          v-for="each in switches"
+          :key="each.id"
+          variant="ghost"
+          size="sm"
+          class="flex-1 justify-start px-2.5 pointer-coarse:h-11"
+          :aria-pressed="each.shown"
+          @click="each.flip"
+        >
+          <PanelLeft />
+          {{ each.name }}
+        </Button>
+      </div>
       <Button
         v-for="way in ways"
         :key="way.to"

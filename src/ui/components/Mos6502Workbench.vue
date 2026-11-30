@@ -16,6 +16,7 @@ import { memoryAccessOf } from '@/ui/mos6502Access';
 import { MOS6502_GRAMMAR } from '@/ui/mos6502Grammar';
 import { byteAt, mos6502MemoryPlaces, MOS6502_ADDRESSES } from '@/ui/mos6502View';
 import { mos6502Sounds } from '@/ui/sounds';
+import { CLOSE_LABELS } from '@/ui/sidebarLayout';
 import type { CpuOf } from '@/ui/useCpu';
 import { PANEL_LABELS } from '@/ui/usePanelOrder';
 import { mos6502UsesDevices } from '@/ui/usesDevices';
@@ -121,7 +122,7 @@ const {
   page
 });
 const { historyShown, bytesShown, devicesShown, inspectedLine, inspect } = panels;
-const { leftKeys, rightKeys, closable, move, close } = columns;
+const { leftKeys, rightKeys, state: sidebarState, closable, move, close } = columns;
 const stack = useStack(cpu, mos6502Stack);
 const { open: challengesOpen } = useChallenges();
 
@@ -204,10 +205,12 @@ followBuilder(draft);
     <SidebarColumn
       class="workbench-pane"
       data-pane="sidebar"
+      label="The program and the instruction builder"
+      :state="sidebarState"
       :keys="leftKeys"
       :labels="LABELS"
       :closable="closable"
-      :program-rows="program.length"
+      :close-labels="CLOSE_LABELS"
       @move="move"
       @close="close"
     >

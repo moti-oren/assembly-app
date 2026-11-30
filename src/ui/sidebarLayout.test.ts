@@ -4,7 +4,6 @@ import {
   isDefaultLayout,
   isSidebarKey,
   readLayout,
-  resizePair,
   sectionStyle,
   leastHeight
 } from './sidebarLayout';
@@ -95,30 +94,5 @@ describe('leastHeight', () => {
   it('gives the other panels their fixed least height', () => {
     expect(leastHeight('history', 40)).toBe(96);
     expect(leastHeight('builder', 40)).toBe(296);
-  });
-});
-
-describe('resizePair', () => {
-  const program = (height: number) => ({ key: 'program' as const, height });
-  const history = (height: number) => ({ key: 'history' as const, height });
-
-  it('moves the line and keeps the total', () => {
-    expect(resizePair(program(300), history(200), 50)).toEqual([350, 150]);
-    expect(resizePair(program(300), history(200), -80)).toEqual([220, 280]);
-  });
-
-  it('stops each panel at its own least height', () => {
-    expect(resizePair(program(300), history(200), 500)).toEqual([404, 96]);
-    expect(resizePair(program(300), history(200), -500)).toEqual([208, 292]);
-    expect(resizePair({ key: 'builder', height: 300 }, program(300), -500)).toEqual([296, 304]);
-  });
-
-  it('stops the program where the page does, by the lines it has', () => {
-    // Six lines keep 264px: the line stops there, as the panel drawn does.
-    expect(resizePair(program(400), history(200), -500, 6)).toEqual([264, 336]);
-  });
-
-  it('leaves two panels that are already too small as they are', () => {
-    expect(resizePair(program(90), history(80), 20)).toEqual([90, 80]);
   });
 });

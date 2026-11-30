@@ -1,3 +1,5 @@
+import { isRecord } from './reorder';
+
 /** The panels of the sidebar, in their default order. */
 export const SIDEBAR_PANELS = ['challenge', 'builder', 'program', 'history', 'encoding'] as const;
 
@@ -69,10 +71,6 @@ export function defaultLayout(): SidebarLayout {
   return { collapsed: [], sizes: { ...DEFAULT_SIZES } };
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
-
 /** Anything unreadable in storage falls back to the defaults: unknown panels, bad sizes. */
 export function readLayout(raw: string): SidebarLayout {
   let parsed: unknown;
@@ -121,23 +119,4 @@ export function sectionStyle(
     '--section-min': `${leastHeight(key, programRows)}px`,
     '--section-max': 'max-content'
   };
-}
-
-/**
- * Moves the line between two neighbouring open panels by `dy` pixels. Their total stays the
- * same, and neither goes below the least height the page gives it (the program's counts its
- * lines); two panels already that small do not move.
- */
-export function resizePair(
-  above: { key: SidebarKey; height: number },
-  below: { key: SidebarKey; height: number },
-  dy: number,
-  programRows = 0
-): [number, number] {
-  const total = above.height + below.height;
-  const least = leastHeight(above.key, programRows);
-  const most = total - leastHeight(below.key, programRows);
-  if (most < least) return [above.height, below.height];
-  const next = Math.min(Math.max(above.height + dy, least), most);
-  return [next, total - next];
 }

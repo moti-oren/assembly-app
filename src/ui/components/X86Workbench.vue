@@ -13,6 +13,7 @@ import { X86_DEVICE_ACCESS } from '@/ui/deviceAccess';
 import { describeMemoryAccess } from '@/ui/describe';
 import { X86_CODE_PLACE, x86LineCode } from '@/ui/programCode';
 import { x86Sounds } from '@/ui/sounds';
+import { CLOSE_LABELS } from '@/ui/sidebarLayout';
 import type { CpuOf } from '@/ui/useCpu';
 import { useDataFlow } from '@/ui/useDataFlow';
 import { PANEL_LABELS } from '@/ui/usePanelOrder';
@@ -134,7 +135,7 @@ const {
   page
 });
 const { historyShown, bytesShown, devicesShown, inspectedLine, inspect } = panels;
-const { leftKeys, rightKeys, closable, move, close } = columns;
+const { leftKeys, rightKeys, state: sidebarState, closable, move, close } = columns;
 const stack = useStack(cpu, x86Stack);
 const { open: challengesOpen } = useChallenges();
 
@@ -213,10 +214,12 @@ followBuilder(draft);
     <SidebarColumn
       class="workbench-pane"
       data-pane="sidebar"
+      label="The program and the instruction builder"
+      :state="sidebarState"
       :keys="leftKeys"
       :labels="PANEL_LABELS"
       :closable="closable"
-      :program-rows="program.length"
+      :close-labels="CLOSE_LABELS"
       @move="move"
       @close="close"
     >

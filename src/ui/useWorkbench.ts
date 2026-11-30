@@ -73,7 +73,7 @@ export function useWorkbench<
   useSoundEffects(cpu, hooks.soundOf);
   useCpuAnalytics(cpu);
   const panels = usePanels(cpu, hooks.usesDevices);
-  const columns = usePanelColumns(panels);
+  const columns = usePanelColumns(panels, () => cpu.program.value.length);
   const sidebar = useSidebarLayout();
   const { show } = useWorkbenchView();
   const paletteOpen = ref(false);

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,14 +12,11 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { clearStoredData, markCleared } from '@/ui/storedData';
-import { usePanelOrder } from '@/ui/usePanelOrder';
+import { useLayoutReset } from '@/ui/useLayoutReset';
 import { useSettings } from '@/ui/useSettings';
-import { useSidebarLayout } from '@/ui/useSidebarLayout';
 import SettingsRow from './SettingsRow.vue';
 
-const panelOrder = usePanelOrder();
-const sidebar = useSidebarLayout();
-const layoutIsDefault = computed(() => panelOrder.isDefault.value && sidebar.isDefault.value);
+const { isDefault: layoutIsDefault, reset: resetLayout } = useLayoutReset();
 const clearAsked = ref(false);
 const { justCleared } = useSettings();
 // A status region is heard when its text changes, not with the text it is mounted with: the
@@ -30,11 +27,6 @@ onMounted(() => {
     clearedSaid.value = justCleared.value;
   }, 300);
 });
-
-function resetLayout(): void {
-  panelOrder.reset();
-  sidebar.reset();
-}
 
 /** The page starts again from nothing: what is in memory would be written back otherwise. */
 function clearEverything(): void {
@@ -53,8 +45,8 @@ function clearEverything(): void {
     label="Panel layout"
     :description="
       layoutIsDefault
-        ? 'The sidebar\'s panels are in their first order and sizes.'
-        : 'Puts the sidebar\'s panels back in their first order and sizes.'
+        ? 'The panels of every sidebar are in their first order and sizes.'
+        : 'Puts the panels of every sidebar back in their first order and sizes.'
     "
   >
     <Button
