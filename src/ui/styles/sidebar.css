@@ -106,7 +106,8 @@
   rotate: 90deg;
 }
 :root[data-motion='reduced'] :is(.sidebar-toggle, .sidebar-close),
-:root[data-motion='reduced'] .sidebar-toggle svg {
+:root[data-motion='reduced'] .sidebar-toggle svg,
+:root[data-motion='reduced'] .sidebar-sash::after {
   transition: none;
 }
 .sidebar-toggle:hover,
@@ -168,13 +169,6 @@
     flex-direction: column;
     min-height: 0;
     overflow-y: auto;
-  }
-  /*
-   * A topic's sections do not share the pane's height: each is as tall as what it holds and the
-   * pane scrolls them all, so a section never scrolls inside itself.
-   */
-  .topic-section[data-state='open'] [data-slot='card-content'] {
-    overflow-y: visible;
   }
   /*
    * The list that takes what room the panel has; it scrolls, the panel around it does not. A

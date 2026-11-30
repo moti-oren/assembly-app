@@ -251,3 +251,12 @@ export function describeAccess(record: ExecutionRecord): string | null {
     ? `Stored the ${size} ${value} at ${where}`
     : `Loaded the ${size} ${value} from ${where}`;
 }
+
+/** What the memory panel's line says of the instruction: where it went, and in words. */
+export function memoryAccessOf(
+  record: ExecutionRecord
+): { address: number; size: number; text: string } | null {
+  const text = describeAccess(record);
+  if (!record.access || !text) return null;
+  return { address: record.access.address, size: record.access.size, text };
+}

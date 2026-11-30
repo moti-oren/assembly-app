@@ -2,13 +2,15 @@
 import { computed, nextTick, onActivated, onMounted, ref, useTemplateRef } from 'vue';
 import type { CpuMoment } from '@/ui/cpuMoment';
 import type { PaletteCommand } from '@/ui/paletteCommand';
-import { sectionKey, SOURCE_SECTION, type TopicSectionInfo } from '@/ui/topicSections';
+import { SOURCE_SECTION, type TopicSectionInfo } from '@/ui/topicSections';
 import { TOPIC_PAGES, type LinkedTopic } from '@/ui/topics';
 import { TOPIC_WAYS } from '@/ui/topicWays';
+import { useTopicColumn } from '@/ui/useTopicColumn';
 import { useTopicViewCommands } from '@/ui/useTopicViewCommands';
 import CommandPalette from './CommandPalette.vue';
 import PaneFrame from './PaneFrame.vue';
 import ShellParts from './ShellParts.vue';
+import SidebarColumn from './SidebarColumn.vue';
 import TopicBar from './TopicBar.vue';
 import TopicSection from './TopicSection.vue';
 import TopicSource from './TopicSource.vue';
@@ -39,11 +41,9 @@ const paletteOpen = ref(false);
 /** What the stage shows, for a screen reader and on a phone's tab: `Circuit`. */
 const stageLabel = computed(() => TOPIC_PAGES[props.topic].stage);
 
-const viewCommands = useTopicViewCommands(
-  props.topic,
-  () => [SOURCE_SECTION, ...props.sections],
-  () => stageLabel.value
-);
+const column = useTopicColumn(props.topic, () => [SOURCE_SECTION, ...props.sections]);
+const { keys, labels, closable, switches } = column;
+const viewCommands = useTopicViewCommands(() => stageLabel.value, column);
 const allCommands = computed(() => [...props.commands, ...viewCommands.value]);
 
 // A page opened from a control that is gone (a link in the last page's bar) starts at its stage;
@@ -82,6 +82,7 @@ onActivated(() => void focusStage());
         :edited="edited"
         :from-cpu="fromCpu"
         :ways="TOPIC_WAYS[topic]"
+        :switches="switches"
         @seek="$emit('seek', $event)"
         @restore="$emit('restore')"
       >
@@ -94,30 +95,33 @@ onActivated(() => void focusStage());
   <CommandPalette v-model:open="paletteOpen" :commands="allCommands" />
 
   <PaneFrame>
-    <div class="workbench-pane" data-pane="sidebar">
-      <TopicSection
-        :storage-key="sectionKey(topic, SOURCE_SECTION.id)"
-        :label="SOURCE_SECTION.label"
-      >
-        <TopicSource
-          :moment="moment"
-          :equation="equation"
-          :edited="edited"
-          :unavailable="edited ? null : unavailable"
-          :aside="aside"
-        >
-          <template #action><slot name="source-action" /></template>
-        </TopicSource>
-      </TopicSection>
-      <TopicSection
-        v-for="section in sections"
-        :key="section.id"
-        :storage-key="sectionKey(topic, section.id)"
-        :label="section.label"
-      >
-        <slot :name="section.id" />
-      </TopicSection>
-    </div>
+    <SidebarColumn
+      class="workbench-pane"
+      data-pane="sidebar"
+      label="What the page shows"
+      :keys="keys"
+      :labels="labels"
+      :state="column.state"
+      :closable="closable"
+      @move="column.move"
+      @close="column.close"
+    >
+      <template v-for="id in keys" #[id] :key="id">
+        <TopicSection :label="labels[id]">
+          <TopicSource
+            v-if="id === SOURCE_SECTION.id"
+            :moment="moment"
+            :equation="equation"
+            :edited="edited"
+            :unavailable="edited ? null : unavailable"
+            :aside="aside"
+          >
+            <template #action><slot name="source-action" /></template>
+          </TopicSource>
+          <slot v-else :name="id" />
+        </TopicSection>
+      </template>
+    </SidebarColumn>
     <!-- Sections query the stage's width, not the window's: the sidebar takes a share of that. -->
     <div
       ref="stage"

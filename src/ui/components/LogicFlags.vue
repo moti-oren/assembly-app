@@ -14,8 +14,12 @@ const rows = computed(() => flagRows(props.lens.circuit.value, props.lens.shown.
     <p v-if="rows.length === 0" class="text-sm text-muted-foreground">
       No flag is connected to this circuit: only the result leaves it.
     </p>
-    <ul v-else class="-my-2 divide-y">
-      <li v-for="row in rows" :key="row.flag" class="flex items-baseline gap-3 py-2">
+    <ul v-else class="divide-y">
+      <li
+        v-for="row in rows"
+        :key="row.flag"
+        class="flex items-baseline gap-3 py-2 first:pt-0 last:pb-0"
+      >
         <span class="w-20 shrink-0 font-mono text-code font-semibold">{{ row.flag }}</span>
         <span
           class="logic-bit shrink-0"

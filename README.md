@@ -275,6 +275,11 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
   of them. The left column is the same for all three CPUs: its order, what is collapsed, and which
   of History, Machine code and the I/O devices are on show carry over when you switch CPU, and
   are remembered between visits.
+- The left column of every topic is the same column: its panels are dragged, moved with Alt and the
+  arrows, collapsed and resized in the same way, they share its height, and each topic remembers its
+  own order and sizes. A panel that is only read (the flags of Logic and Numbers, the fields of
+  Control) is the first to give its room up on a short screen; it also has a ✕, and **Flags** or
+  **Fields** in the bottom bar brings it back.
 - On a desktop a narrow column runs down the left edge, as in an editor: the five topics, each an
   icon over its name, with a bar beside the one on show, and at its foot **Feedback** and
   **Settings**. Below a desktop it is not shown, and all of them are in the header's **⋯** menu.
@@ -444,7 +449,8 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
   bits. The 8086 and the 6502 shift one place per row; RISC-V has a barrel shifter of five rows.
 - The page is laid out like a CPU's. On the left is what you set: where the operation came
   from, the operation and its width, the gate you picked, and the flags. On the right is the
-  circuit, and a bar runs under both. Each panel on the left folds to its header. On a tablet
+  circuit, and a bar runs under both. Each panel on the left folds to its header,
+  and can be moved and resized as on the CPU's page. On a tablet
   the left side is a drawer (**Controls**, in the header); on a phone **Controls** and
   **Circuit** are two views.
 - Press an adder, a gate or a bit of a shifter's row to see that one bit gate by gate, with the
@@ -936,6 +942,10 @@ npm run verify:6502 # check the 6502 core against py65
   מקופל ומה הגובה של כל חלונית נשמרים, ופלטת הפקודות יכולה לקפל או לפתוח כל אחת מהן. העמודה
   השמאלית זהה בשלושת המעבדים: הסדר שלה, מה מקופל, ואילו מבין History, Machine code והתקני ה-I/O
   מוצגים עוברים איתך כשמחליפים מעבד, ונשמרים בין ביקורים.
+- העמודה השמאלית של כל נושא היא אותה עמודה: החלוניות שלה נגררות, זזות עם Alt והחצים, מתקפלות
+  ומשנות גודל באותה דרך, מתחלקות בגובה שלה, וכל נושא זוכר סדר וגדלים משלו. חלונית שרק קוראים בה
+  (הדגלים של Logic ושל Numbers, השדות של Control) היא הראשונה שמוותרת על מקום במסך נמוך; יש לה גם
+  ✕, והכפתור **Flags** או **Fields** בסרגל שבתחתית מחזיר אותה.
 - בדסקטופ עמודה צרה יורדת לאורך הקצה השמאלי, כמו בעורך קוד: חמשת הנושאים, כל אחד אייקון מעל שמו,
   עם פס ליד זה שמוצג, ובתחתיתה **Feedback** ו-**Settings**. מתחת לדסקטופ היא לא מוצגת, וכולם נמצאים
   בתפריט **⋯** של הכותרת.
@@ -1090,7 +1100,8 @@ npm run verify:6502 # check the 6502 core against py65
   מעגל הזזה ששורות המתגים שלו מזיזות את הסיביות. ה-8086 וה-6502 מזיזים מקום אחד בכל שורה;
   ל-RISC-V יש barrel shifter של חמש שורות.
 - העמוד בנוי כמו העמוד של מעבד. משמאל מה שקובעים: מאין הגיעה הפעולה, הפעולה והרוחב שלה, השער
-  שנבחר והדגלים. מימין המעגל, ומתחת לשניהם סרגל. כל חלונית משמאל מתקפלת לכותרת שלה. בטאבלט הצד
+  שנבחר והדגלים. מימין המעגל, ומתחת לשניהם סרגל. כל חלונית משמאל מתקפלת לכותרת שלה, ואפשר
+  להזיז אותה ולשנות את גודלה כמו במסך המעבד. בטאבלט הצד
   השמאלי הוא מגירה (**Controls**, בכותרת העליונה); בטלפון **Controls** ו-**Circuit** הן שתי
   תצוגות.
 - לחיצה על מחבר, על שער או על סיבית בשורה של מעגל ההזזה מציגה את אותה סיבית שער אחר שער, עם

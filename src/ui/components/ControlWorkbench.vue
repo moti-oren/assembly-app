@@ -64,7 +64,9 @@ const equation = computed(() =>
  */
 const sections = computed<TopicSectionInfo[]>(() => [
   { id: 'word', label: 'Instruction word' },
-  ...(mode.value === 'phone' ? [] : [{ id: 'fields', label: 'Fields of the word' }])
+  ...(mode.value === 'phone'
+    ? []
+    : [{ id: 'fields', label: 'Fields of the word', switchName: 'Fields' }])
 ]);
 </script>
 

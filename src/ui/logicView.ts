@@ -231,7 +231,8 @@ export function logicSections(phone: boolean, followsCpu: boolean): TopicSection
     ...(phone ? [] : [{ id: 'gate', label: 'Gate picked' }]),
     {
       id: 'flags',
-      label: followsCpu ? 'Where each flag comes from' : 'What the circuit can also tell'
+      label: followsCpu ? 'Where each flag comes from' : 'What the circuit can also tell',
+      switchName: 'Flags'
     }
   ];
 }

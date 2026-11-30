@@ -10,6 +10,8 @@ export const STORAGE_KEYS = {
   sidebarLayout: '8086-sidebar-layout',
   /** The collapsed sections of the topics' sidebars. */
   topicSections: '8086-topic-sections',
+  /** Their order, heights and which are closed. */
+  topicLayout: '8086-topic-layout',
   historyShown: '8086-history-shown',
   bytesShown: '8086-bytes-shown',
   devicesShown: '8086-devices-shown',

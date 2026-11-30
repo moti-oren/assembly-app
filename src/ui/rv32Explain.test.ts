@@ -12,7 +12,8 @@ import {
   describeComparison,
   describeDecode,
   describeExecute,
-  describeFetch
+  describeFetch,
+  memoryAccessOf
 } from './rv32Explain';
 
 const r = (name: string): Operand => ({ type: 'reg', index: parseRegister(name)! });
@@ -150,6 +151,23 @@ describe('describeAccess', () => {
     const state = cpu();
     const record = execute(state, line('lw', r('t0'), at(0, 'zero')), null, program);
     expect(describeAccess(record)).toBe('Loaded the word 0x00500513 from 0x00000000, in the code');
+  });
+});
+
+describe('memoryAccessOf', () => {
+  it('is where the instruction went, and in words', () => {
+    const state = cpu({ s0: DEVICE_BASE, t0: 0x81 });
+    const record = execute(state, line('sb', r('t0'), at(PORTS.leds, 's0')), null, []);
+    expect(memoryAccessOf(record)).toEqual({
+      address: DEVICE_BASE + PORTS.leds,
+      size: 1,
+      text: 'Stored the byte 0x81 at 0x10000010, the LEDs'
+    });
+  });
+
+  it('is none for an instruction that leaves memory alone', () => {
+    const add = line('addi', r('a0'), r('zero'), imm(5));
+    expect(memoryAccessOf(execute(cpu(), add, null, []))).toBeNull();
   });
 });
 

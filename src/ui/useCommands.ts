@@ -7,7 +7,7 @@ import { RUN_SPEED_NAMES, SPEED_LABELS } from './runSpeeds';
 import { transportKeys } from './transportKeys';
 import { useAppCommands } from './useAppCommands';
 import type { CpuControls } from './useCpu';
-import { PANEL_LABELS, usePanelOrder } from './usePanelOrder';
+import { PANEL_LABELS } from './usePanelOrder';
 import { useChallenges } from './useChallenges';
 import { useComparison } from './useComparison';
 import type { Panels } from './usePanels';
@@ -15,6 +15,7 @@ import { useShare } from './useShare';
 import { CPU_VIEW_LABELS, usePreferences } from './usePreferences';
 import type { SidebarKey } from './sidebarLayout';
 import { useLayoutMode } from './useLayoutMode';
+import { useLayoutReset } from './useLayoutReset';
 import { useSidebarLayout } from './useSidebarLayout';
 import { useStartPage } from './useStartPage';
 import { useTopic } from './useTopic';
@@ -63,7 +64,7 @@ export function useCommands(
   const { cpuView } = usePreferences();
   const app = useAppCommands();
   const { showCircuit, showNumbers, showStorage, showControl } = useTopic();
-  const panelOrder = usePanelOrder();
+  const layout = useLayoutReset();
   const sidebar = useSidebarLayout();
   const comparison = useComparison();
   const challenges = useChallenges();
@@ -330,11 +331,8 @@ export function useCommands(
     {
       group: 'Preferences',
       label: 'Reset the card order and sizes',
-      disabled: panelOrder.isDefault.value && sidebar.isDefault.value,
-      run: () => {
-        panelOrder.reset();
-        sidebar.reset();
-      }
+      disabled: layout.isDefault.value,
+      run: layout.reset
     }
   ]);
 }

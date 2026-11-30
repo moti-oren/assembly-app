@@ -1,3 +1,7 @@
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
 /**
  * A stored order made safe to use: unknown or repeated keys are dropped, and keys it lacks
  * (a card added since it was saved) are appended in their default place order.

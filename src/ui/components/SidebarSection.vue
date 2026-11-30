@@ -5,8 +5,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 /**
  * One panel of the sidebar, VS Code style: its header folds it away and opens it again (and
  * drags it, see SortableColumn.vue), a closable one has a close button, and the line above it
- * can be dragged to resize it. The arrow button is the panel's handle for moving it by keyboard,
- * unless the panel is `fixed` in its place.
+ * can be dragged to resize it. The arrow button is the panel's handle for moving it by keyboard.
  */
 const props = defineProps<{
   label: string;
@@ -14,8 +13,6 @@ const props = defineProps<{
   closable: boolean;
   /** Whether the line above it moves: only between two open panels. */
   resizable: boolean;
-  /** A panel that keeps its place in the column: its header only folds it. */
-  fixed?: boolean;
   /** What its close button says, when closing does more than hide it. */
   closeLabel?: string;
 }>();
@@ -56,9 +53,9 @@ function onClick(event: MouseEvent): void {
     <button
       type="button"
       class="sidebar-toggle"
-      :data-sortable-handle="fixed ? undefined : ''"
-      :aria-keyshortcuts="fixed ? undefined : 'Alt+ArrowUp Alt+ArrowDown'"
-      :title="fixed ? undefined : 'Alt+Up or Alt+Down moves the panel; so does dragging its header'"
+      data-sortable-handle
+      aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+      title="Alt+Up or Alt+Down moves the panel; so does dragging its header"
       :aria-expanded="!collapsed"
       :aria-label="collapsed ? `Expand the ${label} panel` : `Collapse the ${label} panel`"
       @click.stop="emit('toggle')"
