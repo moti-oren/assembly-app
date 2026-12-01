@@ -1,32 +1,21 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import { MessageSquare, Settings } from '@lucide/vue';
-import { TOPIC_CHOICES, type TopicId } from '@/ui/topics';
+import { TOPIC_CHOICES } from '@/ui/topics';
 import { useFeedback } from '@/ui/useFeedback';
 import { useSettings } from '@/ui/useSettings';
-import { useStartPage } from '@/ui/useStartPage';
 import { useTopic } from '@/ui/useTopic';
 import TopicIcon from './TopicIcon.vue';
 
-const { topic, goTo: goToTopic } = useTopic();
+const { topic, goTo } = useTopic();
 const feedback = useFeedback();
 const settings = useSettings();
-const startPage = useStartPage();
-
-/** The start page stands in the CPU's place, with the topics that are parts of its page. */
-const current = computed(() => (startPage.shown.value ? 'cpu' : topic.value));
-
-/** From the start page any of them opens the CPU, which they are parts of. */
-function goTo(id: TopicId): void {
-  if (startPage.shown.value) startPage.leave();
-  goToTopic(id);
-}
 </script>
 
 <!--
   The column down the left edge of a desktop, VS Code style: the topics at the top, and at the
   foot what belongs to the app rather than to a page. Part of the shell, so it stays as pages
-  change, and a topic pressed keeps the focus.
+  change, and a topic pressed keeps the focus. Over the start page a topic changes only the
+  sidebar (useCpuTopics.ts).
 -->
 <template>
   <div class="activity-bar">
@@ -37,7 +26,7 @@ function goTo(id: TopicId): void {
         type="button"
         class="activity-item"
         :title="choice.title"
-        :aria-current="current === choice.id ? 'page' : undefined"
+        :aria-current="topic === choice.id ? 'page' : undefined"
         @click="goTo(choice.id)"
       >
         <TopicIcon :topic="choice.id" />

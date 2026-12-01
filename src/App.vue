@@ -64,10 +64,7 @@ const loadMos6502 = () => import('@/ui/components/Mos6502Workbench.vue');
 const X86Workbench = page(loadX86);
 const Rv32Workbench = page(loadRv32);
 const Mos6502Workbench = page(loadMos6502);
-const LogicWorkbench = page(() => import('@/ui/components/LogicWorkbench.vue'));
-const NumbersWorkbench = page(() => import('@/ui/components/NumbersWorkbench.vue'));
-const StorageWorkbench = page(() => import('@/ui/components/StorageWorkbench.vue'));
-const ControlWorkbench = page(() => import('@/ui/components/ControlWorkbench.vue'));
+const TopicPage = page(() => import('@/ui/components/TopicPage.vue'));
 const ChallengesDialog = defineAsyncComponent(() => import('@/ui/components/ChallengesDialog.vue'));
 const CompareDialog = defineAsyncComponent(() => import('@/ui/components/CompareDialog.vue'));
 const FeedbackDialog = defineAsyncComponent(() => import('@/ui/components/FeedbackDialog.vue'));
@@ -222,29 +219,11 @@ watch([() => shown.value.id, pageTopic], () => {
           <TabStrip v-if="mode !== 'phone' && tabs.tabs.value.length > 0" />
           <!-- A page once shown is kept until its tab is closed, so going back to it is instant. -->
           <KeepAlive :exclude="tabs.gone.value">
-            <LogicWorkbench
-              v-if="pageTopic === 'logic'"
-              :moment="moments.circuit.value"
-              @seek="moments.seek"
-              @back="topic = 'cpu'"
-            />
-            <NumbersWorkbench
-              v-else-if="pageTopic === 'numbers'"
-              :moment="moments.numbers.value"
-              @seek="moments.seek"
-              @back="topic = 'cpu'"
-            />
-            <StorageWorkbench
-              v-else-if="pageTopic === 'storage'"
-              :moment="moments.registers.value"
-              @seek="moments.seek"
-              @back="topic = 'cpu'"
-            />
-            <ControlWorkbench
-              v-else-if="pageTopic === 'control'"
-              :moment="moments.control.value"
-              @seek="moments.seek"
-              @back="topic = 'cpu'"
+            <TopicPage
+              v-if="pageTopic !== 'cpu'"
+              :key="pageTopic"
+              :topic="pageTopic"
+              :moments="moments"
             />
             <component :is="pageOf(shown)" v-else :key="shown.id" />
           </KeepAlive>

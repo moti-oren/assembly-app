@@ -1,10 +1,13 @@
 import { architectureLabel, type ArchitectureId } from './architectures';
 import { TOPIC_CHOICES, type TopicId } from './topics';
 
-/** What a screen reader is told when another topic's page comes on show. */
-export function pageSaid(topic: TopicId, architecture: ArchitectureId, inPage: boolean): string {
+/** Where a topic that was gone to is: a page, a section of the CPU's, or only in the sidebar. */
+export type TopicPlace = 'page' | 'section' | 'sidebar';
+
+/** What a screen reader is told when another topic was gone to. */
+export function pageSaid(topic: TopicId, architecture: ArchitectureId, place: TopicPlace): string {
   const { label, name } = TOPIC_CHOICES.find((choice) => choice.id === topic)!;
-  // On a desktop the other topics are parts of the CPU's page, under it.
-  const what = inPage && topic !== 'cpu' ? 'section' : 'page';
+  // The CPU is a page always: the other topics are sections of it.
+  const what = topic === 'cpu' && place === 'section' ? 'page' : place;
   return `${label} ${what}: ${topic === 'cpu' ? architectureLabel(architecture) : name}`;
 }

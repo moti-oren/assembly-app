@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { effectScope, shallowRef } from 'vue';
+import { effectScope, ref, shallowRef } from 'vue';
 import { X86 } from '@/core/x86/architecture';
 import { useCpu } from './useCpu';
 import type { SessionCpu } from './useCpuSession';
-import { useTopicMoments } from './useTopicMoments';
+import { useHeldMoments, useTopicMoments } from './useTopicMoments';
 
 // The preferences read the window, which a test has none of.
 vi.mock('./usePreferences', async () => {
@@ -47,5 +47,21 @@ describe('useTopicMoments', () => {
     useTopicMoments(() => shown.value).seek(0);
     expect(second.cpu.history.value).toHaveLength(0);
     expect(first.cpu.history.value).toHaveLength(1);
+  });
+
+  it('stays as it was for a page out of sight, and catches up as that comes back', () => {
+    const cpu = session();
+    if (cpu.architecture !== 'x86') return;
+    const onShow = ref(true);
+    const { circuit } = useHeldMoments(
+      useTopicMoments(() => cpu),
+      () => onShow.value
+    );
+    const before = circuit.value;
+    onShow.value = false;
+    cpu.cpu.run([add]);
+    expect(circuit.value).toBe(before);
+    onShow.value = true;
+    expect(circuit.value.position).toBe(1);
   });
 });

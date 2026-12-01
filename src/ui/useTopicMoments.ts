@@ -1,4 +1,4 @@
-import { computed } from 'vue';
+import { computed, type ComputedRef } from 'vue';
 import { hasCircuit, type AluLink } from '@/core/aluLink';
 import { hasControl, type ControlLink } from '@/core/controlLink';
 import { formatInstruction as formatMos6502 } from '@/core/mos6502/instructions';
@@ -20,6 +20,7 @@ import { x86ControlLink } from '@/core/x86ControlLink';
 import { x86NumberLink } from '@/core/x86NumberLink';
 import { x86RegisterLink } from '@/core/x86RegisterLink';
 import { architectureLabel } from './architectures';
+import type { CpuMoment } from './cpuMoment';
 import { followed, type FollowedCpu } from './useCpuMoment';
 import type { SessionCpu, Mos6502Cpu, Rv32Cpu, X86Cpu } from './useCpuSession';
 
@@ -107,3 +108,18 @@ export function useTopicMoments(shown: () => SessionCpu) {
     seek: (position: number): void => now.value.circuit.seek(position)
   };
 }
+
+/** The moments as a page has them that may go out of sight: there each stays as it was. */
+export function useHeldMoments(moments: TopicMoments, onShow: () => boolean): TopicMoments {
+  const held = <Link>(moment: ComputedRef<CpuMoment<Link>>): ComputedRef<CpuMoment<Link>> =>
+    computed((last) => (last === undefined || onShow() ? moment.value : last));
+  return {
+    circuit: held(moments.circuit),
+    numbers: held(moments.numbers),
+    registers: held(moments.registers),
+    control: held(moments.control),
+    seek: moments.seek
+  };
+}
+
+export type TopicMoments = ReturnType<typeof useTopicMoments>;
