@@ -46,14 +46,14 @@ describe('useCpuStartPage', () => {
     expect(useCpuStartPage(other.cpu.program, () => []).startShown.value).toBe(false);
   });
 
-  it('is left by a change to the stage, but not from a page out of sight', async () => {
-    const stack = ref(false);
-    useCpuStartPage(other.cpu.program, () => [stack.value]);
-    stack.value = true;
+  it('is left by a change to how the stage is drawn, but not from a page out of sight', async () => {
+    const asTables = ref(false);
+    useCpuStartPage(other.cpu.program, () => [asTables.value]);
+    asTables.value = true;
     await nextTick();
     expect(keep).not.toHaveBeenCalled();
-    useCpuStartPage(blank.cpu.program, () => [stack.value]);
-    stack.value = false;
+    useCpuStartPage(blank.cpu.program, () => [asTables.value]);
+    asTables.value = false;
     await nextTick();
     expect(keep).toHaveBeenCalledOnce();
   });

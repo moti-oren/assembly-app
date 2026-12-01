@@ -107,11 +107,10 @@ export function useWorkbench<
     return record ? hooks.controlUnavailable(record) : undefined;
   });
 
-  // A change to what the stage shows is there to be seen.
+  // A change to how the stage is drawn is there to be seen. Which panels it has is not among them:
+  // the bar's switches are set over the start page too, for the tabs opened after.
   const { cpuView, registerBits } = usePreferences();
   const { startShown, leaveStart } = useCpuStartPage(cpu.program, () => [
-    panels.devicesShown.value,
-    panels.stackShown.value,
     cpuView.value,
     registerBits.value,
     ...(hooks.stage?.() ?? [])

@@ -36,7 +36,7 @@ export const useStartPage = createGlobalState(() => {
 
 /**
  * The start page as one CPU's page has it: a page kept out of sight reads the same switches, but
- * only the one on show answers to them. A change by hand to what its stage shows (`stage`)
+ * only the one on show answers to them. A change by hand to how its stage is drawn (`stage`)
  * leaves the start page, as work in the CPU does.
  */
 export function useCpuStartPage(program: Readonly<Ref<unknown>>, stage: () => readonly unknown[]) {
