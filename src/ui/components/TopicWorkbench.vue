@@ -5,6 +5,7 @@ import type { PaletteCommand } from '@/ui/paletteCommand';
 import { SOURCE_SECTION, type TopicSectionInfo } from '@/ui/topicSections';
 import { TOPIC_PAGES, type LinkedTopic } from '@/ui/topics';
 import { TOPIC_WAYS } from '@/ui/topicWays';
+import { useStageCommands } from '@/ui/useStageSections';
 import { useTopicColumn } from '@/ui/useTopicColumn';
 import { useTopicViewCommands } from '@/ui/useTopicViewCommands';
 import CommandPalette from './CommandPalette.vue';
@@ -44,7 +45,12 @@ const stageLabel = computed(() => TOPIC_PAGES[props.topic].stage);
 const column = useTopicColumn(props.topic, () => [SOURCE_SECTION, ...props.sections]);
 const { keys, labels, closable, switches } = column;
 const viewCommands = useTopicViewCommands(() => stageLabel.value, column);
-const allCommands = computed(() => [...props.commands, ...viewCommands.value]);
+const stageCommands = useStageCommands();
+const allCommands = computed(() => [
+  ...props.commands,
+  ...stageCommands.value,
+  ...viewCommands.value
+]);
 
 // A page opened from a control that is gone (a link in the last page's bar) starts at its stage;
 // a control of the shell, such as a topic in the activity bar, keeps the focus it has. The last

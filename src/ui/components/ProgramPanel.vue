@@ -22,7 +22,9 @@ import { usePreferences } from '@/ui/usePreferences';
 import { useProgramKeys } from '@/ui/useProgramKeys';
 import { rowAfterRemove } from '@/ui/programKeys';
 import { canMove, moveRefusal } from '@/ui/programLock';
+import type { LineChange } from '@/ui/programNews';
 import type { ProgramSource } from '@/ui/useProgramLines';
+import { useProgramNews } from '@/ui/useProgramNews';
 import CpuChoice from './CpuChoice.vue';
 import ProgramLineActions from './ProgramLineActions.vue';
 import RecentPrograms from './RecentPrograms.vue';
@@ -57,12 +59,12 @@ const props = withDefaults(
     editingLine?: number | null;
     /** True when lines were moved under a program that has already run. */
     stale?: boolean;
-    /** The last move of a line, from here or from the command palette, to be announced. */
-    lastMove?: { from: number; to: number } | null;
+    /** The last move or delete of a line, from here or from the command palette. */
+    lastChange?: LineChange | null;
     /** Lines at the top that are given by a challenge: shown, and not edited, moved or deleted. */
     locked?: number;
   }>(),
-  { source: null, editingLine: null, lastMove: null, locked: 0, lineAddress: null }
+  { source: null, editingLine: null, lastChange: null, locked: 0, lineAddress: null }
 );
 
 const emit = defineEmits<{
@@ -131,27 +133,12 @@ watch(() => [props.ip, props.finished, props.program, props.insertAt], placeMark
   flush: 'post'
 });
 
-/**
- * The last move in words, or why one was refused, for a screen reader: the focus alone does not
- * say a line moved, and a refused move changes nothing at all.
- */
-const moved = ref('');
-
-// Emptied first and filled a tick later: a live region stays silent when its text is set to
-// what it already says, as it would be for the same move made twice.
-function announce(text: string | null): void {
-  moved.value = '';
-  if (text === null) return;
-  void nextTick(() => {
-    moved.value = text;
-  });
-}
-
-watch(
-  () => props.lastMove,
-  (lastMove) =>
-    announce(lastMove ? `${formatLabel(lastMove.from)} moved to ${formatLabel(lastMove.to)}` : null)
-);
+// A refused move changes nothing at all, so why it was refused is said too.
+const { said, announce } = useProgramNews({
+  program: () => props.program,
+  insertAt: () => props.insertAt,
+  lastChange: () => props.lastChange
+});
 
 /**
  * Moves a line and takes the focus along. The rows are redrawn in place, so the control that
@@ -264,7 +251,7 @@ function machineCode(index: number): string {
           to run it from the start.
         </p>
       </div>
-      <p class="sr-only" aria-live="polite">{{ moved }}</p>
+      <p class="sr-only" aria-live="polite">{{ said }}</p>
       <!--
         The instruction's column takes the width of its lines, up to 28 characters: a longer line is
         cut (its title gives it whole), so one long line does not push every line's bytes out. A

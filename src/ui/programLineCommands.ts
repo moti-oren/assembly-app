@@ -40,24 +40,28 @@ export function programLineCommands(lines: ProgramLines): PaletteCommand[] {
         {
           group,
           ...onNextLine(`Delete the next line (${name})`, 0),
+          moves: 'says',
           run: () => lines.remove(nextLine)
         },
         {
           group,
           ...onNextLine(`Add new lines above the next line (${name})`, 0),
           ...(insertAt === nextLine ? { disabled: true } : {}),
+          moves: 'says',
           run: () => lines.insertBefore(nextLine)
         },
         {
           group,
           ...onNextLine('Move the next line up', -1),
           ...(nextLine === 0 ? { disabled: true } : {}),
+          moves: 'says',
           run: () => lines.move(nextLine, nextLine - 1)
         },
         {
           group,
           ...onNextLine('Move the next line down', 1),
           ...(nextLine >= length - 1 ? { disabled: true } : {}),
+          moves: 'says',
           run: () => lines.move(nextLine, nextLine + 1)
         }
       ];
@@ -65,6 +69,13 @@ export function programLineCommands(lines: ProgramLines): PaletteCommand[] {
   const atEnd: PaletteCommand[] =
     insertAt === null
       ? []
-      : [{ group, label: 'Add new lines at the end', run: () => lines.insertBefore(null) }];
+      : [
+          {
+            group,
+            label: 'Add new lines at the end',
+            moves: 'says',
+            run: () => lines.insertBefore(null)
+          }
+        ];
   return [...onLine, ...atEnd];
 }

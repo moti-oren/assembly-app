@@ -35,6 +35,19 @@ describe('programLineCommands', () => {
     expect(lines.insertBefore).toHaveBeenCalledWith(null);
   });
 
+  it('waits for the palette to close before what the panel says aloud', () => {
+    const said = programLineCommands(linesOf({ insertAt: 2 })).filter(
+      (command) => command.moves === 'says'
+    );
+    expect(said.map((command) => command.label)).toEqual([
+      'Delete the next line (L1)',
+      'Add new lines above the next line (L1)',
+      'Move the next line up',
+      'Move the next line down',
+      'Add new lines at the end'
+    ]);
+  });
+
   it('keeps the first line from moving up without blaming a challenge', () => {
     const up = labelled(linesOf({ nextLine: 0 }), 'Move the next line up');
     expect(up).toMatchObject({ label: 'Move the next line up', disabled: true });

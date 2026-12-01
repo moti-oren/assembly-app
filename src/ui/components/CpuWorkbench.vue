@@ -59,7 +59,7 @@ const {
   program,
   programSource,
   programStale,
-  lastLineMove,
+  lastLineChange,
   lockedLines,
   editing,
   insertAt,
@@ -217,7 +217,7 @@ const { open: challengesOpen } = useChallenges();
           :source="programSource"
           :editing-line="editing?.line ?? null"
           :stale="programStale"
-          :last-move="lastLineMove"
+          :last-change="lastLineChange"
           :locked="lockedLines"
           @reset="askReset"
           @edit="cpu.editLine"

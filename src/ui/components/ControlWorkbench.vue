@@ -10,6 +10,7 @@ import { useLayoutMode } from '@/ui/useLayoutMode';
 import { useTopic } from '@/ui/useTopic';
 import { useOpenRiscvTab } from '@/ui/useOpenRiscvTab';
 import { Button } from '@/components/ui/button';
+import { useStageReveal } from '@/ui/useStageSections';
 import { useTopicSections } from '@/ui/useTopicSections';
 import { useTopicView } from '@/ui/useTopicView';
 import ControlEffect from './ControlEffect.vue';
@@ -47,10 +48,13 @@ async function focusWord(): Promise<void> {
   await nextTick();
   entry.value?.querySelector<HTMLElement>('[data-control-word]')?.focus();
 }
+const reveal = useStageReveal();
+const pcSection = useTemplateRef<{ $el: HTMLElement }>('pcSection');
 const commands = useControlCommands(lens, () => props.moment, {
   seek: (position) => emit('seek', position),
   back: () => emit('back'),
-  focusWord
+  focusWord,
+  revealPc: () => void reveal(pcSection.value?.$el)
 });
 
 // The word as it decodes with every line working; a line the learner broke is said after it.
@@ -164,7 +168,7 @@ const sections = computed<TopicSectionInfo[]>(() => [
         <ControlEffect :lens="lens" />
       </StageSection>
 
-      <StageSection title="Where PC goes next" label="The program counter">
+      <StageSection ref="pcSection" title="Where PC goes next" label="The program counter">
         <template #lesson>
           PC is a register like any other, loaded at the end of every instruction. Two adders work
           out the two places it could go, and the Branch and Jump lines choose between them.

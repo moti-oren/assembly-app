@@ -34,7 +34,7 @@ const heading = computed(() =>
 
 <!-- One memory cell gate by gate: the register's own bit, or a simpler cell to work by hand. -->
 <template>
-  <StageSection :title="`${heading}, gate by gate`" label="One memory cell">
+  <StageSection :title="`${heading}, gate by gate`" label="One memory cell" place="The memory cell">
     <template #lesson>{{ CELL_LESSONS[kind] }}</template>
 
     <div

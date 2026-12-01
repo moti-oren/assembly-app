@@ -12,6 +12,8 @@ import type { ControlLens } from './useControlLens';
 export interface ControlPageActions extends TopicPageActions {
   /** Puts the keyboard in the box the word is typed in. */
   focusWord: () => void;
+  /** Brings the program counter in sight, with its clock. */
+  revealPc: () => void;
 }
 
 /** Everything the command palette offers in the control topic, labelled for the current state. */
@@ -63,13 +65,21 @@ export function useControlCommands(
         label: CLOCK_ACTION[phase],
         // Once PC holds its new address the cycle is done; the next instruction is a step away.
         disabled: !counted || pcClockAction(phase, null, false).kind !== 'clock',
-        run: lens.clock
+        moves: 'scroll',
+        run: () => {
+          lens.clock();
+          page.revealPc();
+        }
       },
       {
         group: 'Program counter',
         label: 'Rewind the clock',
         disabled: !counted || phase === 'before',
-        run: lens.rewind
+        moves: 'scroll',
+        run: () => {
+          lens.rewind();
+          page.revealPc();
+        }
       },
       ...app.value
     ];
