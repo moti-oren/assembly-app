@@ -28,6 +28,7 @@ export function useLogicView(moment: () => CpuMoment<AluLink> | null, drawn?: ()
         ? 'The CPU throws this result away and keeps only what the circuit’s wires say about it.'
         : null
     ),
+    set: [() => lens.faultCount.value, () => lens.nandShown.value, () => lens.time.on.value],
     sections: computed(() => logicSections(mode.value === 'phone', lens.followsCpu.value)),
     commands: useLogicCommands(lens),
     restore: lens.restore,

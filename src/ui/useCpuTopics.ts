@@ -1,4 +1,4 @@
-import { computed, nextTick, type Ref, type WritableComputedRef } from 'vue';
+import { computed, nextTick, watch, type Ref, type WritableComputedRef } from 'vue';
 import { stepCommands } from './momentCommands';
 import type { PaletteCommand } from './paletteCommand';
 import { LINKED_TOPICS, type LinkedTopic } from './topics';
@@ -16,20 +16,30 @@ import { useTopicReveal } from './useTopicReveal';
 
 /**
  * The other topics as parts of a CPU's page on a desktop: folded under the CPU, with the sidebar
- * of the one gone to in the place of the CPU's. Below a desktop each is a page of its own.
+ * of the one gone to in the place of the CPU's. Over the start page going to one changes only the
+ * sidebar, until something in it is used. Below a desktop each is a page of its own.
  */
 export function useCpuTopics(topics: Readonly<Ref<HTMLElement | null>>) {
   const session = usePageSession();
-  const { topic, inPage, showCpuSidebar } = useTopic();
+  const { topic, inPage, goTo, showCpuSidebar } = useTopic();
   const startPage = useStartPage();
   const tab = useCpuTab(session.cpu.program);
   const onShow = (): boolean => tab.onShow.value;
   const moments = useTopicMoments(() => session);
-  const folds = useTopicFolds(onShow);
-  useTopicReveal(topics, folds.current, onShow);
+  const onStart = (): boolean => startPage.shown.value && onShow();
+  const folds = useTopicFolds({ onShow, onStart });
+  useTopicReveal(topics, folds.current, { onShow, onStart });
+
+  /** Leaves the start page for a topic something was used of, with the CPU under it. */
+  function begin(id: LinkedTopic): void {
+    if (!inPage.value || !onStart()) return;
+    startPage.leave();
+    goTo(id);
+  }
 
   const host = (id: LinkedTopic): TopicHost => ({
     async reveal(section) {
+      begin(id);
       folds.open(id);
       await nextTick();
       section()?.scrollIntoView({ block: 'start' });
@@ -50,10 +60,12 @@ export function useCpuTopics(topics: Readonly<Ref<HTMLElement | null>>) {
     )
   );
 
-  /** The part whose sidebar takes the place of the CPU's; the start page has the CPU's. */
+  for (const { topic: id, set } of parts) watch(set, () => begin(id));
+
+  /** The part whose sidebar takes the place of the CPU's. */
   const sidebar = computed<TopicPart | null>(() => {
     const { value: current } = folds.current;
-    if (!inPage.value || current === 'cpu' || (startPage.shown.value && onShow())) return null;
+    if (!inPage.value || current === 'cpu') return null;
     return parts.find((part) => part.topic === current) ?? null;
   });
 
@@ -73,7 +85,8 @@ export function useCpuTopics(topics: Readonly<Ref<HTMLElement | null>>) {
 
   const stageCommands = useStageCommands();
   const commands = computed<PaletteCommand[]>(() => {
-    if (!inPage.value || startPage.shown.value) return [];
+    if (!inPage.value) return [];
+    if (onStart()) return sidebar.value?.ownCommands.value ?? [];
     return [
       ...(sidebar.value ? stepCommands(sidebar.value.shown.moment.value, moments.seek) : []),
       ...parts.flatMap((part) => part.commands.value),

@@ -79,6 +79,8 @@ export function useStorageView(moment: () => CpuMoment<RegisterLink> | null, hos
     fromCpu: computed(() => lens.fromCpu.value !== null),
     unavailable: computed(() => unavailableText(moment()?.link ?? null)),
     aside: computed(() => (lens.asRun.value ? (lens.fromCpu.value?.note ?? null) : null)),
+    // Its circuits are brought in sight as they are worked.
+    set: [],
     sections: computed(() => SECTIONS),
     commands: useStorageCommands(lens, file, sequence, reveal),
     restore: lens.restore

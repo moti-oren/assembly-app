@@ -1,8 +1,9 @@
-import { ref, watch, type Ref } from 'vue';
+import { computed, ref, watch, type Ref } from 'vue';
 import { useTimeoutFn } from '@vueuse/core';
 import { topicHasFocus } from './pageFocus';
-import { pageSaid } from './pageNews';
+import { pageSaid, type TopicPlace } from './pageNews';
 import { useShownArchitecture } from './useShownArchitecture';
+import { useStartPage } from './useStartPage';
 import { useTopic } from './useTopic';
 
 /**
@@ -18,6 +19,11 @@ const AFTER_FOCUS_MS = 500;
 export function usePageNews(): Readonly<Ref<string>> {
   const { topic, inPage } = useTopic();
   const architecture = useShownArchitecture();
+  const startPage = useStartPage();
+  const place = computed<TopicPlace>(() => {
+    if (!inPage.value) return 'page';
+    return startPage.shown.value ? 'sidebar' : 'section';
+  });
   // Empty until a page changes: the one the app opens on is read as any page is.
   const said = ref('');
   const { start } = useTimeoutFn(
@@ -25,7 +31,7 @@ export function usePageNews(): Readonly<Ref<string>> {
       const { value: id } = topic;
       // Its header took the focus, which says it.
       if (inPage.value && id !== 'cpu' && topicHasFocus(id)) return;
-      said.value = pageSaid(id, architecture.value, inPage.value);
+      said.value = pageSaid(id, architecture.value, place.value);
     },
     AFTER_FOCUS_MS,
     { immediate: false }

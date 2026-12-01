@@ -18,6 +18,18 @@ export function focusTopic(topic: LinkedTopic, options?: FocusOptions): void {
   focusOn(`[data-topic="${topic}"] [aria-expanded]`, options);
 }
 
+/** The first header of the sidebar on show. */
+export function focusSidebar(): void {
+  const toggles = document.querySelectorAll<HTMLElement>('[data-pane="sidebar"] .sidebar-toggle');
+  [...toggles].find((toggle) => toggle.checkVisibility())?.focus();
+}
+
+/** Whether what holds the focus keeps it as a topic is gone to: it is there still. */
+export function staysPut(held: Element | null): boolean {
+  if (!held || !held.checkVisibility()) return false;
+  return held.closest('.activity-bar, [data-pane="sidebar"]') !== null;
+}
+
 /** Whether a topic's header holds the focus, and so was read out. */
 export function topicHasFocus(topic: LinkedTopic): boolean {
   return document.activeElement?.closest(`[data-topic="${topic}"] [aria-expanded]`) != null;

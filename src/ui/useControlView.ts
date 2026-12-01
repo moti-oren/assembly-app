@@ -41,6 +41,7 @@ export function useControlView(moment: () => CpuMoment<ControlLink> | null, host
     fromCpu: computed(() => lens.fromCpu.value !== null),
     unavailable: computed(() => unavailableText(moment()?.link ?? null)),
     aside: computed(() => null),
+    set: [() => lens.faults.value],
     /** A phone's sidebar is another view, so there the fields stay under the bits they are made of. */
     sections: computed<readonly TopicSectionInfo[]>(() => [
       { id: 'word', label: 'Instruction word' },

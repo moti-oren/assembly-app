@@ -450,7 +450,9 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
   open or fold it by hand (**Open Logic under the CPU** and the like in the command palette): one
   opened so stays open, so several can be read together. The bar at
   the bottom stays the CPU's, so you can step or run while any of them is on show. **History** and
-  **Machine code** there bring the CPU's own panels back on the left. Below a desktop each topic is
+  **Machine code** there bring the CPU's own panels back on the left. While the start page is on
+  show, going to a topic changes only the left column; its tab opens, with the topic in sight, the
+  first time you use something there. Below a desktop each topic is
   a page of its own.
 - **Gates**, beside the result in a CPU's ALU panel, opens the logic topic on the
   operation that CPU just made; so does **Show the gates behind the last operation** in the
@@ -1114,7 +1116,8 @@ npm run verify:6502 # check the 6502 core against py65
   under the CPU** ודומיו בפלטת הפקודות): מה שנפתח כך
   נשאר פתוח, ולכן אפשר לקרוא כמה נושאים יחד. הסרגל שבתחתית נשאר של המעבד, כך שאפשר לצעוד או
   להריץ כשכל אחד מהם מוצג. **History** ו-**Machine code** שבו מחזירים לצד שמאל את החלוניות של
-  המעבד. מתחת לדסקטופ כל נושא הוא עמוד משלו.
+  המעבד. כשמוצג מסך הפתיחה, מעבר לנושא מחליף רק את העמודה השמאלית; הטאב נפתח, עם הנושא בתצוגה,
+  בפעם הראשונה שמשתמשים במשהו שם. מתחת לדסקטופ כל נושא הוא עמוד משלו.
 - **Gates**, ליד
   התוצאה בחלונית ה-ALU של מעבד, פותח את נושא הלוגיקה על הפעולה שאותו מעבד ביצע זה עתה; כך גם
   **Show the gates behind the last operation** בפלטת הפקודות. בתצוגת הדיאגרמה **Gates**,

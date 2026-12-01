@@ -42,6 +42,13 @@ export function useTopicPart(shown: ShownTopic, folds: TopicFolds) {
     restore: view.restore,
     /** The switches of its sidebar's sections, while that is the sidebar. */
     switches: computed(() => (current.value ? column.switches.value : [])),
+    /** What the learner sets in it, each to be watched. */
+    set: [() => view.edited.value, ...view.set],
+    /** The palette commands of the topic itself, and of its sidebar. */
+    ownCommands: computed<PaletteCommand[]>(() => [
+      ...view.commands.value,
+      ...columnCommands(column)
+    ]),
     commands: computed<PaletteCommand[]>(() => [
       {
         group: 'Panels',

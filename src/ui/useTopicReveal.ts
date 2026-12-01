@@ -1,18 +1,20 @@
 import { nextTick, watch, type Ref } from 'vue';
-import { focusStage, focusTopic } from './pageFocus';
+import { focusSidebar, focusStage, focusTopic, staysPut } from './pageFocus';
 import type { TopicId } from './topics';
+import type { PageInSight } from './topicModel';
 import { usePreferences } from './usePreferences';
 import { useTopic } from './useTopic';
 
 /**
  * Brings the topic gone to (`current`) in sight on the CPU's page, where `topics` holds them, or
  * the CPU from its top; a page that comes back catches up with one gone to from another. The
- * focus goes along, except from a control of the shell, which stays where it is.
+ * focus goes along, except from the activity bar and from the topic's own sidebar, which stay
+ * where they are. Over the start page (`onStart`) only the sidebar has changed.
  */
 export function useTopicReveal(
   topics: Readonly<Ref<HTMLElement | null>>,
   current: Readonly<Ref<TopicId>>,
-  onShow: () => boolean
+  { onShow, onStart }: PageInSight
 ): void {
   const { visits } = useTopic();
   const { calm } = usePreferences();
@@ -24,14 +26,18 @@ export function useTopicReveal(
     await nextTick();
     // Below a desktop the topics are pages of their own.
     if (!topics.value) return;
-    const behavior = calm.value ? 'auto' : 'smooth';
     const held = document.activeElement;
+    if (onStart()) {
+      if (!staysPut(held)) focusSidebar();
+      return;
+    }
+    const behavior = calm.value ? 'auto' : 'smooth';
     if (now === 'cpu') {
       topics.value.closest('[data-pane="stage"]')?.scrollTo({ top: 0, behavior });
       if (held === document.body) focusStage();
       return;
     }
-    if (visited && !held?.closest('.activity-bar')) focusTopic(now, { preventScroll: true });
+    if (visited && !staysPut(held)) focusTopic(now, { preventScroll: true });
     topics.value
       .querySelector(`[data-topic="${now}"]`)
       ?.scrollIntoView({ block: 'start', behavior });

@@ -45,6 +45,7 @@ export function useNumbersView(moment: () => CpuMoment<NumberLink> | null) {
         ? 'The CPU throws this result away and keeps only what it says about the two numbers.'
         : null
     ),
+    set: [() => lens.byteOrder.value],
     sections,
     commands: useNumbersCommands(lens),
     restore: lens.restore

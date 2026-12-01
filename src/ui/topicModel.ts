@@ -18,6 +18,8 @@ export interface TopicModel {
   unavailable: Read<string | null>;
   /** A quiet remark on what is shown, such as a result the CPU threw away. */
   aside: Read<string | null>;
+  /** What else the learner sets in it, beside `edited`. */
+  set: readonly (() => unknown)[];
   /** The sections of the sidebar under the first. */
   sections: Read<readonly TopicSectionInfo[]>;
   /** The topic's own palette commands. */
@@ -26,6 +28,14 @@ export interface TopicModel {
   restore: () => void;
   /** Stops what moves by itself, as the topic goes out of sight. */
   rest?: () => void;
+}
+
+/** How much of a CPU's page is in sight. */
+export interface PageInSight {
+  /** Whether the page is on show. */
+  onShow: () => boolean;
+  /** Whether it is, with the start page in the CPU's place. */
+  onStart: () => boolean;
 }
 
 /** What a topic asks of where it is shown. */
