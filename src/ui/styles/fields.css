@@ -1,0 +1,12 @@
+/* A text field: its size on a touch screen. */
+
+/*
+ * A field under 16px makes iOS zoom the page in when it takes focus. Unlayered, so it holds
+ * whatever size a field was given.
+ */
+@media (pointer: coarse) {
+  input:not([type='range']),
+  textarea {
+    font-size: 1rem;
+  }
+}
