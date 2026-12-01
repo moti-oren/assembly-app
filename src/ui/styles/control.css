@@ -119,14 +119,23 @@
   .control-field-mark[data-decoded][data-end] {
     color: var(--foreground);
   }
-  /* A name longer than its field is cut: the field list beside the bits gives it whole. */
-  .control-field-name {
+  /*
+   * The room of a field's name is the field's. A name longer than that is cut: the field list
+   * beside the bits gives it whole. `clip`, since a scroller of its own would hold the name.
+   */
+  .control-field-room {
     position: absolute;
     top: 0.125rem;
-    left: 0.25rem;
-    overflow: hidden;
+    left: 0;
+    display: flex;
+    overflow-x: clip;
+    padding-inline: 0.25rem 0.125rem;
+  }
+  /* It stays in sight, clear of the row's name and its fade, while its field scrolls under them. */
+  .control-field-name {
+    position: sticky;
+    left: calc(var(--label) + 1.5rem);
     color: var(--muted-foreground);
-    text-overflow: clip;
     white-space: nowrap;
   }
 }

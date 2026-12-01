@@ -25,10 +25,11 @@ const marks = computed(() => fieldMarks(props.fields, props.width));
     >
       <span
         v-if="mark.label"
-        class="control-field-name"
-        :style="{ maxWidth: `calc(var(--cell) * ${mark.span} - 0.375rem)` }"
-        >{{ mark.label }}</span
+        class="control-field-room"
+        :style="{ width: `calc(var(--cell) * ${mark.span})` }"
       >
+        <span class="control-field-name">{{ mark.label }}</span>
+      </span>
     </div>
   </div>
 </template>
