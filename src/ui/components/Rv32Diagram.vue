@@ -9,8 +9,9 @@ import type { Instruction } from '@/core/rv32/instructions';
 import type { REGISTER_KEYS } from '@/core/rv32/registers';
 import type { CpuState } from '@/core/rv32/state';
 import { rv32RegisterChange } from '@/ui/architectureDiffs';
+import { tip } from '@/ui/hoverTip';
 import { datapathView } from '@/ui/rv32Datapath';
-import { changeTitle, type ValueChange } from '@/ui/stepDiff';
+import { changeTip, type ValueChange } from '@/ui/stepDiff';
 import { REGISTER_GROUPS, ROLE_DESCRIPTIONS, ROLE_LABELS } from '@/ui/rv32View';
 import { useGridKeys } from '@/ui/useGridKeys';
 import type { PendingInstruction } from '@/ui/usePhaseStepping';
@@ -120,7 +121,7 @@ function change(index: number): ValueChange | null {
             <div v-for="group in REGISTER_GROUPS" :key="group.role">
               <h4
                 class="mb-1 px-1 font-sans text-2xs text-muted-foreground"
-                :title="ROLE_DESCRIPTIONS[group.role]"
+                v-bind="tip(ROLE_DESCRIPTIONS[group.role])"
               >
                 {{ ROLE_LABELS[group.role] }}
               </h4>
@@ -159,7 +160,7 @@ function change(index: number): ValueChange | null {
                     :on="changed(row.key)"
                     :written="change(row.index)?.unchanged"
                     :tick="tick"
-                    :title="changeTitle(row.abi, change(row.index))"
+                    v-bind="tip(changeTip(row.abi, change(row.index)))"
                     :data-loc="`reg:${row.key}`"
                   >
                     <RollingDigits :text="formatHex32(state.registers[row.key])" />
@@ -184,7 +185,7 @@ function change(index: number): ValueChange | null {
               class="mx-auto hidden h-4 @min-[37rem]:block"
               :kind="view.reads.length > 0 ? 'read' : undefined"
               :tick="pulse"
-              title="Decode reads rs1 and rs2 from the register file"
+              data-tip="Decode reads rs1 and rs2 from the register file"
             />
             <DiagramWire
               v-else-if="stage.key === 'writeBack'"
@@ -192,7 +193,7 @@ function change(index: number): ValueChange | null {
               class="mx-auto hidden h-4 @min-[37rem]:block"
               :kind="view.writes.length > 0 ? 'write' : undefined"
               :tick="pulse"
-              title="Write back writes rd into the register file"
+              data-tip="Write back writes rd into the register file"
             />
             <span v-else class="hidden h-4 @min-[37rem]:block" />
           </template>

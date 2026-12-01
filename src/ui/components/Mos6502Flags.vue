@@ -59,7 +59,7 @@ const reasons = computed(() => {
             role="listitem"
             class="flex w-12 flex-col items-center rounded-md border border-dashed px-1 py-1 text-muted-foreground pointer-coarse:min-h-11"
             :aria-label="`Bit ${cell.bit}: ${cell.description}`"
-            :title="cell.description"
+            :data-tip="cell.description"
           >
             <span class="text-xs">{{ cell.label }}</span>
             <span>{{ cell.value }}</span>

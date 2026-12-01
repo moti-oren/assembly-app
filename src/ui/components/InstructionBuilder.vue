@@ -6,6 +6,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { BuilderOption, InstructionGrammar } from '@/ui/builderGrammar';
 import { keyHints } from '@/ui/builderKeys';
+import { cutTip } from '@/ui/hoverTip';
 import { sound } from '@/ui/soundEngine';
 import { isApple } from '@/ui/platform';
 import { useOptionArrows } from '@/ui/useBuilderArrows';
@@ -282,7 +283,7 @@ function onEnter(event: KeyboardEvent): void {
         <p
           class="min-h-5 min-w-0 flex-1 truncate text-sm text-muted-foreground"
           aria-live="polite"
-          :title="!doesNotFit && preview ? `${preview.label} ${preview.text}` : undefined"
+          v-bind="cutTip(doesNotFit || !preview ? null : `${preview.label} ${preview.text}`)"
         >
           <template v-if="doesNotFit">
             <span class="text-destructive">{{ hint }}</span>

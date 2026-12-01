@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   byteChanges,
-  changeTitle,
+  changeTip,
+  halfTip,
   describeChange,
   describeWrite,
   describeFlag,
@@ -178,10 +179,12 @@ describe('describeWrite', () => {
   });
 });
 
-describe('changeTitle', () => {
+describe('changeTip', () => {
   it('names the value, then its change', () => {
     const change = { before: '00', after: '2A', unchanged: false, jump: false };
-    expect(changeTitle('AH', change)).toBe('AH: 00 → 2A');
-    expect(changeTitle('AH', null)).toBe('AH');
+    expect(changeTip('AH', change)).toBe('AH: 00 → 2A');
+    expect(changeTip('AH', null)).toBe(undefined);
+    expect(halfTip('AH', change)).toBe('AH: 00 → 2A');
+    expect(halfTip('AH', null)).toBe('AH');
   });
 });

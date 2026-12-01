@@ -15,9 +15,10 @@ import {
 } from '@/core/mos6502/state';
 import { mos6502RegisterChange } from '@/ui/architectureDiffs';
 import { TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { tip } from '@/ui/hoverTip';
 import { diagramView } from '@/ui/mos6502Diagram';
 import { FLAG_INFO } from '@/ui/mos6502View';
-import { changeTitle, type ValueChange } from '@/ui/stepDiff';
+import { changeTip, type ValueChange } from '@/ui/stepDiff';
 import type { PendingInstruction } from '@/ui/usePhaseStepping';
 import ChangeMark from './ChangeMark.vue';
 import CpuCanvas from './CpuCanvas.vue';
@@ -111,7 +112,7 @@ const flagChanged = (bit: number) =>
                       :on="changed(register.name)"
                       :written="change(register.name)?.unchanged"
                       :tick="tick"
-                      :title="changeTitle(register.label, change(register.name))"
+                      v-bind="tip(changeTip(register.label, change(register.name)))"
                       :data-loc="`reg:${register.name}`"
                     >
                       <RollingDigits
@@ -180,7 +181,7 @@ const flagChanged = (bit: number) =>
             class="hidden h-auto @min-[37rem]:block"
             :kind="view.internal"
             :tick="pulse"
-            title="Internal bus"
+            data-tip="Internal bus"
           />
 
           <!-- Each unit hangs off the internal bus by a wire of its own. -->

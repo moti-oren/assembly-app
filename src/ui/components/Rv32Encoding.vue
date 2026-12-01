@@ -6,6 +6,7 @@ import type { AssembledLine, FieldName } from '@/core/rv32/encode';
 import { formatInstruction, type Instruction } from '@/core/rv32/instructions';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { EncodingShown } from '@/ui/encodingShown';
+import { tip } from '@/ui/hoverTip';
 
 const props = defineProps<{
   /** The instruction on show with its machine code, or null when there is nothing to encode. */
@@ -60,7 +61,7 @@ function bitOf(bit: number): number {
         Never squeezed in height: in a short panel the body scrolls, and the strip keeps its height.
         In a narrow panel it takes the panel's width, its digits smaller, rather than scroll: a
         field cut by the edge would hide which bits are its. Field names too long for their bits
-        are cut short, with the whole name in their title.
+        are cut short, with the whole name in their tip.
       -->
       <div class="shrink-0 overflow-x-auto">
         <div
@@ -73,7 +74,7 @@ function bitOf(bit: number): number {
             class="truncate rounded-t-sm border-x border-t px-0.5 text-center"
             :class="FIELD_COLOURS[field.name]"
             :style="{ gridColumn: `${32 - field.high} / span ${field.high - field.low + 1}` }"
-            :title="field.note"
+            v-bind="tip(field.note)"
           >
             {{ field.label }}
           </span>

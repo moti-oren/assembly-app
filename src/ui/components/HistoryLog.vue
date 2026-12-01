@@ -107,7 +107,7 @@ watch(
                 }}</span>
                 <span
                   class="text-xs text-muted-foreground"
-                  :title="
+                  :data-tip="
                     record.line === null ? 'Run from the builder, not from the program' : undefined
                   "
                   >{{ record.line === null ? 'direct' : formatLabel(record.line) }}</span

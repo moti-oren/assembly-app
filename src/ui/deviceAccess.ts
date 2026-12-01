@@ -16,6 +16,12 @@ export interface DeviceAccess {
   byte: (value: number) => string;
 }
 
+/** What a digit of the 7-segment display says when pointed at: what lit it, and how. */
+export function digitTip(access: DeviceAccess, port: number, value: number): string {
+  const written = `${access.byte(value)}, written to ${access.noun} ${access.address(port)}`;
+  return `${written}. Bits 0 to 7 light a, b, c, d, e, f, g and the dot.`;
+}
+
 export const X86_DEVICE_ACCESS: DeviceAccess = {
   write: 'out',
   read: 'in',

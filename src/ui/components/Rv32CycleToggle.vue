@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button';
+import { tip } from '@/ui/hoverTip';
 import { useRv32Pipeline } from '@/ui/useRv32Pipeline';
 
 const { shown } = useRv32Pipeline();
 
 const VIEWS = [
-  { pipeline: false, label: 'One by one', title: "Show one instruction's cycle" },
-  { pipeline: true, label: 'Pipeline', title: 'Show the pipeline' }
+  { pipeline: false, label: 'One by one', hint: "Show one instruction's cycle" },
+  { pipeline: true, label: 'Pipeline', hint: 'Show the pipeline' }
 ] as const;
 </script>
 
@@ -27,7 +28,7 @@ const VIEWS = [
       class="h-5 px-1.5 text-2xs pointer-coarse:h-11"
       variant="ghost"
       :aria-pressed="shown === view.pipeline"
-      :title="view.title"
+      v-bind="tip(view.hint)"
       @click="shown = view.pipeline"
     >
       {{ view.label }}

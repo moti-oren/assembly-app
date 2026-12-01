@@ -1,7 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import { PORTS } from '@/core/shared/devices';
 import { createIo } from '@/core/shared/state';
-import { addressAfterKey, addressSpace, deviceByte, formatAddress, memoryRows } from './flatMemory';
+import {
+  addressAfterKey,
+  addressSpace,
+  byteTip,
+  deviceByte,
+  formatAddress,
+  memoryRows,
+  type ShownByte
+} from './flatMemory';
+
+describe('byteTip', () => {
+  const said = (value: number | null, region: ShownByte['region']) =>
+    byteTip({ prefix: '$', digits: 4 }, { address: 0x200, value, region });
+
+  it('says the value in decimal, and what the byte is part of', () => {
+    expect(said(16, 'ram')).toBe('$0200 = 16');
+    expect(said(16, 'code')).toBe('$0200 = 16, machine code');
+    expect(said(16, 'device')).toBe('$0200 = 16, a device');
+    expect(said(null, null)).toBe('$0200: nothing is wired here');
+  });
+});
 
 describe('flat memory', () => {
   it('writes addresses as each architecture does', () => {

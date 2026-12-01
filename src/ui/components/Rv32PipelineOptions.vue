@@ -27,7 +27,7 @@ function setPredictor(value: unknown): void {
     :class="forwarding ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'"
     :aria-checked="forwarding"
     aria-describedby="forwarding-hint"
-    title="Hand a result straight to the next instruction, before it is written back"
+    data-tip="Hand a result straight to the next instruction, before it is written back"
     @click="forwarding = !forwarding"
   >
     <span
@@ -41,7 +41,7 @@ function setPredictor(value: unknown): void {
       />
     </span>
     Forwarding
-    <!-- The title is a pointer's alone: this says the same to a screen reader. -->
+    <!-- The tip is a pointer's alone: this says the same to a screen reader. -->
     <span id="forwarding-hint" class="sr-only">
       Hand a result straight to the next instruction, before it is written back
     </span>
@@ -53,7 +53,7 @@ function setPredictor(value: unknown): void {
       class="h-5 gap-1 border-0 bg-transparent px-1 text-2xs font-medium shadow-none data-[size=sm]:h-5 pointer-coarse:data-[size=sm]:h-11 dark:bg-transparent"
       :aria-label="`Branch predictor: ${predictorLabel(predictor)}`"
       aria-describedby="predictor-hint"
-      :title="PREDICTOR_INFO[predictor]"
+      :data-tip="PREDICTOR_INFO[predictor]"
     >
       <SelectValue>
         <span class="text-muted-foreground">Predictor</span>

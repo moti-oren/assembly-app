@@ -64,7 +64,7 @@ export interface PipelineCell {
 }
 
 /** What a cell says when pointed at: the results it took, and how its branch was guessed. */
-export function cellTitle(cell: PipelineCell | null): string | undefined {
+export function cellTip(cell: PipelineCell | null): string | undefined {
   if (!cell) return undefined;
   const parts = (cell.forwarded ?? []).map((link) => link.text);
   if (cell.guess) parts.push(`the branch was guessed ${cell.guess}`);

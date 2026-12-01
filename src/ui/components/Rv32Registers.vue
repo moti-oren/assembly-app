@@ -8,6 +8,7 @@ import type { RegisterLink } from '@/core/registerLink';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { rv32Pointer, rv32RegisterChange } from '@/ui/architectureDiffs';
+import { tip } from '@/ui/hoverTip';
 import {
   REGISTER_GROUPS,
   ROLE_DESCRIPTIONS,
@@ -15,7 +16,7 @@ import {
   rv32RegisterWritten,
   signedText
 } from '@/ui/rv32View';
-import { changeTitle, type ValueChange } from '@/ui/stepDiff';
+import { changeTip, type ValueChange } from '@/ui/stepDiff';
 import { unavailableIn } from '@/ui/topicLinks';
 import ChangedSwatch from './ChangedSwatch.vue';
 import ChangeMark from './ChangeMark.vue';
@@ -82,7 +83,7 @@ const pcMove = computed(
         >
           <h3
             class="mb-1 font-sans text-xs text-muted-foreground"
-            :title="ROLE_DESCRIPTIONS[group.role]"
+            v-bind="tip(ROLE_DESCRIPTIONS[group.role])"
           >
             {{ ROLE_LABELS[group.role] }}
           </h3>
@@ -110,14 +111,14 @@ const pcMove = computed(
               :on="changed(row.key)"
               :written="rv32RegisterWritten(record, row.index)"
               :tick="tick"
-              :title="changeTitle(row.abi, change(row.index))"
+              v-bind="tip(changeTip(row.abi, change(row.index)))"
               :data-loc="`reg:${row.key}`"
             >
               <RollingDigits :text="formatHex32(state.registers[row.key])" />
             </ChangeMark>
             <span
               class="truncate text-right text-xs text-muted-foreground tabular-nums"
-              :title="`${state.registers[row.key]} unsigned`"
+              v-bind="tip(`${state.registers[row.key]} unsigned`)"
             >
               <RollingDigits :text="signedText(state.registers[row.key])" />
             </span>
@@ -144,7 +145,7 @@ const pcMove = computed(
         <ChangeMark
           :on="changed('pc')"
           :tick="tick"
-          :title="changeTitle('pc', pcMove)"
+          v-bind="tip(changeTip('pc', pcMove))"
           data-loc="reg:pc"
         >
           <RollingDigits :text="formatHex32(state.registers.pc)" />
