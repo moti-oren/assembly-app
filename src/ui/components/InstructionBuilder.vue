@@ -115,13 +115,13 @@ const focusInput = (): void => box.value?.focus();
 const onTouchScreen = (): boolean => window.matchMedia('(pointer: coarse)').matches;
 
 /**
- * The page opens ready to type, without the focus ring: nobody put the focus there yet. Not on
- * a touch screen: focusing there opens the on-screen keyboard over half the page.
+ * The page opens ready to type. Not on a touch screen: focusing there opens the on-screen
+ * keyboard over half the page.
  */
 function focusInputOnLoad(): void {
   // A dialog that opened first (a shared link asking) keeps the focus: this workbench loads late.
   const dialogOpen = document.querySelector('[role="dialog"], [role="alertdialog"]') !== null;
-  if (!onTouchScreen() && !dialogOpen) box.value?.focus({ quiet: true });
+  if (!onTouchScreen() && !dialogOpen) focusInput();
 }
 
 /**

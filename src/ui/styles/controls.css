@@ -426,17 +426,6 @@
   box-shadow: inset 0 0 0 1px var(--wire);
 }
 
-/*
- * A field under 16px makes iOS zoom the page in when it takes focus. Unlayered, so it holds
- * whatever size a field was given.
- */
-@media (pointer: coarse) {
-  input:not([type='range']),
-  textarea {
-    font-size: 1rem;
-  }
-}
-
 @layer components {
   /* A section of the settings in their list: its name beside its icon, filled while it is the one on show. */
   .settings-tab {
