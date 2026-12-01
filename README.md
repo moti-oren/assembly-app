@@ -185,7 +185,7 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
   that runs next, delete it, move it up or down, or add new lines above it.
 - The programs you worked on are remembered in the browser, the last twelve besides the open ones.
   After a reload they are in **Recent**, and open afresh: registers, memory and the history are
-  not kept. The bin beside the **Recent** heading (or **Clear the recent programs…** in the command
+  not kept. The **×** beside the **Recent** heading (or **Clear the recent programs…** in the command
   palette) removes the whole list, after asking; open tabs are not touched.
 - With every panel of the left column open, the program keeps about six of its lines in sight,
   and opening **History** folds the builder's choices away to make room.
@@ -870,7 +870,7 @@ npm run verify:6502 # check the 6502 core against py65
   פלטת הפקודות יכולה לערוך את השורה שתרוץ הבאה, למחוק אותה, להזיז אותה למעלה או למטה, או להוסיף
   שורות חדשות מעליה.
 - התוכניות שעבדת עליהן נשמרות בדפדפן, שתים עשרה האחרונות מלבד הפתוחות. אחרי רענון הן ב-**Recent**,
-  ונפתחות במצב התחלתי: הרגיסטרים, הזיכרון וההיסטוריה לא נשמרים. הפח שליד הכותרת **Recent** (או
+  ונפתחות במצב התחלתי: הרגיסטרים, הזיכרון וההיסטוריה לא נשמרים. ה-**×** שליד הכותרת **Recent** (או
   **Clear the recent programs…** בפלטת הפקודות) מוחק את כל הרשימה, אחרי אישור; הטאבים הפתוחים לא
   מושפעים.
 - כשכל החלוניות בעמודה השמאלית פתוחות, התוכנית שומרת כשש משורותיה גלויות, ופתיחת **History**
