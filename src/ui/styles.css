@@ -524,36 +524,35 @@
   .byte-zero {
     color: var(--zero-byte);
   }
-  .roll-up-enter-active,
-  .roll-up-leave-active,
-  .roll-down-enter-active,
-  .roll-down-leave-active {
+  :is(.roll-up-enter, .roll-up-leave, .roll-down-enter, .roll-down-leave) {
     transition: transform var(--motion-slow) var(--ease-spring);
   }
-  .roll-up-leave-active,
-  .roll-down-leave-active,
-  .flip-leave-active {
+  :is(.roll-up-leave, .roll-down-leave, .flip-leave) {
     position: absolute;
     top: 0;
     left: 0;
   }
-  .roll-up-enter-from,
-  .roll-down-leave-to {
-    transform: translateY(100%);
+  @starting-style {
+    .roll-up-enter {
+      transform: translateY(100%);
+    }
+    .roll-down-enter {
+      transform: translateY(-100%);
+    }
   }
-  .roll-up-leave-to,
-  .roll-down-enter-from {
+  .roll-up-leave {
     transform: translateY(-100%);
   }
-  .flip-enter-active {
+  .roll-down-leave {
+    transform: translateY(100%);
+  }
+  .flip-enter {
     animation: bit-flip var(--motion-slower) var(--ease-spring) backwards;
   }
   /* The old bit stays put until the new one starts turning, then goes at once. */
-  .flip-leave-active {
-    transition: opacity 1ms;
-  }
-  .flip-leave-to {
+  .flip-leave {
     opacity: 0;
+    transition: opacity 1ms;
   }
   @keyframes bit-flip {
     from {
