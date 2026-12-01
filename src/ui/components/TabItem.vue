@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref, useTemplateRef, watch } from 'vue';
 import { X } from '@lucide/vue';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 const props = defineProps<{
   name: string;
@@ -68,22 +69,27 @@ function endRename(keep: boolean, refocus: boolean): void {
       @keydown.stop
       @blur="endRename(true, false)"
     />
-    <button
-      v-else
-      ref="button"
-      type="button"
-      class="tab-button"
-      data-tab
-      :tabindex="stop ? 0 : -1"
-      :aria-current="active ? 'page' : undefined"
-      :aria-keyshortcuts="cpu === null ? 'Delete' : 'F2 Delete'"
-      :title="cpu === null ? undefined : `${name} (${cpu}): double-click to rename`"
-      @click="emit('select')"
-      @dblclick="emit('rename')"
-    >
-      <span v-if="cpu !== null" class="tab-cpu">{{ cpu }}</span>
-      <span class="truncate">{{ name }}</span>
-    </button>
+    <Tooltip v-else>
+      <TooltipTrigger as-child>
+        <button
+          ref="button"
+          type="button"
+          class="tab-button"
+          data-tab
+          :tabindex="stop ? 0 : -1"
+          :aria-current="active ? 'page' : undefined"
+          :aria-keyshortcuts="cpu === null ? 'Delete' : 'F2 Delete'"
+          @click="emit('select')"
+          @dblclick="emit('rename')"
+        >
+          <span v-if="cpu !== null" class="tab-cpu">{{ cpu }}</span>
+          <span class="truncate">{{ name }}</span>
+        </button>
+      </TooltipTrigger>
+      <TooltipContent v-if="cpu !== null" side="bottom">
+        {{ name }} ({{ cpu }}): double-click to rename
+      </TooltipContent>
+    </Tooltip>
     <!-- A tab's Delete key does the same, so only the tab on show has a second stop for Tab. -->
     <button
       type="button"

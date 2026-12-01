@@ -2,6 +2,7 @@
 import { nextTick, ref, useTemplateRef, watch } from 'vue';
 import { useResizeObserver } from '@vueuse/core';
 import { Plus } from '@lucide/vue';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { architectureLabel } from '@/ui/architectures';
 import { movedTo, tabKeyAction } from '@/ui/tabKeys';
 import { focusShownTab } from '@/ui/pageFocus';
@@ -106,8 +107,13 @@ watch(activeId, (id) => {
         @close="closeStart"
       />
     </ul>
-    <button type="button" class="tab-new" aria-label="New tab" title="New tab" @click="show(null)">
-      <Plus aria-hidden="true" />
-    </button>
+    <Tooltip>
+      <TooltipTrigger as-child>
+        <button type="button" class="tab-new" aria-label="New tab" @click="show(null)">
+          <Plus aria-hidden="true" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent>New tab</TooltipContent>
+    </Tooltip>
   </nav>
 </template>
