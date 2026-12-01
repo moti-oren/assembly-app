@@ -50,7 +50,7 @@ function setPredictor(value: unknown): void {
   <Select :model-value="predictor" @update:model-value="setPredictor">
     <SelectTrigger
       size="sm"
-      class="h-5 gap-1 border-0 bg-transparent px-1 text-2xs font-medium shadow-none data-[size=sm]:h-5 pointer-coarse:data-[size=sm]:h-11 dark:bg-transparent"
+      class="h-5 gap-1 border-0 bg-transparent px-1 text-2xs font-medium shadow-none focus-visible:outline-1 focus-visible:outline-foreground/75 focus-visible:outline-solid data-[size=sm]:h-5 pointer-coarse:data-[size=sm]:h-11 dark:bg-transparent"
       :aria-label="`Branch predictor: ${predictorLabel(predictor)}`"
       aria-describedby="predictor-hint"
       :title="PREDICTOR_INFO[predictor]"

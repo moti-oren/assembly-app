@@ -1,13 +1,21 @@
-/* A text field: how it shows the focus, and its size on a touch screen. */
+/* A field, typed in or picked from a list: how it shows the focus, and its size on a touch screen. */
 
 /*
- * The caret says where typing goes, so the focus only deepens the field's edge: no halo around it.
- * Unlayered, so the generated fields are restyled without being hand-edited. One that is refused
- * keeps its own edge.
+ * The focus only deepens the field's edge: no halo around it, nor around one that is refused, which
+ * keeps its own edge and says why. A list picked from with the mouse takes the focus back as it
+ * closes, so its trigger is as quiet. Unlayered, so the generated fields are restyled without being
+ * hand-edited.
  */
-:is([data-slot='input'], [data-slot='textarea']):focus-visible:not([aria-invalid='true']) {
-  border-color: color-mix(in oklch, var(--foreground) 75%, transparent);
+:is([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger']):is(
+  :focus-visible,
+  [aria-invalid='true']
+) {
   box-shadow: none;
+}
+:is([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger']):focus-visible:not(
+    [aria-invalid='true']
+  ) {
+  border-color: color-mix(in oklch, var(--foreground) 75%, transparent);
 }
 
 /*
