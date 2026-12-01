@@ -17,6 +17,11 @@ export type TopicId = (typeof TOPIC_CHOICES)[number]['id'];
 /** A topic an operation of the CPU can be opened in. */
 export type LinkedTopic = Exclude<TopicId, 'cpu'>;
 
+/** Those topics, in their order. */
+export const LINKED_TOPICS: readonly LinkedTopic[] = TOPIC_CHOICES.map(({ id }) => id).filter(
+  (id) => id !== 'cpu'
+);
+
 export function isTopicId(value: unknown): value is TopicId {
   return TOPIC_CHOICES.some((choice) => choice.id === value);
 }

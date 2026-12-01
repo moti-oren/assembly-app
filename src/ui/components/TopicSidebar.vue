@@ -2,13 +2,13 @@
 import type { CpuMoment } from '@/ui/cpuMoment';
 import { SOURCE_SECTION } from '@/ui/topicSections';
 import type { TopicColumn } from '@/ui/useTopicColumn';
-import type { TopicView } from '@/ui/useTopicPart';
+import type { TopicModel } from '@/ui/topicModel';
 import SidebarColumn from './SidebarColumn.vue';
 import TopicSection from './TopicSection.vue';
 import TopicSource from './TopicSource.vue';
 
 defineProps<{
-  view: TopicView;
+  view: TopicModel;
   column: TopicColumn;
   /** The moment of the CPU the topic follows. */
   moment: CpuMoment<unknown>;

@@ -27,13 +27,13 @@ import DevicesPanel from './DevicesPanel.vue';
 import HistoryLog from './HistoryLog.vue';
 import InstructionBuilder from './InstructionBuilder.vue';
 import CpuTopics from './CpuTopics.vue';
-import CpuTopicSidebar from './CpuTopicSidebar.vue';
 import PaneFrame from './PaneFrame.vue';
 import PredictionBar from './PredictionBar.vue';
 import ProgramPanel from './ProgramPanel.vue';
 import SidebarColumn from './SidebarColumn.vue';
 import StackPanel from './StackPanel.vue';
 import StageColumn from './StageColumn.vue';
+import TopicControls from './TopicControls.vue';
 import TransportBar from './TransportBar.vue';
 
 const props = defineProps<{
@@ -169,7 +169,12 @@ const allCommands = computed(() => [...commands.value, ...topics.commands.value]
   <!-- Left: what you write. Right: the machine: the CPU, then what is on its bus. -->
   <PaneFrame>
     <!-- Each pane's panels can be dragged into any order, but never into the other pane. -->
-    <CpuTopicSidebar v-if="topicSidebar" :topics="topics" :topic="topicSidebar" />
+    <TopicControls
+      v-if="topicSidebar"
+      :key="topicSidebar.topic"
+      :shown="topicSidebar.shown"
+      :column="topicSidebar.column"
+    />
     <!-- Kept under a topic's, with the instruction that is being written. -->
     <SidebarColumn
       v-show="!topicSidebar"

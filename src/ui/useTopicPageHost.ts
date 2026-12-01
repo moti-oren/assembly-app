@@ -1,5 +1,5 @@
 import { useStageReveal } from './useStageSections';
-import type { TopicHost } from './useTopicPart';
+import type { TopicHost } from './topicModel';
 import { useTopicView } from './useTopicView';
 
 /** A topic's own page, as what the topic is shown in. */

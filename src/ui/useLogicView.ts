@@ -6,7 +6,7 @@ import { useHexStyle } from './useHexStyle';
 import { useLayoutMode } from './useLayoutMode';
 import { useLogicCommands } from './useLogicCommands';
 import { useLogicLens } from './useLogicLens';
-import type { TopicView } from './useTopicPart';
+import type { TopicModel } from './topicModel';
 
 /** The logic topic over a CPU's moment. */
 export function useLogicView(moment: () => CpuMoment<AluLink> | null, drawn?: () => boolean) {
@@ -32,7 +32,7 @@ export function useLogicView(moment: () => CpuMoment<AluLink> | null, drawn?: ()
     commands: useLogicCommands(lens),
     restore: lens.restore,
     rest: lens.time.pause
-  } satisfies TopicView & { lens: unknown };
+  } satisfies TopicModel & { lens: unknown };
 }
 
 export type LogicView = ReturnType<typeof useLogicView>;

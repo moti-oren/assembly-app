@@ -8,7 +8,7 @@ import { useStorageCommands, type StorageCircuit } from './useStorageCommands';
 import { useStorageFile } from './useStorageFile';
 import { useStorageLens } from './useStorageLens';
 import { useStorageSequence } from './useStorageSequence';
-import type { TopicHost, TopicView } from './useTopicPart';
+import type { TopicHost, TopicModel } from './topicModel';
 
 /** The sidebar's sections: which circuit each part of the drawing shows. */
 const SECTIONS: readonly TopicSectionInfo[] = [
@@ -82,7 +82,7 @@ export function useStorageView(moment: () => CpuMoment<RegisterLink> | null, hos
     sections: computed(() => SECTIONS),
     commands: useStorageCommands(lens, file, sequence, reveal),
     restore: lens.restore
-  } satisfies TopicView & Record<string, unknown>;
+  } satisfies TopicModel & Record<string, unknown>;
 }
 
 export type StorageView = ReturnType<typeof useStorageView>;

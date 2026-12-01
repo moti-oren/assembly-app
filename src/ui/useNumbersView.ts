@@ -8,7 +8,7 @@ import { useNumberLens } from './useNumberLens';
 import { useNumbersCommands } from './useNumbersCommands';
 import { usePageArchitecture } from './usePageSession';
 import { architectureLabel } from './architectures';
-import type { TopicView } from './useTopicPart';
+import type { TopicModel } from './topicModel';
 
 /** The number topic over a CPU's moment. */
 export function useNumbersView(moment: () => CpuMoment<NumberLink> | null) {
@@ -48,7 +48,7 @@ export function useNumbersView(moment: () => CpuMoment<NumberLink> | null) {
     sections,
     commands: useNumbersCommands(lens),
     restore: lens.restore
-  } satisfies TopicView & { lens: unknown };
+  } satisfies TopicModel & { lens: unknown };
 }
 
 export type NumbersView = ReturnType<typeof useNumbersView>;

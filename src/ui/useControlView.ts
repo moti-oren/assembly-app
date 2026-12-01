@@ -6,7 +6,7 @@ import { sectionKey, type TopicSectionInfo } from './topicSections';
 import { useControlCommands } from './useControlCommands';
 import { useControlLens } from './useControlLens';
 import { useLayoutMode } from './useLayoutMode';
-import type { TopicHost, TopicView } from './useTopicPart';
+import type { TopicHost, TopicModel } from './topicModel';
 import { useTopicSections } from './useTopicSections';
 
 /** The control topic over a CPU's moment. */
@@ -53,7 +53,7 @@ export function useControlView(moment: () => CpuMoment<ControlLink> | null, host
       revealPc: () => void host.reveal(() => places.pc.value)
     }),
     restore: lens.restore
-  } satisfies TopicView & Record<string, unknown>;
+  } satisfies TopicModel & Record<string, unknown>;
 }
 
 export type ControlView = ReturnType<typeof useControlView>;
