@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { changeTitle, describeWrite, type ValueChange } from '@/ui/stepDiff';
+import { describeWrite, type ValueChange } from '@/ui/stepDiff';
 import TapTooltip from './TapTooltip.vue';
 import ValueDiff from './ValueDiff.vue';
 
@@ -23,7 +23,6 @@ defineProps<{
         type="button"
         class="cursor-help rounded-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
         :aria-label="describeWrite(label, change)"
-        :title="changeTitle(label, change)"
         @click="toggle"
       >
         <slot />
