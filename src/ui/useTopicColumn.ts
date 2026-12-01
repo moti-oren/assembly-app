@@ -1,4 +1,5 @@
 import { computed } from 'vue';
+import type { PaletteCommand } from './paletteCommand';
 import { moveAmongVisible } from './reorder';
 import { movedSizes, panelStyle, type SidebarState } from './sidebarColumn';
 import { firstSize, leastSection, wholeOrder } from './topicLayout';
@@ -73,3 +74,19 @@ export function useTopicColumn(topic: LinkedTopic, sections: () => readonly Topi
 }
 
 export type TopicColumn = ReturnType<typeof useTopicColumn>;
+
+/** The palette commands of a topic's sidebar: its sections to close or fold away. */
+export function columnCommands(column: TopicColumn): PaletteCommand[] {
+  return [
+    ...column.switches.value.map((each) => ({
+      group: 'Sidebar',
+      label: `${each.shown ? 'Hide' : 'Show'} the ${column.labels.value[each.id]} panel`,
+      run: each.flip
+    })),
+    ...column.keys.value.map((id) => ({
+      group: 'Sidebar',
+      label: `${column.state.isCollapsed(id) ? 'Expand' : 'Collapse'} the ${column.labels.value[id]} panel`,
+      run: () => column.state.toggle(id)
+    }))
+  ];
+}

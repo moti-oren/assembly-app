@@ -35,7 +35,7 @@ defineSlots<{
 }>();
 
 const mode = useLayoutMode();
-const { topic } = useTopic();
+const { goTo } = useTopic();
 const moreOpen = ref(false);
 /** A phone's bar frames every button, as the CPU's does there. */
 const framed = computed(() => (mode.value === 'phone' ? 'outline' : 'ghost'));
@@ -53,7 +53,7 @@ function closeMore(): void {
 
 function goFromMore(to: LinkedTopic): void {
   moreOpen.value = false;
-  topic.value = to;
+  goTo(to);
 }
 </script>
 
@@ -128,46 +128,7 @@ function goFromMore(to: LinkedTopic): void {
       <slot />
     </div>
 
-    <div v-if="mode === 'desktop'" class="flex items-center gap-3">
-      <div v-if="switches.length > 0" class="toggle-group" role="group" aria-label="Panels">
-        <Tooltip v-for="each in switches" :key="each.id">
-          <TooltipTrigger as-child>
-            <Button
-              variant="ghost"
-              size="sm"
-              class="px-2.5 pointer-coarse:h-11 pointer-coarse:min-w-11"
-              :aria-label="each.name"
-              :aria-pressed="each.shown"
-              @click="each.flip"
-            >
-              <PanelLeft />
-              <span class="hidden xl:inline">{{ each.name }}</span>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent class="xl:hidden">{{ each.name }}</TooltipContent>
-        </Tooltip>
-      </div>
-      <nav class="toggle-group" aria-label="Other topics">
-        <!-- Icons only where there is no room; what is found there is always in the tooltip. -->
-        <Tooltip v-for="way in ways" :key="way.to">
-          <TooltipTrigger as-child>
-            <Button
-              variant="ghost"
-              size="sm"
-              class="px-2.5 pointer-coarse:h-11 pointer-coarse:min-w-11"
-              :aria-label="`${way.name}: ${way.label}`"
-              @click="topic = way.to"
-            >
-              <TopicIcon :topic="way.to" />
-              <span class="hidden xl:inline">{{ way.name }}</span>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>{{ way.label }}</TooltipContent>
-        </Tooltip>
-      </nav>
-    </div>
     <TransportMore
-      v-else
       v-model:open="moreOpen"
       :sheet="mode === 'phone'"
       :label="switches.length > 0 ? 'Panels and other topics' : 'Other topics'"

@@ -1,14 +1,21 @@
 /** Where the focus goes when what held it is gone: plain DOM, for whoever took it away. */
 
-function focusOn(selector: string): boolean {
+import type { LinkedTopic } from './topics';
+
+function focusOn(selector: string, options?: FocusOptions): boolean {
   const element = document.querySelector<HTMLElement>(selector);
-  element?.focus();
+  element?.focus(options);
   return element !== null && document.activeElement === element;
 }
 
 /** The stage, or the whole page where the stage is out of sight (a phone's other views). */
 export function focusStage(): void {
   if (!focusOn('[data-pane="stage"]')) focusOn('.workbench');
+}
+
+/** The header of a topic under the CPU; it comes in sight unless told otherwise. */
+export function focusTopic(topic: LinkedTopic, options?: FocusOptions): void {
+  focusOn(`[data-topic="${topic}"] [aria-expanded]`, options);
 }
 
 /** The CPU's own choice, on the start page or in a phone's empty program, or the stage. */

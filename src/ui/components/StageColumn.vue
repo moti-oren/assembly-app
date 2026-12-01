@@ -22,7 +22,7 @@ const emit = defineEmits<{
   commands: [];
 }>();
 
-defineSlots<Record<StageKey, () => unknown>>();
+defineSlots<Record<StageKey, () => unknown> & { topics?: () => unknown }>();
 
 const { showCpu } = useStartPage();
 /** Whether the panels come in place of the start page, and so fade in. */
@@ -60,6 +60,10 @@ function openOver(what: 'examples' | 'commands'): void {
       :data-in-view="phoneViewOf(key)"
     >
       <slot :name="key" />
+    </div>
+    <!-- The topics that are a part of the CPU's page. -->
+    <div v-if="$slots.topics" v-show="!startShown" class="min-w-0 shrink-0">
+      <slot name="topics" />
     </div>
   </section>
 </template>

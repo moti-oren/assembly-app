@@ -59,6 +59,17 @@ export function useStageCommands(): ComputedRef<PaletteCommand[]> {
   );
 }
 
+const LEVEL: InjectionKey<number> = Symbol('the level of a section of the stage');
+
+/** Says which heading the sections drawn under this one have: a topic under the CPU has its own. */
+export function provideStageLevel(level: number): void {
+  provide(LEVEL, level);
+}
+
+export function useStageLevel(): number {
+  return inject(LEVEL, 2);
+}
+
 /** Makes a section of the stage a place the palette goes to, for as long as it is drawn. */
 export function useStageSection(
   section: Readonly<Ref<HTMLElement | null>>,

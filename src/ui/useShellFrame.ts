@@ -10,7 +10,7 @@ import { useWorkbenchView } from './useWorkbenchView';
  * CPU, Memory & I/O) or a topic's (Controls, the stage), each kept where it was left.
  */
 export function useShellFrame() {
-  const { topic } = useTopic();
+  const { page: topic } = useTopic();
   const architecture = useShownArchitecture();
   const cpuView = useWorkbenchView().view;
   const topicView = useTopicView().view;

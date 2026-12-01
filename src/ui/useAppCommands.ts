@@ -38,23 +38,24 @@ export function useAppCommands(): ComputedRef<PaletteCommand[]> {
     { on: predictBuilder, what: 'on an instruction from the builder' },
     { on: predictRun, what: 'during a run' }
   ];
-  const { topic } = useTopic();
+  const { topic, inPage, goTo } = useTopic();
   const feedback = useFeedback();
 
   return computed<PaletteCommand[]>(() => [
     ...tabCommands.value,
-    ...TOPIC_CHOICES.filter((choice) => choice.id !== topic.value).map((choice) => ({
-      group: 'Topics',
-      // The word the activity bar shows, so the same topic is called one thing; its long name is
-      // still found.
-      label: `Go to ${choice.label}`,
-      keywords: choice.name,
-      // The other topic's page takes focus; the palette must not take it back as it closes.
-      moves: 'focus' as const,
-      run: () => {
-        topic.value = choice.id;
-      }
-    })),
+    // On the CPU's page the one gone to may be out of sight again.
+    ...TOPIC_CHOICES.filter((choice) => inPage.value || choice.id !== topic.value).map(
+      (choice) => ({
+        group: 'Topics',
+        // The word the activity bar shows, so the same topic is called one thing; its long name is
+        // still found.
+        label: `Go to ${choice.label}`,
+        keywords: choice.name,
+        // The other topic's page takes focus; the palette must not take it back as it closes.
+        moves: 'focus' as const,
+        run: () => goTo(choice.id)
+      })
+    ),
     // Every topic follows the CPU on show, so any page can change it.
     ...ARCHITECTURE_CHOICES.filter((choice) => choice.id !== architecture.value).map((choice) => ({
       group: 'CPU',

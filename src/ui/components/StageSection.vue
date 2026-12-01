@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useStageSection } from '@/ui/useStageSections';
+import { useStageLevel, useStageSection } from '@/ui/useStageSections';
 
 const props = defineProps<{
   title: string;
@@ -18,6 +18,7 @@ defineSlots<{
   lesson?: () => unknown;
 }>();
 
+const level = useStageLevel();
 useStageSection(
   useTemplateRef<HTMLElement>('section'),
   () => props.place ?? props.label ?? props.title
@@ -37,8 +38,8 @@ useStageSection(
   >
     <Card size="sm">
       <CardHeader>
-        <CardTitle role="heading" aria-level="2">
-          <h2>{{ title }}</h2>
+        <CardTitle role="heading" :aria-level="level">
+          <component :is="`h${level}`">{{ title }}</component>
         </CardTitle>
         <CardAction v-if="$slots.aside" class="text-xs text-muted-foreground">
           <slot name="aside" />

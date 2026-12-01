@@ -42,6 +42,7 @@ import { useSettings } from '@/ui/useSettings';
 import { useSidebarLayout } from '@/ui/useSidebarLayout';
 import { useWorkbenchView } from '@/ui/useWorkbenchView';
 import { useShare } from '@/ui/useShare';
+import { providePageSession } from '@/ui/usePageSession';
 import { useShellFrame } from '@/ui/useShellFrame';
 import { useShellParts } from '@/ui/useShellParts';
 import { useSharedProgram } from '@/ui/useSharedProgram';
@@ -76,7 +77,7 @@ const ShareDialog = defineAsyncComponent(() => import('@/ui/components/ShareDial
 const architecture = useShownArchitecture();
 const tabs = useTabs();
 const { shown } = tabs;
-const { topic } = useTopic();
+const { topic, page: pageTopic } = useTopic();
 useKeyboardInset();
 useTabKeys();
 useAppAnalytics();
@@ -137,7 +138,15 @@ const pages = new WeakMap<CpuSession, Component>();
 function pageOf(session: CpuSession): Component {
   const found =
     pages.get(session) ??
-    markRaw(defineComponent({ name: session.id, setup: () => () => workbenchOf(session) }));
+    markRaw(
+      defineComponent({
+        name: session.id,
+        setup() {
+          providePageSession(session);
+          return () => workbenchOf(session);
+        }
+      })
+    );
   pages.set(session, found);
   return found;
 }
@@ -151,7 +160,7 @@ onMounted(() => {
 });
 
 // A program left running on a timer would keep stepping out of sight.
-watch([() => shown.value.id, topic], () => {
+watch([() => shown.value.id, pageTopic], () => {
   shown.value.cpu.pause();
   sound.play('detent');
 });
@@ -214,25 +223,25 @@ watch([() => shown.value.id, topic], () => {
           <!-- A page once shown is kept until its tab is closed, so going back to it is instant. -->
           <KeepAlive :exclude="tabs.gone.value">
             <LogicWorkbench
-              v-if="topic === 'logic'"
+              v-if="pageTopic === 'logic'"
               :moment="moments.circuit.value"
               @seek="moments.seek"
               @back="topic = 'cpu'"
             />
             <NumbersWorkbench
-              v-else-if="topic === 'numbers'"
+              v-else-if="pageTopic === 'numbers'"
               :moment="moments.numbers.value"
               @seek="moments.seek"
               @back="topic = 'cpu'"
             />
             <StorageWorkbench
-              v-else-if="topic === 'storage'"
+              v-else-if="pageTopic === 'storage'"
               :moment="moments.registers.value"
               @seek="moments.seek"
               @back="topic = 'cpu'"
             />
             <ControlWorkbench
-              v-else-if="topic === 'control'"
+              v-else-if="pageTopic === 'control'"
               :moment="moments.control.value"
               @seek="moments.seek"
               @back="topic = 'cpu'"

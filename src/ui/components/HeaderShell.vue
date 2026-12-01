@@ -36,7 +36,7 @@ const mode = useLayoutMode();
  * switch: the commands become an icon, and the rest goes into one menu.
  */
 const compact = computed(() => mode.value !== 'desktop');
-const { topic } = useTopic();
+const { topic, goTo: goToTopic } = useTopic();
 const feedback = useFeedback();
 const settings = useSettings();
 const { tabs } = useTabs();
@@ -47,7 +47,7 @@ const shortcut = isApple ? '⌘K' : 'Ctrl K';
 
 function goTo(id: TopicId): void {
   menuOpen.value = false;
-  topic.value = id;
+  goToTopic(id);
 }
 
 function feedbackFromMenu(): void {

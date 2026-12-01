@@ -9,6 +9,7 @@
     Line
   "
 >
+import { computed, useTemplateRef } from 'vue';
 import type { ExecutionRecord } from '@/core/shared/executionRecord';
 import type { ChallengeInstruction } from '@/core/shared/challenge';
 import type { CpuState } from '@/core/shared/state';
@@ -18,12 +19,15 @@ import { CLOSE_LABELS } from '@/ui/sidebarLayout';
 import { useChallenges } from '@/ui/useChallenges';
 import type { CpuOf } from '@/ui/useCpu';
 import { useCpuWorkbench, type LastRun, type WorkbenchKit } from '@/ui/useCpuWorkbench';
+import { useCpuTopics } from '@/ui/useCpuTopics';
 import { PANEL_LABELS } from '@/ui/usePanelOrder';
 import AppChrome from './AppChrome.vue';
 import ChallengePanel from './ChallengePanel.vue';
 import DevicesPanel from './DevicesPanel.vue';
 import HistoryLog from './HistoryLog.vue';
 import InstructionBuilder from './InstructionBuilder.vue';
+import CpuTopics from './CpuTopics.vue';
+import CpuTopicSidebar from './CpuTopicSidebar.vue';
 import PaneFrame from './PaneFrame.vue';
 import PredictionBar from './PredictionBar.vue';
 import ProgramPanel from './ProgramPanel.vue';
@@ -94,10 +98,15 @@ const {
   leaveStart,
   openExample
 } = workbench;
-const { historyShown, bytesShown, devicesShown, inspect } = panels;
+const { devicesShown, inspect } = panels;
 const { leftKeys, rightKeys, state: sidebarState, closable, move, close } = columns;
 const { programLines, draft, encodingShown } = code;
 const { open: challengesOpen } = useChallenges();
+const topics = useCpuTopics(useTemplateRef<HTMLElement>('topicFolds'));
+const { inPage: topicsHere, sidebar: topicSidebar } = topics;
+const historySwitch = topics.sidebarSwitch(panels.historyShown);
+const bytesSwitch = topics.sidebarSwitch(panels.bytesShown);
+const allCommands = computed(() => [...commands.value, ...topics.commands.value]);
 </script>
 
 <!--
@@ -111,7 +120,7 @@ const { open: challengesOpen } = useChallenges();
     v-model:clear-asked="clearAsked"
     v-model:reset-asked="resetAsked"
     :examples="cpu.architecture.examples"
-    :commands="commands"
+    :commands="allCommands"
     :program-length="program.length"
     :history-length="historyLength"
     @load-example="openExample"
@@ -134,9 +143,9 @@ const { open: challengesOpen } = useChallenges();
     <template #bar>
       <TransportBar
         v-model:speed="speed"
-        v-model:history-shown="historyShown"
+        v-model:history-shown="historySwitch"
         v-model:devices-shown="devicesShown"
-        v-model:bytes-shown="bytesShown"
+        v-model:bytes-shown="bytesSwitch"
         :finished="finished"
         :empty="program.length === 0"
         :running="running"
@@ -160,7 +169,10 @@ const { open: challengesOpen } = useChallenges();
   <!-- Left: what you write. Right: the machine: the CPU, then what is on its bus. -->
   <PaneFrame>
     <!-- Each pane's panels can be dragged into any order, but never into the other pane. -->
+    <CpuTopicSidebar v-if="topicSidebar" :topics="topics" :topic="topicSidebar" />
+    <!-- Kept under a topic's, with the instruction that is being written. -->
     <SidebarColumn
+      v-show="!topicSidebar"
       class="workbench-pane"
       data-pane="sidebar"
       label="The program and the instruction builder"
@@ -267,6 +279,9 @@ const { open: challengesOpen } = useChallenges();
         <DevicesPanel :state="state" :access="kit.deviceAccess" @input="cpu.setInput" />
       </template>
       <template #memory><slot name="memory" /></template>
+      <template v-if="topicsHere" #topics>
+        <div ref="topicFolds"><CpuTopics :topics="topics" /></div>
+      </template>
     </StageColumn>
   </PaneFrame>
 </template>

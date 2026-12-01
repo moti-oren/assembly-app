@@ -11,10 +11,12 @@ const DELAY_MS = 150;
 /**
  * The adder of the logic topic slowed down: its wires gate delay by gate delay, from the moment
  * its inputs changed to the moment it comes to rest. Off, the circuit is shown at rest.
+ * `drawn` is whether the circuit is drawn at all.
  */
 export function useLogicTime(
   request: Readonly<Ref<AluRequest>>,
-  solution: Readonly<Ref<AluSolution>>
+  solution: Readonly<Ref<AluSolution>>,
+  drawn: () => boolean
 ) {
   const { calm } = usePreferences();
   /** Whether the learner asked for time; only the adder has it to show. */
@@ -61,10 +63,13 @@ export function useLogicTime(
     timer = window.setTimeout(tick, DELAY_MS);
   }
 
-  /** Shows a change from its first moment. With motion cut down it is shown at rest, to step through. */
+  /**
+   * Shows a change from its first moment. With motion cut down it is shown at rest, to step
+   * through, and so is one nobody sees.
+   */
   function begin(): void {
     pause();
-    if (calm.value) {
+    if (calm.value || !drawn()) {
       step.value = last.value;
       return;
     }

@@ -1,6 +1,6 @@
 import { computed, nextTick } from 'vue';
 import { focusOncePageShown, focusShownTab } from './pageFocus';
-import { useShownArchitecture } from './useShownArchitecture';
+import { usePageArchitecture } from './usePageSession';
 import { useTabs } from './useTabs';
 import { useTopic } from './useTopic';
 
@@ -9,7 +9,7 @@ import { useTopic } from './useTopic';
  * another: a tab of its own, with the CPU chosen left as it is.
  */
 export function useOpenRiscvTab() {
-  const architecture = useShownArchitecture();
+  const architecture = usePageArchitecture();
   const { openEmpty } = useTabs();
   const { topic } = useTopic();
   /** Whether the CPU on show is another one. */
