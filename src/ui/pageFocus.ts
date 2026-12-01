@@ -18,6 +18,11 @@ export function focusTopic(topic: LinkedTopic, options?: FocusOptions): void {
   focusOn(`[data-topic="${topic}"] [aria-expanded]`, options);
 }
 
+/** Whether a topic's header holds the focus, and so was read out. */
+export function topicHasFocus(topic: LinkedTopic): boolean {
+  return document.activeElement?.closest(`[data-topic="${topic}"] [aria-expanded]`) != null;
+}
+
 /** The CPU's own choice, on the start page or in a phone's empty program, or the stage. */
 export function focusCpuChoice(): void {
   if (!focusOn('[data-cpu-choice]')) focusStage();

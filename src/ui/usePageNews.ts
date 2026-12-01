@@ -1,5 +1,6 @@
 import { ref, watch, type Ref } from 'vue';
 import { useTimeoutFn } from '@vueuse/core';
+import { topicHasFocus } from './pageFocus';
 import { pageSaid } from './pageNews';
 import { useShownArchitecture } from './useShownArchitecture';
 import { useTopic } from './useTopic';
@@ -21,7 +22,10 @@ export function usePageNews(): Readonly<Ref<string>> {
   const said = ref('');
   const { start } = useTimeoutFn(
     () => {
-      said.value = pageSaid(topic.value, architecture.value, inPage.value);
+      const { value: id } = topic;
+      // Its header took the focus, which says it.
+      if (inPage.value && id !== 'cpu' && topicHasFocus(id)) return;
+      said.value = pageSaid(id, architecture.value, inPage.value);
     },
     AFTER_FOCUS_MS,
     { immediate: false }
