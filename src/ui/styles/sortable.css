@@ -1,0 +1,102 @@
+/* A column of panels being put in another order (SortableColumn.vue). */
+
+@layer components {
+  /* The other cards slide aside as the dragged one passes them. Timings come from SortableColumn. */
+  .sortable-item {
+    transition: translate var(--sortable-slide) var(--sortable-easing);
+  }
+  .sortable-item [data-slot='card'] {
+    transition: box-shadow 200ms ease-out;
+  }
+  /* The dragged card follows the pointer at once, lifted a little off the page. */
+  .sortable-lifted {
+    z-index: var(--z-drag);
+    scale: 1.02;
+    transition: scale var(--motion-quick) ease-out;
+  }
+  /* Dropped: it glides into its place and settles back down. */
+  .sortable-settling {
+    z-index: var(--z-drag);
+    transition:
+      translate var(--sortable-settle) var(--sortable-easing),
+      scale var(--sortable-settle) ease-out;
+  }
+  .sortable-instant .sortable-item,
+  .sortable-instant .sortable-item [data-slot='card'] {
+    transition: none;
+  }
+  :root.sorting,
+  :root.sorting * {
+    cursor: grabbing !important;
+    user-select: none;
+  }
+
+  :root[data-motion='reduced'] {
+    .sortable-item,
+    .sortable-item [data-slot='card'] {
+      transition: none;
+    }
+    .sortable-lifted {
+      scale: none;
+    }
+  }
+}
+
+/* A panel being dragged covers the ones it passes over. */
+.workbench .sortable-lifted [data-slot='card'],
+.workbench .sortable-settling [data-slot='card'] {
+  --tw-ring-color: var(--border);
+  --tw-shadow: var(--drag-shadow);
+  border-bottom-color: transparent;
+  background: var(--pane);
+}
+/*
+ * It grows past both sides of its pane, which scrolls and so clips what leaves it. While a drag is
+ * on, the pane reaches that much further each way (the panels in it keep their width and place) and
+ * what stays behind at its own size, its surface and its line, is drawn under it. Its scrollbar,
+ * which would move out with it, is hidden, and its room (--sortable-edge) kept.
+ */
+@media (width >= 48rem) {
+  .workbench:has(> .sortable-active) {
+    --drag-room: 2rem;
+  }
+  .workbench:has(> .sortable-active)::before {
+    content: '';
+    z-index: var(--z-drag);
+    grid-row: 1 / -1;
+    grid-column: 1;
+    border-right: 1px solid var(--border);
+    background: var(--recessed);
+  }
+  .workbench-pane[data-pane='sidebar'].sortable-active {
+    z-index: var(--z-drag);
+    margin-inline: calc(-1 * var(--drag-room));
+    border-right: 0;
+    padding-inline: var(--drag-room) calc(var(--drag-room) + var(--sortable-edge));
+    background: transparent;
+    scrollbar-width: none;
+  }
+  .workbench-pane[data-pane='sidebar'].sortable-active::-webkit-scrollbar {
+    display: none;
+  }
+}
+/* The drawer of a tablet, the same way. */
+@media (width >= 48rem) and (width < 64rem) {
+  .workbench:has(> .sortable-active)::before {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    z-index: var(--z-drawer);
+    width: var(--drawer-width);
+    box-shadow: var(--shadow-overlay);
+  }
+  /* Closed in the middle of a drag, it leaves nothing behind. */
+  .workbench[data-drawer='closed']::before {
+    visibility: hidden;
+  }
+  .workbench-pane[data-pane='sidebar'].sortable-active {
+    z-index: var(--z-drawer);
+    width: calc(var(--drawer-width) + 2 * var(--drag-room));
+    box-shadow: none;
+  }
+}
