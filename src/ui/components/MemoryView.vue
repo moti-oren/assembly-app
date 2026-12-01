@@ -11,7 +11,6 @@ import { formatHex, parseNumber } from '@/core/shared/numbers';
 import type { SegmentRegister } from '@/core/x86/registers';
 import type { CpuState } from '@/core/x86/state';
 import { describeMemoryAccess } from '@/ui/describe';
-import { warmth as byteWarmth } from '@/ui/memoryHeat';
 import { writtenByte, type ByteChange } from '@/ui/stepDiff';
 import { byteLabel, segmentRows, workedAddress } from '@/ui/x86MemoryView';
 import { Button } from '@/components/ui/button';
@@ -25,10 +24,8 @@ import {
   SelectValue
 } from '@/components/ui/select';
 import AddressSum from './AddressSum.vue';
-import ChangeMark from './ChangeMark.vue';
 import InfoTip from './InfoTip.vue';
-import RollingDigits from './RollingDigits.vue';
-import WriteTip from './WriteTip.vue';
+import MemoryByte from './MemoryByte.vue';
 
 const props = defineProps<{
   state: CpuState;
@@ -66,8 +63,6 @@ const rows = computed(() => {
   const segmentValue = props.state.registers[segment.value];
   return segmentRows(props.state, segmentValue, startOffset.value, MEMORY_ROWS, columns.value);
 });
-
-const warmth = (address: number): string | undefined => byteWarmth(props.heat, address);
 
 const lastAccess = computed(() => {
   void props.state.memoryVersion;
@@ -278,28 +273,16 @@ function reveal(jump: () => void): void {
                   @focus="grid.onCellFocus(rowIndex, column)"
                   @mouseenter="pointed = (row.offset + column) & 0xffff"
                 >
-                  <WriteTip
-                    :change="writtenByte(writes, byte.address)"
+                  <MemoryByte
+                    :address="byte.address"
+                    :value="byte.value"
                     :label="`Physical ${formatPhysical(byte.address)}h`"
-                  >
-                    <ChangeMark
-                      :on="writtenByte(writes, byte.address)?.unchanged === false"
-                      :written="writtenByte(writes, byte.address)?.unchanged"
-                      :tick="tick"
-                      :data-loc="`mem:${byte.address}`"
-                      :style="{ backgroundColor: warmth(byte.address) }"
-                      :class="[
-                        heat.get(byte.address) === 0
-                          ? 'font-semibold'
-                          : byte.value === 0
-                            ? 'byte-zero'
-                            : '',
-                        { 'byte-pointed': pointed === ((row.offset + column) & 0xffff) }
-                      ]"
-                    >
-                      <RollingDigits :text="formatHex(byte.value, 8)" />
-                    </ChangeMark>
-                  </WriteTip>
+                    :change="writtenByte(writes, byte.address)"
+                    :age="heat.get(byte.address)"
+                    :quiet="byte.value === 0 && heat.get(byte.address) !== 0"
+                    :pointed="pointed === ((row.offset + column) & 0xffff)"
+                    :tick="heat.has(byte.address) ? tick : 0"
+                  />
                 </td>
                 <!-- A character and its byte light up together, whichever one is pointed at. -->
                 <td class="py-0.5 pl-3 whitespace-pre text-muted-foreground">
