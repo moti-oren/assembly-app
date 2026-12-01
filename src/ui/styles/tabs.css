@@ -109,8 +109,10 @@
       opacity: 0;
     }
   }
+  .tab-name-field:focus-visible {
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--foreground) 75%, transparent);
+  }
   .tab-button:focus-visible,
-  .tab-name-field:focus-visible,
   .tab-close:focus-visible,
   .tab-new:focus-visible {
     box-shadow: inset 0 0 0 2px var(--ring);

@@ -1,4 +1,14 @@
-/* A text field: its size on a touch screen. */
+/* A text field: how it shows the focus, and its size on a touch screen. */
+
+/*
+ * The caret says where typing goes, so the focus only deepens the field's edge: no halo around it.
+ * Unlayered, so the generated fields are restyled without being hand-edited. One that is refused
+ * keeps its own edge.
+ */
+:is([data-slot='input'], [data-slot='textarea']):focus-visible:not([aria-invalid='true']) {
+  border-color: color-mix(in oklch, var(--foreground) 75%, transparent);
+  box-shadow: none;
+}
 
 /*
  * A field under 16px makes iOS zoom the page in when it takes focus. Unlayered, so it holds
