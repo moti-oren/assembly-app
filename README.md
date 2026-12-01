@@ -128,8 +128,9 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
 - The app opens with no tabs, on a start page in place of the CPU: its mark, **Open an example**,
   **Write an instruction**, **Show the CPU** and **All commands**, and under them **Recent**, the
   programs you worked on before. The CPU takes the page's place, as a tab, as soon as you begin an
-  instruction, open a program, ask for it or change what its stage shows, so it is in sight before
-  anything runs. A phone has no start page; there an empty program lists the recent ones.
+  instruction, open a program, ask for it or change how it is drawn, so it is in sight before
+  anything runs. **I/O** and **Stack** in the bottom bar open no tab: they set what the tabs show
+  once they open. A phone has no start page; there an empty program lists the recent ones.
 - Each tab, in the strip over the right side, is a CPU with its own program, registers, memory and
   history. The left column belongs to the tab on show, which its **Program** panel names; so do
   the other topics: going from one to another never changes the tab. Examples, challenges, comparison tasks and shared links each open in a new tab
@@ -825,8 +826,9 @@ npm run verify:6502 # check the 6502 core against py65
 - האפליקציה נפתחת בלי טאבים, במסך פתיחה במקום המעבד: הסמל שלה, **Open an example**,
   **Write an instruction**, **Show the CPU** ו-**All commands**, ומתחתיהם **Recent**, התוכניות
   שעבדת עליהן קודם. המעבד תופס את מקום המסך, כטאב, ברגע שמתחילים הוראה, פותחים תוכנית, מבקשים
-  אותו או משנים את מה שמוצג באזור שלו, כך שהוא גלוי לפני שמשהו רץ. בטלפון אין מסך פתיחה, ותוכנית
-  ריקה מציגה שם את האחרונות.
+  אותו או משנים את האופן שבו הוא מצויר, כך שהוא גלוי לפני שמשהו רץ. **I/O** ו-**Stack** בסרגל
+  התחתון לא פותחים טאב: הם קובעים מה יוצג בטאבים כשייפתחו. בטלפון אין מסך פתיחה, ותוכנית ריקה
+  מציגה שם את האחרונות.
 - כל טאב, בשורה שמעל הצד הימני, הוא מעבד עם תוכנית, רגיסטרים, זיכרון והיסטוריה משלו. העמודה
   השמאלית שייכת לטאב המוצג, וחלונית **Program** נוקבת בשמו; כך גם הנושאים האחרים: מעבר ביניהם
   לא מחליף את הטאב. דוגמאות,
