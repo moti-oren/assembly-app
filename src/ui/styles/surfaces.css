@@ -288,6 +288,13 @@
   box-shadow: 0 0 0 1px var(--tooltip-border);
   color: var(--tooltip-foreground);
 }
+/*
+ * The tooltip of a value or a cell stands over other values that have one: the pointer passes
+ * through it, with the box that places it, to theirs (useHoverTip.ts).
+ */
+[data-reka-popper-content-wrapper]:has(> [data-hover-tip]) {
+  pointer-events: none;
+}
 /* A key named in a tooltip: a wash of the tooltip's own ink, in either theme. */
 [data-slot='tooltip-content'] [data-slot='kbd'] {
   background: color-mix(in oklch, var(--tooltip-foreground) 20%, transparent);
