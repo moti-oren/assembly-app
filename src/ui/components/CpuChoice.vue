@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick } from 'vue';
-import { ChevronsUpDown, Cpu } from '@lucide/vue';
+import { ChevronDown, Cpu } from '@lucide/vue';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -55,7 +55,7 @@ function onCloseAutoFocus(event: Event): void {
       >
         <Cpu aria-hidden="true" />
         <span>CPU: {{ architectureLabel(architecture) }}</span>
-        <ChevronsUpDown class="ml-auto text-muted-foreground" aria-hidden="true" />
+        <ChevronDown class="ml-auto text-muted-foreground" aria-hidden="true" />
       </button>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="start" class="w-48" @close-auto-focus="onCloseAutoFocus">

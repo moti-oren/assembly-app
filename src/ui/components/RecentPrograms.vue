@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick } from 'vue';
-import { History, Trash2 } from '@lucide/vue';
+import { History, X } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { architectureLabel } from '@/ui/architectures';
@@ -41,7 +41,7 @@ function open(entry: RecentProgram): void {
 <!-- The programs worked on before that are not open now, the latest first. -->
 <template>
   <section v-if="listed.length > 0" aria-label="Recent programs">
-    <!-- The bin's icon ends where the rows' own text does, also in a finger's larger button. -->
+    <!-- The button's X ends where the rows' own text does, also in a finger's larger button. -->
     <div class="flex items-center justify-between gap-2 pr-1 pointer-coarse:pr-0">
       <h3 class="sheet-heading px-2">Recent</h3>
       <Tooltip>
@@ -53,7 +53,7 @@ function open(entry: RecentProgram): void {
             aria-label="Clear the recent programs"
             @click="emit('clear')"
           >
-            <Trash2 />
+            <X />
           </Button>
         </TooltipTrigger>
         <TooltipContent>Clear the recent programs</TooltipContent>
