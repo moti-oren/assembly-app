@@ -45,7 +45,7 @@ function changed(flag: FlagName): boolean {
           <TooltipTrigger as-child>
             <div
               tabindex="0"
-              class="change-mark flex cursor-help flex-col gap-0.5 rounded-md border px-2 py-1.5 outline-none xl:px-1.5 focus-visible:ring-3 focus-visible:ring-ring/50"
+              class="change-mark flight-wait flex cursor-help flex-col gap-0.5 rounded-md border px-2 py-1.5 outline-none xl:px-1.5 focus-visible:ring-3 focus-visible:ring-ring/50"
               :class="[
                 changed(flag)
                   ? 'border-transparent bg-changed text-changed-foreground'

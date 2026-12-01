@@ -2,7 +2,7 @@
 import { computed, ref, useId } from 'vue';
 import { Layers } from '@lucide/vue';
 import { printable } from '@/core/shared/devices';
-import { formatHex, parseNumber } from '@/core/shared/numbers';
+import { parseNumber } from '@/core/shared/numbers';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -15,14 +15,11 @@ import {
   type ByteAt,
   type MemoryPlace
 } from '@/ui/flatMemory';
-import { warmth as byteWarmth } from '@/ui/memoryHeat';
 import { columnGap, MEMORY_ROWS, rowStart, showsText } from '@/ui/memoryColumns';
 import { useMemoryColumns } from '@/ui/useMemoryColumns';
 import { writtenByte, type ByteChange } from '@/ui/stepDiff';
-import ChangeMark from './ChangeMark.vue';
 import InfoTip from './InfoTip.vue';
-import RollingDigits from './RollingDigits.vue';
-import WriteTip from './WriteTip.vue';
+import MemoryByte from './MemoryByte.vue';
 
 const props = defineProps<{
   /** Its versions say when memory or a device changed: the byte arrays are not reactive. */
@@ -89,8 +86,6 @@ const rows = computed(() => {
     addressSpace(props.format)
   );
 });
-
-const warmth = (address: number): string | undefined => byteWarmth(props.heat, address);
 
 /** Bytes the last load or store touched. */
 function accessed(address: number): boolean {
@@ -280,29 +275,19 @@ function reveal(jump: () => void): void {
                   @mouseenter="pointed = byte.address"
                 >
                   <span v-if="byte.value === null" class="text-tertiary-foreground">··</span>
-                  <WriteTip
+                  <!-- Bold is the machine code's: the last access has its line and its colour. -->
+                  <MemoryByte
                     v-else
-                    :change="writtenByte(writes, byte.address)"
+                    :address="byte.address"
+                    :value="byte.value"
                     :label="formatAddress(format, byte.address)"
-                  >
-                    <ChangeMark
-                      :on="writtenByte(writes, byte.address)?.unchanged === false"
-                      :written="writtenByte(writes, byte.address)?.unchanged"
-                      :tick="tick"
-                      :data-loc="`mem:${byte.address}`"
-                      :style="{ backgroundColor: warmth(byte.address) }"
-                      :class="{
-                        'byte-pointed': pointed === byte.address,
-                        // Bold is the machine code's: the last access has its line and its colour.
-                        'font-semibold': heat.get(byte.address) === 0,
-                        underline: accessed(byte.address),
-                        'byte-zero': byte.value === 0 && byte.region === 'ram'
-                      }"
-                    >
-                      <RollingDigits :text="formatHex(byte.value, 8)" />
-                      <span v-if="accessed(byte.address)" class="sr-only">(the last access)</span>
-                    </ChangeMark>
-                  </WriteTip>
+                    :change="writtenByte(writes, byte.address)"
+                    :age="heat.get(byte.address)"
+                    :quiet="byte.value === 0 && byte.region === 'ram'"
+                    :pointed="pointed === byte.address"
+                    :accessed="accessed(byte.address)"
+                    :tick="heat.has(byte.address) ? tick : 0"
+                  />
                 </td>
                 <!-- A character and its byte light up together, whichever one is pointed at. -->
                 <td

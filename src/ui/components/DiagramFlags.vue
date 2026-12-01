@@ -26,7 +26,7 @@ defineProps<{
       <TooltipTrigger as-child>
         <div
           tabindex="0"
-          class="change-mark flex cursor-help flex-col items-center rounded-md border px-0 py-1 font-mono outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          class="change-mark flight-wait flex cursor-help flex-col items-center rounded-md border px-0 py-1 font-mono outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           :class="[
             model.flagChanged(flag)
               ? 'border-transparent bg-changed text-changed-foreground'

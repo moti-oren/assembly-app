@@ -1,5 +1,14 @@
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue';
+import { digitCells, digitDirections, type DigitCell, type DigitDirection } from '@/ui/digitCells';
+import {
+  enterDigit,
+  leaveDigit,
+  settleDigit,
+  startDigit,
+  type DigitMotion
+} from '@/ui/digitMotion';
+import { usePreferences } from '@/ui/usePreferences';
 
 const props = withDefaults(
   defineProps<{
@@ -14,31 +23,21 @@ const props = withDefaults(
   { effect: 'roll', marks: '' }
 );
 
-// Cells are keyed from the right so a number that gains a digit keeps its low digits in place.
-const cells = computed(() =>
-  [...props.text].map((char, index) => ({
-    char,
-    place: props.text.length - index,
-    marked: props.marks[index] === '1'
-  }))
-);
+const cells = computed<DigitCell[]>((before) => digitCells(props.text, props.marks, before));
 
-const directions = reactive<Record<number, 'up' | 'down'>>({});
+// Added to, not replaced: a place keeps the way it last rolled.
+const directions = reactive<Record<number, DigitDirection>>({});
 
 watch(
   () => props.text,
-  (next, previous) => {
-    for (let place = 1; place <= next.length; place++) {
-      const before = previous[previous.length - place];
-      const after = next[next.length - place];
-      if (before !== undefined && before !== after) {
-        directions[place] = after > before ? 'up' : 'down';
-      }
-    }
-  }
+  (next, previous) => Object.assign(directions, digitDirections(previous, next))
 );
 
-function transitionName(place: number): string {
+const { calm } = usePreferences();
+
+// The motions are not Vue's own transition classes (`:css="false"` below): for each character that
+// leaves, those read the layout of the whole page, which is most of what a step costs.
+function motionOf(place: number): DigitMotion {
   return props.effect === 'flip' ? 'flip' : `roll-${directions[place] ?? 'up'}`;
 }
 </script>
@@ -50,8 +49,18 @@ function transitionName(place: number): string {
       v-for="cell in cells"
       :key="cell.place"
       class="digit"
-      :class="{ 'digit-marked': cell.marked, 'digit-off': dimZeros && cell.char === '0' }"
-      ><Transition :name="transitionName(cell.place)"
+      :class="{
+        'digit-marked': cell.marked,
+        'digit-off': dimZeros && cell.char === '0',
+        'flight-wait': cell.waits
+      }"
+      ><Transition
+        :css="false"
+        @before-enter="(el) => calm || startDigit(el, motionOf(cell.place))"
+        @enter="(el, done) => (calm ? done() : enterDigit(el, done))"
+        @after-enter="settleDigit"
+        @enter-cancelled="settleDigit"
+        @leave="(el, done) => (calm ? done() : leaveDigit(el, motionOf(cell.place), done))"
         ><span :key="cell.char" class="digit-glyph">{{ cell.char }}</span></Transition
       ></span
     ></span

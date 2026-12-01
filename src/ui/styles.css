@@ -504,6 +504,8 @@
     overflow: hidden;
     vertical-align: bottom;
     white-space: pre;
+    /* Its glyph waits for a value in flight (below); it would wait twice if this did too. */
+    transition: none;
   }
   .digit-marked {
     color: var(--changed-foreground);
@@ -511,6 +513,8 @@
   }
   .digit-glyph {
     display: inline-block;
+    /* Handed down by what waits around it, so a digit that stays turns colour after the wait too. */
+    transition-delay: var(--wait, 0s);
   }
   /* Unlit, but still a digit to read: 0.62 keeps it above 4.5:1 in both themes. */
   .digit-off {
@@ -524,36 +528,35 @@
   .byte-zero {
     color: var(--zero-byte);
   }
-  .roll-up-enter-active,
-  .roll-up-leave-active,
-  .roll-down-enter-active,
-  .roll-down-leave-active {
+  :is(.roll-up-enter, .roll-up-leave, .roll-down-enter, .roll-down-leave) {
     transition: transform var(--motion-slow) var(--ease-spring);
   }
-  .roll-up-leave-active,
-  .roll-down-leave-active,
-  .flip-leave-active {
+  :is(.roll-up-leave, .roll-down-leave, .flip-leave) {
     position: absolute;
     top: 0;
     left: 0;
   }
-  .roll-up-enter-from,
-  .roll-down-leave-to {
-    transform: translateY(100%);
+  @starting-style {
+    .roll-up-enter {
+      transform: translateY(100%);
+    }
+    .roll-down-enter {
+      transform: translateY(-100%);
+    }
   }
-  .roll-up-leave-to,
-  .roll-down-enter-from {
+  .roll-up-leave {
     transform: translateY(-100%);
   }
-  .flip-enter-active {
+  .roll-down-leave {
+    transform: translateY(100%);
+  }
+  .flip-enter {
     animation: bit-flip var(--motion-slower) var(--ease-spring) backwards;
   }
   /* The old bit stays put until the new one starts turning, then goes at once. */
-  .flip-leave-active {
-    transition: opacity 1ms;
-  }
-  .flip-leave-to {
+  .flip-leave {
     opacity: 0;
+    transition: opacity 1ms;
   }
   @keyframes bit-flip {
     from {
@@ -568,11 +571,16 @@
     }
   }
 
-  /* While a value is in flight (useDataFlow.ts), its destination waits for it to land. */
-  :root[data-flight] :is(.change-mark, .digit-glyph) {
-    transition-delay: var(--flight);
+  /*
+   * While a value is in flight (useDataFlow.ts), its destination waits for it to land. What waits
+   * is named by a class that only what changes has: the style of all it could match is worked out
+   * again each time the flight starts or ends.
+   */
+  :root[data-flight] .flight-wait {
+    --wait: var(--flight);
+    transition-delay: var(--wait);
   }
-  :root[data-flight] :is(.change-flash, .digit-glyph) {
+  :root[data-flight] :is(.change-flash, .flight-wait) {
     animation-delay: var(--flight);
   }
 
