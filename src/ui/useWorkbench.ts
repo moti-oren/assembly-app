@@ -119,6 +119,11 @@ export function useWorkbench<
 
   // A run left going would keep stepping out of sight, a run that asks for guesses among them.
   onDeactivated(() => cpu.pause());
+  // Picking an example opens another page before the menu can say it closed, and this one, kept
+  // alive, would come back with the menu open.
+  onDeactivated(() => {
+    examplesOpen.value = false;
+  });
 
   const openProgram = useOpenProgram();
   /** Opens an example of this CPU, in a tab of its own. */
