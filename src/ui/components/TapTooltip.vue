@@ -1,12 +1,9 @@
 <script setup lang="ts">
-import { onDeactivated, ref } from 'vue';
+import { ref } from 'vue';
 import { Tooltip } from '@/components/ui/tooltip';
+import TooltipAway from './TooltipAway.vue';
 
 const open = ref(false);
-// A workbench left for another architecture is kept alive, and would leave the tooltip on show.
-onDeactivated(() => {
-  open.value = false;
-});
 </script>
 
 <!--
@@ -16,6 +13,6 @@ onDeactivated(() => {
 -->
 <template>
   <Tooltip v-model:open="open" disable-closing-trigger>
-    <slot :toggle="() => (open = !open)" />
+    <TooltipAway><slot :toggle="() => (open = !open)" /></TooltipAway>
   </Tooltip>
 </template>
