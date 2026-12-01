@@ -23,8 +23,9 @@ const STARTING = freeRequest('add', 8, null);
 /**
  * The circuit on show in the logic topic: the one behind the CPU's last instruction, or the
  * learner's own once they change an input or pick another operation. The CPU is never touched.
+ * `drawn` is whether it is drawn: what plays by itself waits until it is.
  */
-export function useLogicLens(link: () => AluLink | null) {
+export function useLogicLens(link: () => AluLink | null, drawn: () => boolean = () => true) {
   /** The CPU's circuit, when its last instruction has one. */
   const fromCpu = computed<AluCircuit | null>(() => {
     const given = link();
@@ -55,7 +56,7 @@ export function useLogicLens(link: () => AluLink | null) {
     faults.any.value ? solve(request.value, faults.faults.value) : healthy.value
   );
   const operation = computed(() => operationOf(request.value));
-  const time = useLogicTime(request, solution);
+  const time = useLogicTime(request, solution, drawn);
   /** The circuit at the moment on show: at rest, or part of the way there while time is slowed. */
   const shown = computed(() =>
     time.on.value ? shownSolution(solution.value, time.signals.value) : solution.value

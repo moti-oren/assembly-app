@@ -1,55 +1,46 @@
 import { computed, type ComputedRef } from 'vue';
-import type { CpuMoment } from './cpuMoment';
 import { FREE_OPERATIONS, WIDTHS } from './logicView';
-import { momentCommands, type TopicPageActions } from './momentCommands';
 import type { PaletteCommand } from './paletteCommand';
-import { useAppCommands } from './useAppCommands';
 import type { LogicLens } from './useLogicLens';
 
-/** Everything the command palette offers in the logic topic, labelled for the current state. */
-export function useLogicCommands(
-  lens: LogicLens,
-  moment: () => CpuMoment<unknown>,
-  page: TopicPageActions
-): ComputedRef<PaletteCommand[]> {
-  const app = useAppCommands();
+/** The palette commands of the logic topic's own, labelled for the current state. */
+export function useLogicCommands(lens: LogicLens): ComputedRef<PaletteCommand[]> {
+  return computed(() => circuitCommands(lens));
+}
 
-  return computed<PaletteCommand[]>(() => {
-    const width = lens.request.value.width;
-    return [
-      ...momentCommands(moment(), page),
-      {
-        group: 'Circuit',
-        label: lens.fromCpu.value ? 'Put back the CPU’s values' : 'Put back the starting values',
-        disabled: !lens.isEdited.value,
-        keywords: 'reset undo',
-        run: lens.restore
-      },
-      ...FREE_OPERATIONS.map((choice) => ({
-        group: 'Circuit',
-        label: `Try the circuit: ${choice.label}`,
-        disabled: lens.operation.value === choice.id,
-        run: () => lens.pick(choice.id)
-      })),
-      ...WIDTHS.map((each) => ({
-        group: 'Circuit',
-        label: `Make the circuit ${each} bits wide`,
-        disabled: width === each,
-        run: () => lens.setWidth(each)
-      })),
-      {
-        group: 'Circuit',
-        label: lens.nandShown.value
-          ? 'Hide the NAND gates of the gate picked'
-          : 'Show the gate picked as NAND gates',
-        disabled: lens.chosenGate.value === null,
-        run: lens.toggleNand
-      },
-      ...timeCommands(lens),
-      ...faultCommands(lens),
-      ...app.value
-    ];
-  });
+function circuitCommands(lens: LogicLens): PaletteCommand[] {
+  const width = lens.request.value.width;
+  return [
+    {
+      group: 'Circuit',
+      label: lens.fromCpu.value ? 'Put back the CPU’s values' : 'Put back the starting values',
+      disabled: !lens.isEdited.value,
+      keywords: 'reset undo',
+      run: lens.restore
+    },
+    ...FREE_OPERATIONS.map((choice) => ({
+      group: 'Circuit',
+      label: `Try the circuit: ${choice.label}`,
+      disabled: lens.operation.value === choice.id,
+      run: () => lens.pick(choice.id)
+    })),
+    ...WIDTHS.map((each) => ({
+      group: 'Circuit',
+      label: `Make the circuit ${each} bits wide`,
+      disabled: width === each,
+      run: () => lens.setWidth(each)
+    })),
+    {
+      group: 'Circuit',
+      label: lens.nandShown.value
+        ? 'Hide the NAND gates of the gate picked'
+        : 'Show the gate picked as NAND gates',
+      disabled: lens.chosenGate.value === null,
+      run: lens.toggleNand
+    },
+    ...timeCommands(lens),
+    ...faultCommands(lens)
+  ];
 }
 
 /** The commands of the adder's gate delays; a circuit that is not the adder has none. */

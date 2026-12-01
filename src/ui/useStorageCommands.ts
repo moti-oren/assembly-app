@@ -1,24 +1,15 @@
 import { computed, type ComputedRef } from 'vue';
-import type { CpuMoment } from './cpuMoment';
 import { WIDTHS } from './logicView';
-import { momentCommands, type TopicPageActions } from './momentCommands';
 import type { PaletteCommand } from './paletteCommand';
 import { SEQUENCE_INPUT, sequenceLabel, SEQUENCES } from './storageSequence';
 import { PULSE_WIRE } from './storageTiming';
 import { CELL_INPUTS, CELLS, CLOCK_ACTION } from './storageView';
-import { useAppCommands } from './useAppCommands';
 import type { StorageFile } from './useStorageFile';
 import type { StorageLens } from './useStorageLens';
 import type { StorageSequence } from './useStorageSequence';
 
 /** The circuits of the storage topic's stage. */
 export type StorageCircuit = 'register' | 'cell' | 'file' | 'sequence';
-
-/** What the palette asks of the storage topic's page. */
-interface StoragePageActions extends TopicPageActions {
-  /** Brings a circuit in sight: a command that works it is seen to do something. */
-  reveal: (circuit: StorageCircuit) => void;
-}
 
 function registerCommands(lens: StorageLens): PaletteCommand[] {
   const phase = lens.phase.value;
@@ -144,31 +135,30 @@ function sequenceCommands(sequence: StorageSequence): PaletteCommand[] {
   ];
 }
 
-/** Everything the command palette offers in the storage topic, labelled for the current state. */
+/**
+ * The palette commands of the storage topic's own, labelled for the current state. A command that
+ * works a circuit is seen to do something: `reveal` brings it in sight.
+ */
 export function useStorageCommands(
   lens: StorageLens,
   file: StorageFile,
   sequence: StorageSequence,
-  moment: () => CpuMoment<unknown>,
-  page: StoragePageActions
+  reveal: (circuit: StorageCircuit) => void
 ): ComputedRef<PaletteCommand[]> {
-  const app = useAppCommands();
   const on = (circuit: StorageCircuit, commands: PaletteCommand[]): PaletteCommand[] =>
     commands.map((command) => ({
       ...command,
       moves: 'scroll',
       run: () => {
         command.run();
-        page.reveal(circuit);
+        reveal(circuit);
       }
     }));
 
   return computed<PaletteCommand[]>(() => [
-    ...momentCommands(moment(), page),
     ...on('register', registerCommands(lens)),
     ...on('cell', cellCommands(lens)),
     ...on('file', fileCommands(file)),
-    ...on('sequence', sequenceCommands(sequence)),
-    ...app.value
+    ...on('sequence', sequenceCommands(sequence))
   ]);
 }

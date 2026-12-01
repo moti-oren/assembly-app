@@ -14,7 +14,7 @@ import {
   type LensId,
   type OperandKey
 } from './numbersView';
-import { useShownArchitecture } from './useShownArchitecture';
+import { usePageArchitecture } from './usePageSession';
 
 /** What the page shows before any CPU has given it an operation. */
 const STARTING = freeRequest('add', 8, null);
@@ -25,8 +25,8 @@ const STARTING = freeRequest('add', 8, null);
  * never touched.
  */
 export function useNumberLens(link: () => NumberLink | null) {
-  /** The CPU on show: a request made by hand goes by its flags' names. */
-  const architecture = useShownArchitecture();
+  /** The CPU of the page: a request made by hand goes by its flags' names. */
+  const architecture = usePageArchitecture();
   /** The CPU's operation, when its last instruction has one to show. */
   const fromCpu = computed<NumberView | null>(() => {
     const given = link();

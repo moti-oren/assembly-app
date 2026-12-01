@@ -2,7 +2,7 @@ import { computed, type ComputedRef } from 'vue';
 import type { PaletteCommand } from './paletteCommand';
 import { useLayoutMode } from './useLayoutMode';
 import { useLayoutReset } from './useLayoutReset';
-import type { TopicColumn } from './useTopicColumn';
+import { columnCommands, type TopicColumn } from './useTopicColumn';
 import { useTopicView } from './useTopicView';
 import { useWorkbenchView } from './useWorkbenchView';
 
@@ -43,16 +43,7 @@ export function useTopicViewCommands(
           }
         ]
       : []),
-    ...column.switches.value.map((each) => ({
-      group: 'Sidebar',
-      label: `${each.shown ? 'Hide' : 'Show'} the ${column.labels.value[each.id]} panel`,
-      run: each.flip
-    })),
-    ...column.keys.value.map((id) => ({
-      group: 'Sidebar',
-      label: `${column.state.isCollapsed(id) ? 'Expand' : 'Collapse'} the ${column.labels.value[id]} panel`,
-      run: () => column.state.toggle(id)
-    })),
+    ...columnCommands(column),
     {
       group: 'Preferences',
       label: 'Reset the card order and sizes',

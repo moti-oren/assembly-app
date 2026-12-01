@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { MessageSquare, Settings } from '@lucide/vue';
 import { TOPIC_CHOICES, type TopicId } from '@/ui/topics';
 import { useFeedback } from '@/ui/useFeedback';
@@ -7,15 +8,18 @@ import { useStartPage } from '@/ui/useStartPage';
 import { useTopic } from '@/ui/useTopic';
 import TopicIcon from './TopicIcon.vue';
 
-const { topic } = useTopic();
+const { topic, goTo: goToTopic } = useTopic();
 const feedback = useFeedback();
 const settings = useSettings();
 const startPage = useStartPage();
 
-/** The CPU's own button opens the CPU from the start page, where its topic is already on show. */
+/** The start page stands in the CPU's place, with the topics that are parts of its page. */
+const current = computed(() => (startPage.shown.value ? 'cpu' : topic.value));
+
+/** From the start page any of them opens the CPU, which they are parts of. */
 function goTo(id: TopicId): void {
-  if (id === 'cpu' && topic.value === 'cpu') startPage.leave();
-  topic.value = id;
+  if (startPage.shown.value) startPage.leave();
+  goToTopic(id);
 }
 </script>
 
@@ -33,7 +37,7 @@ function goTo(id: TopicId): void {
         type="button"
         class="activity-item"
         :title="choice.title"
-        :aria-current="topic === choice.id ? 'page' : undefined"
+        :aria-current="current === choice.id ? 'page' : undefined"
         @click="goTo(choice.id)"
       >
         <TopicIcon :topic="choice.id" />

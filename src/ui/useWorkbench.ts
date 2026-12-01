@@ -18,6 +18,7 @@ import { useSidebarLayout } from './useSidebarLayout';
 import { useCpuTab } from './useCpuTab';
 import { useCpuStartPage } from './useStartPage';
 import { useSoundEffects, type SoundOf } from './useSoundEffects';
+import { useTopic } from './useTopic';
 import { useTransportKeys } from './useTransportKeys';
 import { useWorkbenchView } from './useWorkbenchView';
 
@@ -76,6 +77,7 @@ export function useWorkbench<
   const columns = usePanelColumns(panels, () => cpu.program.value.length);
   const sidebar = useSidebarLayout();
   const { show } = useWorkbenchView();
+  const { showCpuSidebar } = useTopic();
   const paletteOpen = ref(false);
   const examplesOpen = ref(false);
   /** True while the user is asked to confirm clearing the program. */
@@ -129,6 +131,7 @@ export function useWorkbench<
    * once it is drawn.
    */
   function focusBuilder(): void {
+    showCpuSidebar();
     show('code');
     sidebar.expand('builder');
     void nextTick(hooks.page.focusBuilder);
@@ -176,9 +179,15 @@ export function useWorkbench<
     if (shown) hooks.page.foldBuilder();
   });
 
+  // A panel of the sidebar opened from the palette is there to be seen, over a topic's sidebar.
+  watch([panels.historyShown, panels.bytesShown], ([history, bytes], [hadHistory, hadBytes]) => {
+    if ((history && !hadHistory) || (bytes && !hadBytes)) showCpuSidebar();
+  });
+
   // Editing a line happens in the builder, which may be collapsed or, on a phone, out of sight.
   watch(cpu.editing, (editing) => {
     if (!editing) return;
+    showCpuSidebar();
     show('code');
     sidebar.expand('builder');
   });
@@ -186,7 +195,7 @@ export function useWorkbench<
   /** Clears the program once its dialog said yes; the focus goes to the builder, to write anew. */
   function clearProgram(): void {
     cpu.clearProgram();
-    hooks.page.focusBuilder();
+    focusBuilder();
   }
 
   return {

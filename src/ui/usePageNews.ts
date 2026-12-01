@@ -15,13 +15,13 @@ const AFTER_FOCUS_MS = 500;
  * else tells a screen reader. Another tab of the CPU is said by the tabs themselves.
  */
 export function usePageNews(): Readonly<Ref<string>> {
-  const { topic } = useTopic();
+  const { topic, inPage } = useTopic();
   const architecture = useShownArchitecture();
   // Empty until a page changes: the one the app opens on is read as any page is.
   const said = ref('');
   const { start } = useTimeoutFn(
     () => {
-      said.value = pageSaid(topic.value, architecture.value);
+      said.value = pageSaid(topic.value, architecture.value, inPage.value);
     },
     AFTER_FOCUS_MS,
     { immediate: false }

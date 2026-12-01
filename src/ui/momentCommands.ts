@@ -20,17 +20,27 @@ export function momentCommands(
       moves: 'focus',
       run: page.back
     },
+    ...stepCommands({ previous, next }, page.seek)
+  ];
+}
+
+/** The steps alone, for a topic under the CPU. */
+export function stepCommands(
+  { previous, next }: Pick<CpuMoment<unknown>, 'previous' | 'next'>,
+  seek: (position: number) => void
+): PaletteCommand[] {
+  return [
     {
       group: 'CPU',
       label: 'Show the operation before this one',
       disabled: previous === null,
-      run: () => previous !== null && page.seek(previous)
+      run: () => previous !== null && seek(previous)
     },
     {
       group: 'CPU',
       label: 'Show the operation after this one',
       disabled: next === null,
-      run: () => next !== null && page.seek(next)
+      run: () => next !== null && seek(next)
     }
   ];
 }

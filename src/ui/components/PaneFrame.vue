@@ -1,10 +1,14 @@
 <script setup lang="ts">
+import { useTemplateRef } from 'vue';
+import { useKeptScroll } from '@/ui/useKeptScroll';
 import { useShellFrame } from '@/ui/useShellFrame';
 import { useWorkbenchView } from '@/ui/useWorkbenchView';
 
 const { frame, view } = useShellFrame();
 // One drawer for every page, so a tablet's sidebar stays as it was left from topic to topic.
 const { drawerOpen } = useWorkbenchView();
+
+useKeptScroll(useTemplateRef<HTMLElement>('root'));
 </script>
 
 <!--
@@ -14,6 +18,7 @@ const { drawerOpen } = useWorkbenchView();
 -->
 <template>
   <main
+    ref="root"
     class="workbench outline-none"
     tabindex="-1"
     :data-view="view"

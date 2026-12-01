@@ -1,35 +1,29 @@
 import { computed, type ComputedRef } from 'vue';
-import type { CpuMoment } from './cpuMoment';
-import { momentCommands, type TopicPageActions } from './momentCommands';
 import type { PaletteCommand } from './paletteCommand';
 import { pcClockAction } from './controlView';
 import { CLOCK_ACTION } from './storageView';
-import { useAppCommands } from './useAppCommands';
 import { useOpenRiscvTab } from './useOpenRiscvTab';
 import type { ControlLens } from './useControlLens';
 
 /** What the palette asks of the control topic's page. */
-export interface ControlPageActions extends TopicPageActions {
+interface ControlPageActions {
   /** Puts the keyboard in the box the word is typed in. */
   focusWord: () => void;
   /** Brings the program counter in sight, with its clock. */
   revealPc: () => void;
 }
 
-/** Everything the command palette offers in the control topic, labelled for the current state. */
+/** The palette commands of the control topic's own, labelled for the current state. */
 export function useControlCommands(
   lens: ControlLens,
-  moment: () => CpuMoment<unknown>,
   page: ControlPageActions
 ): ComputedRef<PaletteCommand[]> {
-  const app = useAppCommands();
   const riscv = useOpenRiscvTab();
 
   return computed<PaletteCommand[]>(() => {
     const phase = lens.phase.value;
     const counted = lens.pc.value !== null;
     return [
-      ...momentCommands(moment(), page),
       {
         group: 'Control unit',
         label: 'Type an instruction word',
@@ -80,8 +74,7 @@ export function useControlCommands(
           lens.rewind();
           page.revealPc();
         }
-      },
-      ...app.value
+      }
     ];
   });
 }

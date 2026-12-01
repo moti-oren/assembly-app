@@ -1,12 +1,9 @@
 import { computed, type ComputedRef } from 'vue';
-import type { CpuMoment } from './cpuMoment';
 import { WIDTHS } from './logicView';
-import { momentCommands, type TopicPageActions } from './momentCommands';
 import { numbersChoices, withChoice } from './numbersChoices';
 import { DIRECTIONS, FILLS, withCount, withDirection } from './numbersShift';
 import { LENSES, widthAllowed } from './numbersView';
 import type { PaletteCommand } from './paletteCommand';
-import { useAppCommands } from './useAppCommands';
 import type { NumberLens } from './useNumberLens';
 
 /** The one more coming in to a sum or a difference: the carry or the borrow. */
@@ -74,18 +71,11 @@ function choiceCommands(lens: NumberLens): PaletteCommand[] {
   );
 }
 
-/** Everything the command palette offers in the number topic, labelled for the current state. */
-export function useNumbersCommands(
-  lens: NumberLens,
-  moment: () => CpuMoment<unknown>,
-  page: TopicPageActions
-): ComputedRef<PaletteCommand[]> {
-  const app = useAppCommands();
-
+/** The palette commands of the number topic's own, labelled for the current state. */
+export function useNumbersCommands(lens: NumberLens): ComputedRef<PaletteCommand[]> {
   return computed<PaletteCommand[]>(() => {
     const { kind } = lens.request.value;
     return [
-      ...momentCommands(moment(), page),
       {
         group: 'Numbers',
         label: lens.fromCpu.value ? 'Put back the CPU’s values' : 'Put back the starting values',
@@ -116,8 +106,7 @@ export function useNumbersCommands(
         label: `Make the numbers ${each} bits wide`,
         disabled: lens.width.value === each || !widthAllowed(lens.request.value, each),
         run: () => lens.setWidth(each)
-      })),
-      ...app.value
+      }))
     ];
   });
 }

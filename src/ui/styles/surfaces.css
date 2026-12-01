@@ -452,3 +452,56 @@
 .text-\[0\.8rem\].font-mono {
   font-size: var(--text-code);
 }
+
+/* A topic under the CPU on its page (TopicFold.vue): its header stays in sight while it is read. */
+@layer components {
+  .topic-fold {
+    border-top: 1px solid var(--border);
+  }
+  .topic-fold-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.75rem 1rem;
+    background: var(--page);
+  }
+  /* A section gone to lands under the header, not behind it. */
+  .topic-fold section {
+    scroll-margin-top: 2.75rem;
+  }
+  .topic-fold-header[data-open] {
+    border-bottom: 1px solid var(--border);
+  }
+  /* The one whose sidebar is on the left, marked as it is in the activity bar. */
+  .topic-fold-header[data-current] {
+    box-shadow: inset 2px 0 0 var(--foreground);
+  }
+  .topic-fold-toggle {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 2.75rem;
+    font-size: 0.875rem;
+    text-align: left;
+    outline: none;
+  }
+  .topic-fold-toggle:focus-visible {
+    border-radius: var(--radius-sm);
+    box-shadow: inset 0 0 0 2px var(--ring);
+  }
+  .topic-fold-toggle > svg {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    color: var(--muted-foreground);
+  }
+  .topic-fold-toggle[aria-expanded='true'] > .topic-fold-arrow {
+    rotate: 90deg;
+  }
+}
