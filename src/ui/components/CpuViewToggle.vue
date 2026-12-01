@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Cpu, Table2 } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { CPU_VIEW_LABELS, usePreferences } from '@/ui/usePreferences';
+import PageTooltip from './PageTooltip.vue';
 
 const { cpuView } = usePreferences();
 
@@ -19,7 +20,7 @@ const VIEWS = [
     role="group"
     aria-label="CPU view"
   >
-    <Tooltip v-for="view in VIEWS" :key="view.value">
+    <PageTooltip v-for="view in VIEWS" :key="view.value">
       <TooltipTrigger as-child>
         <Button
           size="icon-xs"
@@ -33,6 +34,6 @@ const VIEWS = [
         </Button>
       </TooltipTrigger>
       <TooltipContent>{{ view.label }}</TooltipContent>
-    </Tooltip>
+    </PageTooltip>
   </div>
 </template>

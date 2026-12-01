@@ -10,10 +10,11 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { isApple } from '@/ui/platform';
 import { useLayoutMode } from '@/ui/useLayoutMode';
 import BottomSheet from './BottomSheet.vue';
+import PageTooltip from './PageTooltip.vue';
 
 const props = defineProps<{
   /** The line as the program names it: `L3`. */
@@ -121,7 +122,7 @@ function onCloseAutoFocus(event: Event): void {
     :aria-label="`Line ${label}`"
     class="flex opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 has-data-[state=open]:opacity-100 pointer-coarse:opacity-100"
   >
-    <Tooltip>
+    <PageTooltip>
       <TooltipTrigger as-child>
         <Button
           variant="ghost"
@@ -136,7 +137,7 @@ function onCloseAutoFocus(event: Event): void {
         </Button>
       </TooltipTrigger>
       <TooltipContent>Edit this line</TooltipContent>
-    </Tooltip>
+    </PageTooltip>
     <!-- On a phone the same actions rise in a sheet, clear of the bar at the foot. -->
     <template v-if="mode === 'phone'">
       <Button
@@ -217,7 +218,7 @@ function onCloseAutoFocus(event: Event): void {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-    <Tooltip>
+    <PageTooltip>
       <TooltipTrigger as-child>
         <Button
           variant="ghost"
@@ -232,6 +233,6 @@ function onCloseAutoFocus(event: Event): void {
         </Button>
       </TooltipTrigger>
       <TooltipContent>Delete this line</TooltipContent>
-    </Tooltip>
+    </PageTooltip>
   </span>
 </template>

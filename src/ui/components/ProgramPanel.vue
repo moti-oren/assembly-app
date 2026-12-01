@@ -14,7 +14,7 @@ import {
   CardTitle
 } from '@/components/ui/card';
 import { Kbd, KbdGroup } from '@/components/ui/kbd';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { CodePlace, LineCode } from '@/ui/programCode';
 import { useClearRecent } from '@/ui/useClearRecent';
 import { useLayoutMode } from '@/ui/useLayoutMode';
@@ -26,6 +26,7 @@ import type { LineChange } from '@/ui/programNews';
 import type { ProgramSource } from '@/ui/useProgramLines';
 import { useProgramNews } from '@/ui/useProgramNews';
 import CpuChoice from './CpuChoice.vue';
+import PageTooltip from './PageTooltip.vue';
 import ProgramLineActions from './ProgramLineActions.vue';
 import RecentPrograms from './RecentPrograms.vue';
 
@@ -209,7 +210,7 @@ function machineCode(index: number): string {
         <template v-else>Next: {{ formatLabel(ip) }}</template>
       </CardDescription>
       <CardAction class="flex items-center gap-1">
-        <Tooltip>
+        <PageTooltip>
           <TooltipTrigger as-child>
             <Button
               variant="ghost"
@@ -223,7 +224,7 @@ function machineCode(index: number): string {
             </Button>
           </TooltipTrigger>
           <TooltipContent>Clear the program</TooltipContent>
-        </Tooltip>
+        </PageTooltip>
       </CardAction>
     </CardHeader>
 
@@ -325,7 +326,7 @@ function machineCode(index: number): string {
             >
             <!-- Whole or not at all: the cell is measured, and bytes it cannot fit are not drawn. -->
             <span v-if="code[index]" class="line-code" :data-bytes="code[index].bytes.length">
-              <Tooltip>
+              <PageTooltip>
                 <TooltipTrigger as-child>
                   <button
                     type="button"
@@ -347,7 +348,7 @@ function machineCode(index: number): string {
                   <template v-if="code[index].problem">{{ code[index].problem }} </template>
                   Machine code at {{ codePlace(code[index].address) }}. Click to take it apart.
                 </TooltipContent>
-              </Tooltip>
+              </PageTooltip>
             </span>
             <span v-else />
             <!-- Placed by name: on a phone the machine code is not drawn, and takes no column. -->

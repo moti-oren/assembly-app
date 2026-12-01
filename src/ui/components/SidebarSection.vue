@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ChevronRight, X } from '@lucide/vue';
 import type { SashValue } from '@/ui/sidebarColumn';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import PageTooltip from './PageTooltip.vue';
 
 /**
  * One panel of the sidebar, VS Code style: its header folds it away and opens it again (and
@@ -69,7 +70,7 @@ function onClick(event: MouseEvent): void {
     >
       <ChevronRight aria-hidden="true" />
     </button>
-    <Tooltip v-if="closable">
+    <PageTooltip v-if="closable">
       <TooltipTrigger as-child>
         <button
           type="button"
@@ -81,7 +82,7 @@ function onClick(event: MouseEvent): void {
         </button>
       </TooltipTrigger>
       <TooltipContent>{{ closeLabel ?? `Close ${label}` }}</TooltipContent>
-    </Tooltip>
+    </PageTooltip>
     <slot />
   </div>
 </template>

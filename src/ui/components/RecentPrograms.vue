@@ -2,12 +2,13 @@
 import { computed, nextTick } from 'vue';
 import { History, X } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { architectureLabel } from '@/ui/architectures';
 import { linesText, RECENT_SHOWN, type RecentProgram } from '@/ui/recentPrograms';
 import { useOpenProgram } from '@/ui/useOpenProgram';
 import { focusStage } from '@/ui/pageFocus';
 import { useTabs } from '@/ui/useTabs';
+import PageTooltip from './PageTooltip.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -44,7 +45,7 @@ function open(entry: RecentProgram): void {
     <!-- The button's X ends where the rows' own text does, also in a finger's larger button. -->
     <div class="flex items-center justify-between gap-2 pr-1 pointer-coarse:pr-0">
       <h3 class="sheet-heading px-2">Recent</h3>
-      <Tooltip>
+      <PageTooltip>
         <TooltipTrigger as-child>
           <Button
             variant="ghost"
@@ -57,7 +58,7 @@ function open(entry: RecentProgram): void {
           </Button>
         </TooltipTrigger>
         <TooltipContent>Clear the recent programs</TooltipContent>
-      </Tooltip>
+      </PageTooltip>
     </div>
     <ul>
       <li v-for="entry in listed" :key="entry.id">
