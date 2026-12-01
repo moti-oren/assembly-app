@@ -42,7 +42,7 @@ const column = {
     emit('move', key, to);
   }
 };
-const { active, phase, instant, cardStyle, onItemPointerDown } = useSortableDrag(column);
+const { active, phase, instant, edge, cardStyle, onItemPointerDown } = useSortableDrag(column);
 const { onHandleKey } = useSortableKeys(column, () => active.value !== null);
 </script>
 
@@ -50,8 +50,8 @@ const { onHandleKey } = useSortableKeys(column, () => active.value !== null);
   <div
     ref="root"
     class="relative flex min-w-0 flex-col *:shrink-0"
-    :class="{ 'sortable-instant': instant }"
-    :style="TIMING_VARS"
+    :class="{ 'sortable-active': active !== null, 'sortable-instant': instant }"
+    :style="[TIMING_VARS, { '--sortable-edge': `${edge}px` }]"
   >
     <div
       v-for="(key, index) in keys"

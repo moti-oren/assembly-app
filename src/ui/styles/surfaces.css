@@ -93,7 +93,7 @@
     position: relative;
     min-width: 0;
     min-height: 0;
-    /* A card lifted by a drag grows a little past the pane; that must not add a scrollbar. */
+    /* A pane scrolls one way only, whatever is wider than it. */
     overflow-x: clip;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -204,12 +204,15 @@
  * sidebar over it as a drawer. Closed, it is hidden outright, so nothing in it takes focus.
  */
 @media (width >= 48rem) and (width < 64rem) {
+  .workbench {
+    --drawer-width: min(22rem, 85%);
+  }
   .workbench-pane[data-pane='sidebar'] {
     position: absolute;
     inset-block: 0;
     left: 0;
     z-index: var(--z-drawer);
-    width: min(22rem, 85%);
+    width: var(--drawer-width);
     border-right: 1px solid var(--border);
     box-shadow: var(--shadow-overlay);
     /* A mask would cut the drawer's shadow off with it. */

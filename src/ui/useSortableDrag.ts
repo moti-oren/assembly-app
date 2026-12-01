@@ -33,6 +33,12 @@ function ownScroller(column: HTMLElement): HTMLElement | null {
   return overflow === 'auto' || overflow === 'scroll' ? column : null;
 }
 
+/** What the column's border and scrollbar take beside the cards, to the fraction of a pixel. */
+function edgeOf(column: HTMLElement, card: HTMLElement | null): number {
+  if (!card) return 0;
+  return column.getBoundingClientRect().width - card.getBoundingClientRect().width;
+}
+
 /** The click that ends a drag lands on whatever is under the pointer; it must do nothing. */
 function swallowNextClick(): void {
   const stop = (event: MouseEvent): void => {
@@ -133,6 +139,8 @@ export function useSortableDrag<K extends string>(column: SortableColumn<K>) {
   const target = ref(0);
   /** Set for the one frame in which the new order replaces the drawn one, so nothing animates. */
   const instant = ref(false);
+  /** The column's `edgeOf`, kept through a drag, which hides the border and the scrollbar. */
+  const edge = ref(0);
 
   /* Measured when a drag begins; the page does not change under a drag. */
   let { slots, home, gap, minY, maxY } = NOT_MEASURED;
@@ -162,6 +170,7 @@ export function useSortableDrag<K extends string>(column: SortableColumn<K>) {
     if (!element) return;
     ({ slots, home, gap, minY, maxY } = measureColumn(element, column.keys(), key));
     scroller = ownScroller(element);
+    edge.value = edgeOf(element, sortableCard(element, key));
     start = { pointerId, pageY: clientY + scrolled() };
     pointerY = clientY;
     target.value = home;
@@ -279,5 +288,5 @@ export function useSortableDrag<K extends string>(column: SortableColumn<K>) {
     window.clearTimeout(settleTimer);
   });
 
-  return { active, phase, instant, cardStyle, onItemPointerDown };
+  return { active, phase, instant, edge, cardStyle, onItemPointerDown };
 }
