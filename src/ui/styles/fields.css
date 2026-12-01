@@ -15,7 +15,7 @@
 :is([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger']):focus-visible:not(
     [aria-invalid='true']
   ) {
-  border-color: color-mix(in oklch, var(--foreground) 75%, transparent);
+  border-color: var(--field-focus);
 }
 
 /*
