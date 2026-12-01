@@ -1,0 +1,52 @@
+/* A column of panels being put in another order (SortableColumn.vue). */
+
+@layer components {
+  /* The other cards slide aside as the dragged one passes them. Timings come from SortableColumn. */
+  .sortable-item {
+    transition: translate var(--sortable-slide) var(--sortable-easing);
+  }
+  .sortable-item [data-slot='card'] {
+    transition: box-shadow 200ms ease-out;
+  }
+  /* The dragged card follows the pointer at once, lifted a little off the page. */
+  .sortable-lifted {
+    z-index: var(--z-drag);
+    scale: 1.01;
+    transition: scale var(--motion-quick) ease-out;
+  }
+  /* Dropped: it glides into its place and settles back down. */
+  .sortable-settling {
+    z-index: var(--z-drag);
+    transition:
+      translate var(--sortable-settle) var(--sortable-easing),
+      scale var(--sortable-settle) ease-out;
+  }
+  .sortable-instant .sortable-item,
+  .sortable-instant .sortable-item [data-slot='card'] {
+    transition: none;
+  }
+  :root.sorting,
+  :root.sorting * {
+    cursor: grabbing !important;
+    user-select: none;
+  }
+
+  :root[data-motion='reduced'] {
+    .sortable-item,
+    .sortable-item [data-slot='card'] {
+      transition: none;
+    }
+    .sortable-lifted {
+      scale: none;
+    }
+  }
+}
+
+/* A panel being dragged covers the ones it passes over. */
+.workbench .sortable-lifted [data-slot='card'],
+.workbench .sortable-settling [data-slot='card'] {
+  --tw-ring-color: var(--border);
+  --tw-shadow: var(--drag-shadow);
+  border-bottom-color: transparent;
+  background: var(--pane);
+}

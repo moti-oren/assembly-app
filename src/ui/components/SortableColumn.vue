@@ -24,7 +24,7 @@ const emit = defineEmits<{
 
 defineSlots<Record<K, () => unknown>>();
 
-/** The timings of the transitions in styles.css, so the two cannot drift apart. */
+/** The timings of the transitions in styles/sortable.css, so the two cannot drift apart. */
 const TIMING_VARS = {
   '--sortable-settle': `${SETTLE_MS}ms`,
   '--sortable-slide': `${SLIDE_MS}ms`,

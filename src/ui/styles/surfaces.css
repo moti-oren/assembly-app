@@ -266,14 +266,6 @@
   line-height: 1.25rem;
   letter-spacing: -0.005em;
 }
-/* A panel being dragged covers the ones it passes over. */
-.workbench .sortable-lifted [data-slot='card'],
-.workbench .sortable-settling [data-slot='card'] {
-  --tw-ring-color: var(--border);
-  --tw-shadow: var(--drag-shadow);
-  border-bottom-color: transparent;
-  background: var(--pane);
-}
 
 /* A key: a keycap on the surface, readable in both themes. Tooltips keep their own. */
 [data-slot='kbd']:not([data-slot='tooltip-content'] *) {
