@@ -15,7 +15,7 @@ defineProps<{
 
 <template>
   <section
-    class="chip-block relative min-w-0 overflow-hidden rounded-lg border px-3 py-2"
+    class="chip-block relative min-w-0 overflow-hidden rounded-lg border px-3 py-2 @min-[37rem]:@max-[48rem]:px-2"
     :class="{
       'border-pointer/70': stage.use === 'read',
       'border-written/80': stage.use === 'write',

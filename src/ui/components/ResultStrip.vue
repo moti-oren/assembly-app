@@ -71,10 +71,10 @@ function reached(index: number): boolean {
       <span v-if="ran === null" class="truncate font-sans text-muted-foreground">
         Run an instruction to see what it changes
       </span>
-      <!-- From a tablet up, the instruction gives way before any chip is cut, but never wholly. -->
+      <!-- The instruction gives way before any chip is cut, but never wholly. -->
       <span
         v-else
-        class="shrink-0 font-semibold sm:min-w-[8ch] sm:shrink-[100] sm:truncate"
+        class="min-w-[5ch] shrink-[100] truncate font-semibold sm:min-w-[8ch]"
         :title="ran"
         >{{ ran }}</span
       >
