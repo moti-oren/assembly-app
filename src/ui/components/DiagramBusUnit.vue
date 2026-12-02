@@ -4,7 +4,8 @@ import { formatPhysical } from '@/core/x86/address';
 import { formatBinary, formatHex, toSigned } from '@/core/shared/numbers';
 import { REGISTER_DESCRIPTIONS, type WordRegister } from '@/core/x86/registers';
 import { TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { changeTitle } from '@/ui/stepDiff';
+import { tip } from '@/ui/hoverTip';
+import { changeTip } from '@/ui/stepDiff';
 import type { CpuDiagramModel } from '@/ui/useCpuDiagram';
 import { usePreferences } from '@/ui/usePreferences';
 import ChangeMark from './ChangeMark.vue';
@@ -82,7 +83,7 @@ const GROUP_START: WordRegister = 'ip';
             :on="model.changedBits(name) !== 0"
             :written="model.wrote(name)"
             :tick="tick"
-            :title="changeTitle(name.toUpperCase(), model.change(name))"
+            v-bind="tip(changeTip(name.toUpperCase(), model.change(name)))"
             :data-loc="`reg:${name}`"
           >
             <RollingDigits :text="formatHex(model.value(name), 16)" />
@@ -90,7 +91,7 @@ const GROUP_START: WordRegister = 'ip';
         </span>
         <span
           class="w-11 text-right text-xs text-muted-foreground tabular-nums"
-          :title="`${model.value(name)} unsigned, ${toSigned(model.value(name), 16)} signed`"
+          v-bind="tip(`${model.value(name)} unsigned, ${toSigned(model.value(name), 16)} signed`)"
         >
           <RollingDigits :text="String(model.value(name))" />
         </span>
@@ -123,7 +124,7 @@ const GROUP_START: WordRegister = 'ip';
       <div
         class="chip-block min-w-0 flex-1 rounded-lg border px-3 py-2"
         :class="{ 'unit-idle': !adder }"
-        :title="adder ? undefined : model.notes.adder"
+        :data-tip="adder ? undefined : model.notes.adder"
       >
         <div class="flex items-baseline justify-between gap-3">
           <h3 class="unit-title mb-0">Address adder</h3>

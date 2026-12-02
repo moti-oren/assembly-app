@@ -68,7 +68,7 @@ function wires(name: (bit: number) => string): Bit[] {
           :tabindex="keys.stop.value === bit ? 0 : -1"
           :aria-pressed="lens.bit.value === bit"
           :data-stuck="lens.broken.value?.[bit] ? '' : undefined"
-          :title="`${gateName} gate`"
+          :data-tip="`${gateName} gate`"
           :aria-label="`The ${gateName} gate of bit ${bit}${lens.broken.value?.[bit] ? ', broken' : ''}: show it`"
           @click="lens.choose(bit)"
         >

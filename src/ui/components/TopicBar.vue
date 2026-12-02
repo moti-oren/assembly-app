@@ -76,7 +76,7 @@ function goFromMore(to: LinkedTopic): void {
         class="pointer-coarse:size-11"
         :class="OFF_CLASS"
         aria-label="The operation before this one"
-        title="The operation before this one"
+        data-tip="The operation before this one"
         :aria-disabled="moment.previous === null"
         @click="moment.previous !== null && $emit('seek', moment.previous)"
       >
@@ -97,7 +97,7 @@ function goFromMore(to: LinkedTopic): void {
         class="pointer-coarse:size-11"
         :class="OFF_CLASS"
         aria-label="The operation after this one"
-        title="The operation after this one"
+        data-tip="The operation after this one"
         :aria-disabled="moment.next === null"
         @click="moment.next !== null && $emit('seek', moment.next)"
       >

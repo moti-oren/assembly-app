@@ -36,6 +36,19 @@ export function formatAddress(format: AddressFormat, address: number): string {
   return `${format.prefix}${address.toString(16).toUpperCase().padStart(format.digits, '0')}`;
 }
 
+const REGION_NOTES: Record<ByteRegion, string> = {
+  code: ', machine code',
+  ram: '',
+  device: ', a device'
+};
+
+/** What a byte says when pointed at: its address, its value in decimal, and what it is part of. */
+export function byteTip(format: AddressFormat, { address, value, region }: ShownByte): string {
+  const at = formatAddress(format, address);
+  if (value === null) return `${at}: nothing is wired here`;
+  return `${at} = ${value}${region ? REGION_NOTES[region] : ''}`;
+}
+
 /** The switches are an input: a device byte shows what they present, the others what was written. */
 export function deviceByte(io: IoState, port: number): number {
   return port === PORTS.switches ? io.in[port] : io.out[port];

@@ -7,7 +7,8 @@ import type { RegisterLink } from '@/core/registerLink';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { mos6502RegisterChange } from '@/ui/architectureDiffs';
-import { changeTitle, type ValueChange } from '@/ui/stepDiff';
+import { tip } from '@/ui/hoverTip';
+import { changeTip, type ValueChange } from '@/ui/stepDiff';
 import { unavailableIn } from '@/ui/topicLinks';
 import ChangedSwatch from './ChangedSwatch.vue';
 import ChangeMark from './ChangeMark.vue';
@@ -113,7 +114,7 @@ const pcMove = computed(() => change('pc'));
           :on="changed(register.name)"
           :written="written(register.name)"
           :tick="tick"
-          :title="changeTitle(register.label, change(register.name))"
+          v-bind="tip(changeTip(register.label, change(register.name)))"
           :data-loc="`reg:${register.name}`"
         >
           <RollingDigits :text="formatHex(state.registers[register.name], 8)" />
@@ -156,7 +157,7 @@ const pcMove = computed(() => change('pc'));
           <ChangeMark
             :on="changed('pc')"
             :tick="tick"
-            :title="changeTitle('PC', pcMove)"
+            v-bind="tip(changeTip('PC', pcMove))"
             data-loc="reg:pc"
           >
             <RollingDigits :text="formatHex(state.registers.pc, 16)" />

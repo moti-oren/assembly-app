@@ -9,12 +9,14 @@ import { Input } from '@/components/ui/input';
 import {
   addressAfterKey,
   addressSpace,
+  byteTip,
   formatAddress,
   memoryRows,
   type AddressFormat,
   type ByteAt,
   type MemoryPlace
 } from '@/ui/flatMemory';
+import { tip } from '@/ui/hoverTip';
 import { columnGap, MEMORY_ROWS, rowStart, showsText } from '@/ui/memoryColumns';
 import { useMemoryColumns } from '@/ui/useMemoryColumns';
 import { writtenByte, type ByteChange } from '@/ui/stepDiff';
@@ -265,13 +267,7 @@ function reveal(jump: () => void): void {
                     'font-semibold': byte.region === 'code',
                     'underline decoration-dotted underline-offset-2': byte.region === 'device'
                   }"
-                  :title="
-                    writes.has(byte.address)
-                      ? undefined
-                      : byte.value === null
-                        ? `${formatAddress(format, byte.address)}: nothing is wired here`
-                        : `${formatAddress(format, byte.address)} = ${byte.value}${byte.region === 'code' ? ', machine code' : byte.region === 'device' ? ', a device' : ''}`
-                  "
+                  v-bind="writes.has(byte.address) ? {} : tip(byteTip(format, byte))"
                   @mouseenter="pointed = byte.address"
                 >
                   <span v-if="byte.value === null" class="text-tertiary-foreground">··</span>

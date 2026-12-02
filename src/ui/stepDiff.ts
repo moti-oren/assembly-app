@@ -212,7 +212,12 @@ export function describeWrite(label: string, change: ValueChange): string {
   return `${label}, written: was ${change.before}, now ${change.after}`;
 }
 
-/** A value's hover text: its name, then what the last step did to it, if anything. */
-export function changeTitle(label: string, change: ValueChange | null): string {
-  return change ? `${label}: ${describeChange(change)}` : label;
+/** What a value says when pointed at: its name and what the last step did to it, if it did. */
+export function changeTip(label: string, change: ValueChange | null): string | undefined {
+  return change ? `${label}: ${describeChange(change)}` : undefined;
+}
+
+/** The same of half a register, whose name is said in any case: its row names the whole one. */
+export function halfTip(label: string, change: ValueChange | null): string {
+  return changeTip(label, change) ?? label;
 }

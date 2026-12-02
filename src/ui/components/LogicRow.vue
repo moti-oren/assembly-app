@@ -109,7 +109,7 @@ function press(bit: number): void {
         :data-on="lead.value ? '' : undefined"
         :data-pending="lead.pending ? '' : undefined"
         :style="{ '--bit': bits.length }"
-        :title="lead.label"
+        :data-tip="lead.label"
       >
         {{ lead.value
         }}<span class="sr-only"
@@ -161,7 +161,7 @@ function press(bit: number): void {
         class="logic-bit"
         data-tone="quiet"
         :data-on="tail.value ? '' : undefined"
-        :title="tail.label"
+        :data-tip="tail.label"
       >
         {{ tail.value }}<span class="sr-only">, {{ tail.label }}</span>
       </span>

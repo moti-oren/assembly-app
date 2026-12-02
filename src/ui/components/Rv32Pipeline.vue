@@ -5,8 +5,9 @@ import type { ExecutionRecord } from '@/core/rv32/execute';
 import type { Instruction } from '@/core/rv32/instructions';
 import { PIPELINE_STAGES, type PipelineTiming } from '@/core/rv32/pipeline';
 import type { CpuState } from '@/core/rv32/state';
+import { tip } from '@/ui/hoverTip';
 import {
-  cellTitle,
+  cellTip,
   pipelineGrid,
   pipelineNotes,
   pipelineSummary,
@@ -136,7 +137,11 @@ const detail = computed(() => {
                 <span class="text-muted-foreground">{{ row.label }}</span>
                 {{ row.text }}
                 <span v-if="row.flushed" class="sr-only">(flushed)</span>
-                <span v-if="row.newest" class="text-pointer" title="The last instruction run">
+                <span
+                  v-if="row.newest"
+                  class="text-pointer"
+                  v-bind="tip('The last instruction run')"
+                >
                   ◂
                 </span>
               </th>
@@ -151,7 +156,7 @@ const detail = computed(() => {
                   // Room for EX and its mark inside the ring a forwarded EX also gets.
                   { 'min-w-11': cell?.guess }
                 ]"
-                :title="cellTitle(cell)"
+                v-bind="tip(cellTip(cell))"
               >
                 {{ cell?.stage }}
                 <!-- Where a branch decides: whether its predictor had guessed it. -->

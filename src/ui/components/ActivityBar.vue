@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { MessageSquare, Settings } from '@lucide/vue';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { TOPIC_CHOICES } from '@/ui/topics';
 import { useFeedback } from '@/ui/useFeedback';
 import { useSettings } from '@/ui/useSettings';
@@ -20,37 +21,41 @@ const settings = useSettings();
 <template>
   <div class="activity-bar">
     <nav class="flex flex-col" aria-label="Topics">
-      <button
-        v-for="choice in TOPIC_CHOICES"
-        :key="choice.id"
-        type="button"
-        class="activity-item"
-        :title="choice.title"
-        :aria-current="topic === choice.id ? 'page' : undefined"
-        @click="goTo(choice.id)"
-      >
-        <TopicIcon :topic="choice.id" />
-        <span>{{ choice.label }}</span>
-      </button>
+      <Tooltip v-for="choice in TOPIC_CHOICES" :key="choice.id">
+        <TooltipTrigger as-child>
+          <button
+            type="button"
+            class="activity-item"
+            :aria-current="topic === choice.id ? 'page' : undefined"
+            @click="goTo(choice.id)"
+          >
+            <TopicIcon :topic="choice.id" />
+            <span>{{ choice.label }}</span>
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="right">{{ choice.title }}</TooltipContent>
+      </Tooltip>
     </nav>
     <div class="mt-auto flex flex-col">
+      <Tooltip v-if="feedback.available">
+        <TooltipTrigger as-child>
+          <button
+            type="button"
+            class="activity-item"
+            aria-label="Send feedback"
+            aria-haspopup="dialog"
+            data-feedback-opener
+            @click="feedback.open.value = true"
+          >
+            <MessageSquare aria-hidden="true" />
+            <span aria-hidden="true">Feedback</span>
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="right">Send feedback</TooltipContent>
+      </Tooltip>
       <button
-        v-if="feedback.available"
         type="button"
         class="activity-item"
-        title="Send feedback"
-        aria-label="Send feedback"
-        aria-haspopup="dialog"
-        data-feedback-opener
-        @click="feedback.open.value = true"
-      >
-        <MessageSquare aria-hidden="true" />
-        <span aria-hidden="true">Feedback</span>
-      </button>
-      <button
-        type="button"
-        class="activity-item"
-        title="Settings"
         aria-haspopup="dialog"
         data-settings-opener
         @click="settings.open.value = true"

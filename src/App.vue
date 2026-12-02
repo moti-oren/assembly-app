@@ -15,6 +15,7 @@ import type { ComparisonTask } from '@/core/comparisonTasks';
 import ActivityBar from '@/ui/components/ActivityBar.vue';
 import AppErrorNotice from '@/ui/components/AppErrorNotice.vue';
 import HeaderShell from '@/ui/components/HeaderShell.vue';
+import HoverTip from '@/ui/components/HoverTip.vue';
 import PageSkeleton from '@/ui/components/PageSkeleton.vue';
 import ShellOutlet from '@/ui/components/ShellOutlet.vue';
 import TabStrip from '@/ui/components/TabStrip.vue';
@@ -30,6 +31,7 @@ import { focusChallenge, restartChallenge } from '@/ui/useChallenge';
 import { useChallenges } from '@/ui/useChallenges';
 import { useComparison } from '@/ui/useComparison';
 import type { CpuSession } from '@/ui/useCpuSession';
+import { TIP_DELAY } from '@/ui/hoverTip';
 import { sound } from '@/ui/soundEngine';
 import { useFeedback } from '@/ui/useFeedback';
 import { useKeyboardInset } from '@/ui/useKeyboardInset';
@@ -164,7 +166,7 @@ watch([() => shown.value.id, pageTopic], () => {
 </script>
 
 <template>
-  <TooltipProvider :delay-duration="250">
+  <TooltipProvider :delay-duration="TIP_DELAY">
     <!--
       The shell, mounted once for the whole visit: the header, the strip under it, the activity
       bar beside the panes and the bar under them. A page fills its own parts into it
@@ -256,5 +258,6 @@ watch([() => shown.value.id, pageTopic], () => {
     <SharedProgramDialog :problem="shared.problem.value" @dismiss="shared.dismiss" />
     <ReplaceProgramDialog />
     <ClearRecentDialog />
+    <HoverTip />
   </TooltipProvider>
 </template>

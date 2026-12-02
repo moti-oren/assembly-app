@@ -265,7 +265,7 @@ function reveal(jump: () => void): void {
                       writtenByte(writes, byte.address)
                     )
                   "
-                  :title="
+                  :data-tip="
                     writes.has(byte.address)
                       ? undefined
                       : `Physical ${formatPhysical(byte.address)}h = ${byte.value}`

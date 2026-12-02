@@ -3,7 +3,8 @@ import { computed } from 'vue';
 import { DIGIT_COUNT, PORTS, litSegments, terminalText } from '@/core/shared/devices';
 import type { CpuState } from '@/core/shared/state';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import type { DeviceAccess } from '@/ui/deviceAccess';
+import { digitTip, type DeviceAccess } from '@/ui/deviceAccess';
+import { tip } from '@/ui/hoverTip';
 import { sound } from '@/ui/soundEngine';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import InfoTip from './InfoTip.vue';
@@ -98,7 +99,7 @@ function flip(bit: number): void {
               :key="bit"
               class="device-led"
               :class="{ 'device-lit': isOn(leds, bit) }"
-              :title="`Bit ${bit}`"
+              :data-tip="`Bit ${bit}`"
               role="img"
               :aria-label="`LED ${bit} is ${isOn(leds, bit) ? 'on' : 'off'}`"
             />
@@ -152,11 +153,8 @@ function flip(bit: number): void {
             class="h-16 w-auto max-sm:h-12"
             role="img"
             :aria-label="`Digit at ${access.noun} ${port(digit.port)} shows ${access.byte(digit.value)}`"
+            v-bind="tip(digitTip(access, digit.port, digit.value))"
           >
-            <title>
-              {{ access.byte(digit.value) }}, written to {{ access.noun }} {{ port(digit.port) }}.
-              Bits 0 to 7 light a, b, c, d, e, f, g and the dot.
-            </title>
             <g class="device-segments">
               <rect
                 :class="{ 'device-lit': digit.lit.has('a') }"

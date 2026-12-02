@@ -135,22 +135,27 @@ const progress = computed(() =>
       </TooltipContent>
     </Tooltip>
     <!-- The timeline has nothing to move through before an instruction runs, and says so. -->
-    <input
-      :title="total === 0 ? `${NOTHING_RUN}: there is nothing to move through` : undefined"
-      type="range"
-      class="timeline mx-2 h-4 w-10 min-w-0 flex-1 cursor-pointer disabled:cursor-default disabled:opacity-40 sm:w-16 pointer-coarse:h-11"
-      :style="{ '--progress': progress }"
-      min="0"
-      :max="Math.max(total, 1)"
-      :value="executed"
-      :disabled="total === 0"
-      aria-label="Move through the executed instructions"
-      :aria-valuetext="positionText"
-      @input="emit('seek', Number(($event.target as HTMLInputElement).value))"
-    />
+    <DisabledReason
+      :reason="total === 0 ? `${NOTHING_RUN}: there is nothing to move through` : null"
+      label="Move through the executed instructions"
+      fill
+    >
+      <input
+        type="range"
+        class="timeline mx-2 h-4 w-10 min-w-0 flex-1 cursor-pointer disabled:cursor-default disabled:opacity-40 sm:w-16 pointer-coarse:h-11"
+        :style="{ '--progress': progress }"
+        min="0"
+        :max="Math.max(total, 1)"
+        :value="executed"
+        :disabled="total === 0"
+        aria-label="Move through the executed instructions"
+        :aria-valuetext="positionText"
+        @input="emit('seek', Number(($event.target as HTMLInputElement).value))"
+      />
+    </DisabledReason>
     <span
       class="min-w-14 shrink-0 text-right font-mono text-xs whitespace-nowrap text-muted-foreground"
-      :title="positionText"
+      :data-tip="positionText"
       aria-hidden="true"
     >
       <span class="text-foreground">{{ executed }}</span> / {{ total }}

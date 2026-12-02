@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ChevronRight, X } from '@lucide/vue';
+import { tip } from '@/ui/hoverTip';
 import type { SashValue } from '@/ui/sidebarColumn';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -53,7 +54,7 @@ function onClick(event: MouseEvent): void {
       :aria-valuemin="sash?.min"
       :aria-valuemax="sash?.max"
       :aria-valuetext="sash ? `${sash.now}% to the panel above` : undefined"
-      title="Drag to resize"
+      v-bind="tip('Drag to resize')"
       @pointerdown="emit('resizeStart', $event)"
       @keydown="emit('resizeKey', $event)"
     />
@@ -62,7 +63,7 @@ function onClick(event: MouseEvent): void {
       class="sidebar-toggle"
       data-sortable-handle
       aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
-      title="Alt+Up or Alt+Down moves the panel; so does dragging its header"
+      v-bind="tip('Alt+Up or Alt+Down moves the panel; so does dragging its header')"
       :aria-expanded="!collapsed"
       :aria-label="collapsed ? `Expand the ${label} panel` : `Collapse the ${label} panel`"
       @click.stop="emit('toggle')"

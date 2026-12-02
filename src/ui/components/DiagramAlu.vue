@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { formatInstruction } from '@/core/x86/instructions';
 import { x86AluLink } from '@/core/x86AluLink';
 import { x86NumberLink } from '@/core/x86NumberLink';
+import { cutTip } from '@/ui/hoverTip';
 import type { CpuDiagramModel } from '@/ui/useCpuDiagram';
 import DiagramWire from './DiagramWire.vue';
 import OperationLinks from './OperationLinks.vue';
@@ -76,7 +77,7 @@ const numbers = computed(() => props.model.shown && x86NumberLink(props.model.sh
         <span class="standby shrink-0" aria-hidden="true">---- op ---- = ----</span>
         <span
           class="min-w-0 truncate font-sans text-xs text-muted-foreground"
-          :title="model.notes.alu"
+          v-bind="cutTip(model.notes.alu)"
           >{{ model.notes.alu }}</span
         >
         <!-- A shift or NOT has no sum to write here, and still a circuit and numbers to show. -->

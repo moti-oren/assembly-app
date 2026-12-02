@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { CYCLE_PHASES, type CyclePhase } from '@/core/shared/cycle';
 import { TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { cutTip, tip } from '@/ui/hoverTip';
 import { describeChange, leftOut, STRIP_ENTRIES, type DiffEntry } from '@/ui/stepDiff';
 import { useWorkbenchView } from '@/ui/useWorkbenchView';
 import DiffChip from './DiffChip.vue';
@@ -58,7 +59,7 @@ function reached(index: number): boolean {
         />
       </span>
       <span v-if="phase" class="sr-only">{{ phase }} done</span>
-      <span v-if="!empty" :title="next ? `Line ${next} runs next` : 'The program has ended'">
+      <span v-if="!empty" v-bind="tip(next ? `Line ${next} runs next` : 'The program has ended')">
         <!-- Said, not only titled: a line number beside the instruction reads as its own. -->
         {{ next ? `next ${next}` : 'end' }}
       </span>
@@ -75,7 +76,7 @@ function reached(index: number): boolean {
       <span
         v-else
         class="min-w-[5ch] shrink-[100] truncate font-semibold sm:min-w-[8ch]"
-        :title="ran"
+        v-bind="cutTip(ran)"
         >{{ ran }}</span
       >
       <DiffChip

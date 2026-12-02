@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/card';
 import { Kbd, KbdGroup } from '@/components/ui/kbd';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { cutTip, tip } from '@/ui/hoverTip';
 import type { CodePlace, LineCode } from '@/ui/programCode';
 import { useClearRecent } from '@/ui/useClearRecent';
 import { useLayoutMode } from '@/ui/useLayoutMode';
@@ -194,7 +195,7 @@ function machineCode(index: number): string {
 <template>
   <Card>
     <CardHeader>
-      <CardTitle role="heading" aria-level="2" class="truncate" :title="tab || undefined">
+      <CardTitle role="heading" aria-level="2" class="truncate" v-bind="cutTip(tab)">
         Program
         <!-- A phone has no strip of tabs to say which CPU this is. -->
         <span v-if="mode === 'phone'" class="font-normal text-muted-foreground"
@@ -301,7 +302,7 @@ function machineCode(index: number): string {
               <span
                 v-if="lastLine === index && ip !== index"
                 class="size-1.5 rounded-full bg-muted-foreground"
-                title="Ran last"
+                data-tip="Ran last"
               />
             </span>
             <span
@@ -316,11 +317,11 @@ function machineCode(index: number): string {
                 >{{ lineAddress(code[index].address) }}<span class="sr-only">, </span></span
               >{{ formatLabel(index) }}{{ targets.has(index) ? ':' : '' }}</span
             >
-            <!-- A finger cannot hover for the title: on a touch screen a long line wraps instead. -->
+            <!-- A finger cannot hover for the rest: on a touch screen a long line wraps instead. -->
             <span
               class="truncate pointer-coarse:whitespace-normal pointer-coarse:break-words"
               :class="{ 'font-semibold': lastLine === index }"
-              :title="format(instruction)"
+              v-bind="cutTip(format(instruction))"
               ><span :data-loc="`line:${index}`">{{ format(instruction) }}</span></span
             >
             <!-- Whole or not at all: the cell is measured, and bytes it cannot fit are not drawn. -->
@@ -354,7 +355,7 @@ function machineCode(index: number): string {
             <span
               v-if="index < locked"
               class="col-start-5 flex size-6 items-center justify-center justify-self-end text-muted-foreground pointer-coarse:size-11"
-              title="Given by the challenge: it stays as it is"
+              v-bind="tip('Given by the challenge: it stays as it is')"
             >
               <Lock class="size-3.5" aria-hidden="true" />
               <span class="sr-only">Locked</span>

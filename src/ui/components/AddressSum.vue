@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { formatPhysical } from '@/core/x86/address';
 import { formatHex } from '@/core/shared/numbers';
+import { cutTip, tip } from '@/ui/hoverTip';
 import { offsetNote, type WorkedAddress } from '@/ui/x86MemoryView';
 
 /** segment:offset worked out into the 20-bit address that goes onto the bus. */
@@ -22,7 +23,7 @@ const note = computed(() => offsetNote(props.worked.offsetParts));
       >{{ worked.segment.toUpperCase() }}:{{ formatHex(worked.sum.offset, 16) }}</span
     >
     <span class="text-muted-foreground">=</span>
-    <span :title="`${worked.segment.toUpperCase()} shifted left by 4 bits`"
+    <span v-bind="tip(`${worked.segment.toUpperCase()} shifted left by 4 bits`)"
       >{{ formatHex(worked.sum.segment, 16) }}h × 10h</span
     >
     <span class="text-muted-foreground">+</span>
@@ -43,7 +44,10 @@ const note = computed(() => offsetNote(props.worked.offsetParts));
       >{{ formatPhysical(worked.sum.physical) }}h</span
     >
   </span>
-  <span v-if="note" class="font-sans text-muted-foreground lg:min-w-0 lg:truncate" :title="note"
+  <span
+    v-if="note"
+    class="font-sans text-muted-foreground lg:min-w-0 lg:truncate"
+    v-bind="cutTip(note)"
     >· {{ note }}</span
   >
   <button

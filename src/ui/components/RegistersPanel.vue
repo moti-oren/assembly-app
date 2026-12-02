@@ -23,7 +23,8 @@ import {
 import { TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { x86RegisterChange } from '@/ui/architectureDiffs';
 import { wasWritten } from '@/ui/describe';
-import { changeTitle, type ValueChange } from '@/ui/stepDiff';
+import { tip } from '@/ui/hoverTip';
+import { changeTip, halfTip, type ValueChange } from '@/ui/stepDiff';
 import { unavailableIn } from '@/ui/topicLinks';
 import ChangedSwatch from './ChangedSwatch.vue';
 import ChangeMark from './ChangeMark.vue';
@@ -133,7 +134,7 @@ function change(name: RegisterName): ValueChange | null {
                   :on="(changedBits(name) & 0xff00) !== 0"
                   :written="wasWritten(record, half(name, 'h'))"
                   :tick="tick"
-                  :title="changeTitle(half(name, 'h').toUpperCase(), change(half(name, 'h')))"
+                  v-bind="tip(halfTip(half(name, 'h').toUpperCase(), change(half(name, 'h'))))"
                   :data-loc="`reg:${name[0]}h`"
                 >
                   <RollingDigits :text="formatHex(value(name) >> 8, 8)" />
@@ -142,7 +143,7 @@ function change(name: RegisterName): ValueChange | null {
                   :on="(changedBits(name) & 0x00ff) !== 0"
                   :written="wasWritten(record, half(name, 'l'))"
                   :tick="tick"
-                  :title="changeTitle(half(name, 'l').toUpperCase(), change(half(name, 'l')))"
+                  v-bind="tip(halfTip(half(name, 'l').toUpperCase(), change(half(name, 'l'))))"
                   :data-loc="`reg:${name[0]}l`"
                 >
                   <RollingDigits :text="formatHex(value(name), 8)" />
@@ -153,7 +154,7 @@ function change(name: RegisterName): ValueChange | null {
                 :on="changedBits(name) !== 0"
                 :written="wasWritten(record, name)"
                 :tick="tick"
-                :title="changeTitle(name.toUpperCase(), change(name))"
+                v-bind="tip(changeTip(name.toUpperCase(), change(name)))"
                 :data-loc="`reg:${name}`"
               >
                 <RollingDigits :text="formatHex(value(name), 16)" />

@@ -72,7 +72,7 @@ function returnFocus(event: Event): void {
         </DialogFooter>
       </template>
 
-      <form v-else class="flex flex-col gap-4" @submit.prevent="submit">
+      <form v-else class="flex flex-col gap-4" novalidate @submit.prevent="submit">
         <div
           class="segmented self-start"
           :style="{

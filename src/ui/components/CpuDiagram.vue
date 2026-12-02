@@ -47,7 +47,7 @@ const { registerBits } = usePreferences();
         :class="registerBits ? 'border-foreground/60 bg-muted text-foreground' : ''"
         :aria-pressed="registerBits"
         aria-label="Show the registers in binary"
-        title="Show the registers in binary"
+        data-tip="Show the registers in binary"
         @click="registerBits = !registerBits"
       >
         BIN
@@ -73,7 +73,7 @@ const { registerBits } = usePreferences();
             class="hidden h-auto sm:block"
             :kind="model.internalKind"
             :tick="model.pulse"
-            title="Internal bus"
+            data-tip="Internal bus"
           />
 
           <!-- As wide as its register rows, with or without their bits; the adder's notes wrap. -->
