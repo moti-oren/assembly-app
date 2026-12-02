@@ -77,7 +77,7 @@ export function useWorkbench<
   const columns = usePanelColumns(panels, () => cpu.program.value.length);
   const sidebar = useSidebarLayout();
   const { show } = useWorkbenchView();
-  const { showCpuSidebar } = useTopic();
+  const { showCpuSidebar, showCpuStage } = useTopic();
   const paletteOpen = ref(false);
   const examplesOpen = ref(false);
   /** True while the user is asked to confirm clearing the program. */
@@ -116,6 +116,26 @@ export function useWorkbench<
     ...(hooks.stage?.() ?? [])
   ]);
 
+  // A panel of the stage asked for is there to be seen, also with the CPU's section folded; the
+  // devices a program opened by itself are not asked for.
+  watch(
+    [
+      panels.devicesShown,
+      // As one value: the architecture's switches come as a list, made anew each time.
+      () =>
+        JSON.stringify([
+          panels.stackShown.value,
+          cpuView.value,
+          registerBits.value,
+          hooks.stage?.()
+        ])
+    ],
+    ([devices, rest], [devicesBefore, restBefore]) => {
+      const byProgram = devices && !devicesBefore && panels.devicesByProgram.value;
+      if (!byProgram || rest !== restBefore) showCpuStage();
+    }
+  );
+
   // A run left going would keep stepping out of sight, a run that asks for guesses among them.
   onDeactivated(() => cpu.pause());
   // Picking an example opens another page before the menu can say it closed, and this one, kept
@@ -144,6 +164,7 @@ export function useWorkbench<
   /** On a phone the memory is a view of its own, and the start page may still be over it. */
   function inMemory(action: () => void): void {
     leaveStart();
+    showCpuStage();
     show('memory');
     void nextTick(action);
   }

@@ -17,6 +17,8 @@ export interface Panels {
   stackShown: Ref<boolean>;
   /** The challenge the program is for: on show while there is one, and closing it leaves it. */
   challengeShown: Ref<boolean>;
+  /** Whether the devices are open because a program opened them, not the user. */
+  devicesByProgram: Readonly<Ref<boolean>>;
   /** A program line whose bytes were clicked; it stays on show until the program moves on. */
   inspectedLine: Ref<number | null>;
   inspect: (line: number) => void;
@@ -104,6 +106,7 @@ export function usePanels<Instruction, Record extends ExecutionRecord>(
     bytesShown,
     devicesShown,
     stackShown,
+    devicesByProgram: devicesOpenedByProgram,
     challengeShown,
     inspectedLine,
     inspect

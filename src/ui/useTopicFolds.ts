@@ -1,35 +1,46 @@
 import { computed, ref, watch } from 'vue';
-import { afterLeave, afterVisit, isOpen, opened, toggled, type FoldsByHand } from './topicFolds';
-import type { LinkedTopic, TopicId } from './topics';
+import { toggled, visited, type OpenSections } from './topicFolds';
+import type { TopicId } from './topics';
 import type { PageInSight } from './topicModel';
+import { usePreferences } from './usePreferences';
 import { useTopic } from './useTopic';
 
 /**
- * Which topics are open under the CPU of a page. A page out of sight (`onShow`) stays as it is,
- * and one behind the start page (`onStart`) has shown nothing to leave open.
+ * Which sections of a CPU's page are open: the CPU's own, and the topics under it. A page out of
+ * sight (`onShow`) stays as it is, and catches up with the section gone to as it comes back.
  */
-export function useTopicFolds({ onShow, onStart }: PageInSight) {
-  const { topic, visits } = useTopic();
-  const byHand = ref<FoldsByHand>({});
+export function useTopicFolds({ onShow }: Pick<PageInSight, 'onShow'>) {
+  const { topic, visits, cpuAsks } = useTopic();
+  const { foldOthers } = usePreferences();
+  const open = ref<OpenSections>(visited(['cpu'], topic.value, foldOthers.value));
   const current = computed<TopicId>((last) =>
     last === undefined || onShow() ? topic.value : last
   );
 
-  watch([current, visits, onShow], ([now, count, shown], [was, countBefore, wasShown]) => {
-    if (count !== countBefore) byHand.value = afterVisit(byHand.value);
-    // A page that comes back catches up with a topic gone to from another: nothing was left here.
-    else if (now !== was && shown && wasShown && !onStart())
-      byHand.value = afterLeave(byHand.value, was);
+  /** The visit this page has followed. */
+  let followed = visits.value;
+  watch([visits, onShow], ([count, shown]) => {
+    if (!shown || count === followed) return;
+    followed = count;
+    open.value = visited(open.value, topic.value, foldOthers.value);
+  });
+
+  // Something of the CPU's stage was asked for: it has to be in sight.
+  watch(cpuAsks, () => {
+    if (onShow() && !open.value.includes('cpu')) {
+      open.value = visited(open.value, 'cpu', foldOthers.value);
+    }
   });
 
   return {
     current,
-    isOpen: (id: LinkedTopic): boolean => isOpen(byHand.value, current.value, id),
-    toggle(id: LinkedTopic): void {
-      byHand.value = toggled(byHand.value, current.value, id);
+    isOpen: (id: TopicId): boolean => open.value.includes(id),
+    toggle(id: TopicId): void {
+      open.value = toggled(open.value, id, foldOthers.value);
     },
-    open(id: LinkedTopic): void {
-      byHand.value = opened(byHand.value, current.value, id);
+    /** Opens a section something was asked of, as going to it would. */
+    open(id: TopicId): void {
+      if (!open.value.includes(id)) open.value = visited(open.value, id, foldOthers.value);
     }
   };
 }

@@ -6,6 +6,8 @@ export const STORAGE_KEYS = {
   cpuView: '8086-cpu-view',
   registerBits: '8086-register-bits',
   reduceMotion: '8086-reduce-motion',
+  /** Whether a section of a CPU's page folds the others as it opens. */
+  foldOthers: '8086-fold-others',
   panelOrder: '8086-panel-order',
   sidebarLayout: '8086-sidebar-layout',
   /** The collapsed sections of the topics' sidebars. */

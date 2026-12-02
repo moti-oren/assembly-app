@@ -17,7 +17,7 @@ export const CPU_VIEW_LABELS: Record<CpuView, string> = {
   table: 'Show the CPU as tables'
 };
 
-/** Theme, sound, usage sharing, view, running, guessing and motion, shared by the settings and the command palette. All are remembered. */
+/** Theme, sound, usage sharing, view, sections, running, guessing and motion, shared by the settings and the command palette. All are remembered. */
 export const usePreferences = createGlobalState(() => {
   /** Light until the user picks a theme. Light is the page without a class, dark the `dark` class. */
   const colorMode = useColorMode({
@@ -73,6 +73,12 @@ export const usePreferences = createGlobalState(() => {
   const predictBuilder = useLocalStorage(STORAGE_KEYS.predictBuilder, true);
   const predictRun = useLocalStorage(STORAGE_KEYS.predictRun, true);
 
+  /**
+   * Whether a section of the CPU's page that opens folds the others, the CPU's own too, so one is
+   * on show at a time. Off, a section stays as it was left.
+   */
+  const foldOthers = useLocalStorage(STORAGE_KEYS.foldOthers, true);
+
   /** Asked for here; the system setting can ask for it too, and either one is enough. */
   const reduceMotion = useLocalStorage(STORAGE_KEYS.reduceMotion, false);
   const systemReducesMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
@@ -116,6 +122,7 @@ export const usePreferences = createGlobalState(() => {
     predictStep,
     predictBuilder,
     predictRun,
+    foldOthers,
     reduceMotion,
     systemReducesMotion,
     calm,

@@ -1,9 +1,10 @@
-import { computed, nextTick, watch } from 'vue';
+import { computed, nextTick, watch, type ComputedRef } from 'vue';
 import { focusTopic } from './pageFocus';
 import type { PaletteCommand } from './paletteCommand';
 import { SOURCE_SECTION } from './topicSections';
 import { TOPIC_CHOICES } from './topics';
-import type { TopicModel } from './topicModel';
+import type { CpuMoment } from './cpuMoment';
+import type { FoldPart, TopicModel } from './topicModel';
 import type { ShownTopic } from './useShownTopic';
 import { columnCommands, useTopicColumn } from './useTopicColumn';
 import type { TopicFolds } from './useTopicFolds';
@@ -67,3 +68,39 @@ export function useTopicPart(shown: ShownTopic, folds: TopicFolds) {
 }
 
 export type TopicPart = ReturnType<typeof useTopicPart>;
+
+/** The CPU's own section of its page, which folds as the topics under it do. */
+export function useCpuPart(
+  folds: TopicFolds,
+  moment: ComputedRef<CpuMoment<unknown>>
+): FoldPart & {
+  commands: ComputedRef<PaletteCommand[]>;
+} {
+  const open = computed(() => folds.isOpen('cpu'));
+  const toggle = (): void => folds.toggle('cpu');
+  return {
+    topic: 'cpu',
+    label: 'CPU',
+    open,
+    current: computed(() => folds.current.value === 'cpu'),
+    summary: computed(() => {
+      const { instruction, position, total } = moment.value;
+      return instruction ? `Step ${position} of ${total}: ${instruction}` : 'Nothing has run yet';
+    }),
+    edited: computed(() => false),
+    switches: computed(() => []),
+    toggle,
+    restore: () => {},
+    commands: computed<PaletteCommand[]>(() => [
+      {
+        group: 'Panels',
+        label: open.value ? 'Fold the CPU' : 'Open the CPU',
+        moves: 'focus',
+        run: () => {
+          toggle();
+          void nextTick(() => focusTopic('cpu'));
+        }
+      }
+    ])
+  };
+}

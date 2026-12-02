@@ -453,6 +453,10 @@
   .topic-fold {
     border-top: 1px solid var(--border);
   }
+  /* The CPU's own, at the top of the page. */
+  .topic-fold:first-child {
+    border-top: 0;
+  }
   .topic-fold-header {
     position: sticky;
     top: 0;
@@ -463,6 +467,12 @@
     min-height: 2.75rem;
     padding-inline: 0.75rem 1rem;
     background: var(--page);
+  }
+  /* What takes the focus, or is gone to, lands under a section's header, not behind it. */
+  @media (width >= 64rem) {
+    .workbench-pane[data-pane='stage'] {
+      scroll-padding-top: 2.75rem;
+    }
   }
   /* A section gone to lands under the header, not behind it. */
   .topic-fold section {

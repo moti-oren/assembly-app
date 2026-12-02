@@ -23,6 +23,7 @@ export function useAppCommands(): ComputedRef<PaletteCommand[]> {
     predictStep,
     predictBuilder,
     predictRun,
+    foldOthers,
     reduceMotion,
     systemReducesMotion,
     setTheme,
@@ -83,6 +84,16 @@ export function useAppCommands(): ComputedRef<PaletteCommand[]> {
       label: soundOn.value ? 'Turn sound off' : 'Turn sound on',
       run: () => {
         soundOn.value = !soundOn.value;
+      }
+    },
+    {
+      group: 'Preferences',
+      label: foldOthers.value
+        ? 'One section at a time: turn off'
+        : 'One section at a time: turn on',
+      keywords: 'fold the other sections accordion collapse keep open cpu topics',
+      run: () => {
+        foldOthers.value = !foldOthers.value;
       }
     },
     // While the system asks for less motion, the app's own setting cannot bring it back.

@@ -11,13 +11,14 @@ import { useTopic } from './useTopic';
 import { useTopicFolds } from './useTopicFolds';
 import { useTopicMoments } from './useTopicMoments';
 import type { TopicHost } from './topicModel';
-import { useTopicPart, type TopicPart } from './useTopicPart';
+import { useCpuPart, useTopicPart, type TopicPart } from './useTopicPart';
 import { useTopicReveal } from './useTopicReveal';
 
 /**
- * The other topics as parts of a CPU's page on a desktop: folded under the CPU, with the sidebar
- * of the one gone to in the place of the CPU's. Over the start page going to one changes only the
- * sidebar, until something in it is used. Below a desktop each is a page of its own.
+ * The sections of a CPU's page on a desktop: the CPU's own, and the other topics under it, with
+ * the sidebar of the one gone to in the place of the CPU's. Over the start page going to one
+ * changes only the sidebar, until something in it is used. Below a desktop each topic is a page
+ * of its own.
  */
 export function useCpuTopics(topics: Readonly<Ref<HTMLElement | null>>) {
   const session = usePageSession();
@@ -27,7 +28,7 @@ export function useCpuTopics(topics: Readonly<Ref<HTMLElement | null>>) {
   const onShow = (): boolean => tab.onShow.value;
   const moments = useTopicMoments(() => session);
   const onStart = (): boolean => startPage.shown.value && onShow();
-  const folds = useTopicFolds({ onShow, onStart });
+  const folds = useTopicFolds({ onShow });
   useTopicReveal(topics, folds.current, { onShow, onStart });
 
   /** Leaves the start page for a topic something was used of, with the CPU under it. */
@@ -49,6 +50,7 @@ export function useCpuTopics(topics: Readonly<Ref<HTMLElement | null>>) {
     }
   });
 
+  const cpu = useCpuPart(folds, moments.circuit);
   const parts = LINKED_TOPICS.map((id) =>
     useTopicPart(
       useShownTopic(id, moments, {
@@ -89,12 +91,13 @@ export function useCpuTopics(topics: Readonly<Ref<HTMLElement | null>>) {
     if (onStart()) return sidebar.value?.ownCommands.value ?? [];
     return [
       ...(sidebar.value ? stepCommands(sidebar.value.shown.moment.value, moments.seek) : []),
+      ...cpu.commands.value,
       ...parts.flatMap((part) => part.commands.value),
       ...stageCommands.value
     ];
   });
 
-  return { inPage, parts, sidebar, sidebarSwitch, commands, seek: moments.seek };
+  return { inPage, cpu, parts, sidebar, sidebarSwitch, commands, seek: moments.seek };
 }
 
 export type CpuTopics = ReturnType<typeof useCpuTopics>;
