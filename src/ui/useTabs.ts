@@ -99,6 +99,11 @@ export const useTabs = createGlobalState(() => {
     if (session) add(session);
   }
 
+  /** Forgets one of the recent programs. */
+  function forgetRecent(id: string): void {
+    recent.forget(id, open.openIds.value);
+  }
+
   /** Forgets the recent programs; the open tabs and their programs stay. */
   function clearRecent(): void {
     recent.clear(open.openIds.value);
@@ -148,6 +153,7 @@ export const useTabs = createGlobalState(() => {
     open: openProgram,
     openEmpty,
     openRecent,
+    forgetRecent,
     clearRecent,
     close,
     reopen,

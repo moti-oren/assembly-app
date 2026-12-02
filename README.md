@@ -188,6 +188,8 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
   After a reload they are in **Recent**, and open afresh: registers, memory and the history are
   not kept. The **×** beside the **Recent** heading (or **Clear the recent programs…** in the command
   palette) removes the whole list, after asking; open tabs are not touched.
+  Resting the pointer on one program of the list shows an **×** on it, which removes that one
+  alone, after asking; on a touch screen it is always there.
 - With every panel of the left column open, the program keeps about six of its lines in sight,
   and opening **History** folds the builder's choices away to make room.
 - Loading an example shows its name and what it demonstrates above the program lines, until you
@@ -887,6 +889,8 @@ npm run verify:6502 # check the 6502 core against py65
   ונפתחות במצב התחלתי: הרגיסטרים, הזיכרון וההיסטוריה לא נשמרים. ה-**×** שליד הכותרת **Recent** (או
   **Clear the recent programs…** בפלטת הפקודות) מוחק את כל הרשימה, אחרי אישור; הטאבים הפתוחים לא
   מושפעים.
+  מעבר עם העכבר על תוכנית אחת ברשימה מציג עליה **×**, שמוחק אותה בלבד, אחרי אישור; במסך מגע הוא
+  מוצג תמיד.
 - כשכל החלוניות בעמודה השמאלית פתוחות, התוכנית שומרת כשש משורותיה גלויות, ופתיחת **History**
   מקפלת את האפשרויות של הבנאי כדי לפנות מקום.
 - טעינת דוגמה מציגה את שמה ומה היא מדגימה מעל שורות התוכנית, עד שעורכים את התוכנית. דוגמה שלא משתמשת בהתקנים סוגרת שוב את חלונית ה-I/O, אם תוכנית היא שפתחה אותה.

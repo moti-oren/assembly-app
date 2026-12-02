@@ -1,18 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle
-} from '@/components/ui/alert-dialog';
+import { replaceProgramQuestion } from '@/ui/confirmQuestions';
 import { useReplaceGuard } from '@/ui/useReplaceGuard';
+import ConfirmDialog from './ConfirmDialog.vue';
 
 const { pending, asked, confirm, cancel } = useReplaceGuard();
+const question = computed(() => replaceProgramQuestion(asked.value));
 
 const open = computed({
   get: () => pending.value !== null,
@@ -24,20 +17,5 @@ const open = computed({
 
 <!-- The question before a challenge started over replaces the learner's program. -->
 <template>
-  <AlertDialog v-model:open="open">
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>Replace your program?</AlertDialogTitle>
-        <AlertDialogDescription v-if="asked">
-          “{{ asked.name }}” takes the place of your {{ asked.lines }}
-          {{ asked.lines === 1 ? 'line' : 'lines' }} and starts the CPU afresh. Your program can't
-          be restored with Undo.
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel>Keep my program</AlertDialogCancel>
-        <AlertDialogAction variant="destructive" @click="confirm">Replace it</AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+  <ConfirmDialog v-model:open="open" v-bind="question" @confirm="confirm" />
 </template>

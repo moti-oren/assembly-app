@@ -5,6 +5,7 @@ import {
   onlyOpen,
   readRecent,
   withoutRecent,
+  withoutWork,
   withRecent,
   type RecentProgram
 } from './recentPrograms';
@@ -52,6 +53,11 @@ export const useRecentPrograms = createGlobalState(() => {
     change((now) => withoutRecent(now, id));
   }
 
+  /** Forgets one program the user asked to remove, and the closed ones that say the same. */
+  function forget(id: string, open: ReadonlySet<string>): void {
+    change((now) => withoutWork(now, id, open));
+  }
+
   /** Forgets every program but those open in this window. */
   function clear(open: ReadonlySet<string>): void {
     change((now) => onlyOpen(now, open));
@@ -65,5 +71,5 @@ export const useRecentPrograms = createGlobalState(() => {
     }
   );
 
-  return { list, save, remove, clear };
+  return { list, save, remove, forget, clear };
 });

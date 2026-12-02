@@ -1,60 +1,28 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle
-} from '@/components/ui/alert-dialog';
-import { focusStage } from '@/ui/pageFocus';
-import { removedText } from '@/ui/recentPrograms';
+import { computed } from 'vue';
+import { removalQuestion } from '@/ui/recentPrograms';
 import { useClearRecent } from '@/ui/useClearRecent';
 import { useTabs } from '@/ui/useTabs';
+import ConfirmDialog from './ConfirmDialog.vue';
 
-const { asked, giveBack } = useClearRecent();
-const { recentPrograms, clearRecent } = useTabs();
-const count = computed(() => recentPrograms.value.length);
+const { asked, target, settle } = useClearRecent();
+const { recentPrograms } = useTabs();
+const question = computed(() => removalQuestion(target.value, recentPrograms.value.length));
 
-/**
- * The list is cleared once the dialog has closed: the button that asked goes with the list, so the
- * focus goes to the stage. Kept, it goes back to what asked.
- */
-let confirmed = false;
-watch(asked, (open) => {
-  if (open) confirmed = false;
-});
-function onCloseAutoFocus(event: Event): void {
+/** The answer is acted on once the dialog has closed, with the focus the composable's to place. */
+function onCloseFocus(event: Event, confirmed: boolean): void {
   event.preventDefault();
-  if (!confirmed) return giveBack();
-  confirmed = false;
-  clearRecent();
-  focusStage();
+  settle(confirmed);
 }
 </script>
 
 <template>
-  <AlertDialog v-model:open="asked">
-    <AlertDialogContent @close-auto-focus="onCloseAutoFocus">
-      <AlertDialogHeader>
-        <AlertDialogTitle>Clear the recent programs?</AlertDialogTitle>
-        <AlertDialogDescription>
-          {{ removedText(count) }} Open tabs are not touched. This can't be undone.
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel class="pointer-coarse:h-11">Keep the list</AlertDialogCancel>
-        <AlertDialogAction
-          variant="destructive"
-          class="pointer-coarse:h-11"
-          @click="confirmed = true"
-        >
-          Clear the list
-        </AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+  <ConfirmDialog
+    v-model:open="asked"
+    :title="question.title"
+    :description="question.description"
+    :keep="question.keep"
+    :action="question.remove"
+    @close-focus="onCloseFocus"
+  />
 </template>

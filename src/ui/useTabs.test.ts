@@ -240,6 +240,19 @@ describe('a recent program', () => {
   });
 });
 
+describe('removing one recent program', () => {
+  it('forgets that one alone, and nothing that is open', async () => {
+    const tabs = await visit();
+    const kept = openExample(tabs, 0);
+    tabs.close(openExample(tabs, 1).id);
+    tabs.close(openExample(tabs, 2).id);
+    const [first, second] = tabs.recentPrograms.value;
+    tabs.forgetRecent(first!.id);
+    expect(tabs.recentPrograms.value.map(({ id }) => id)).toEqual([second!.id]);
+    expect(stored().map(({ id }) => id)).toEqual([second!.id, kept.id]);
+  });
+});
+
 describe('clearing the recent programs', () => {
   it('forgets what is not open, and keeps the open tabs', async () => {
     const tabs = await visit();
