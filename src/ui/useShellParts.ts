@@ -14,6 +14,7 @@ import {
   type VNode
 } from 'vue';
 import { createGlobalState } from '@vueuse/core';
+import type { PaletteCommand } from './paletteCommand';
 
 /**
  * The places of the shell a page fills: the header's buttons (`actions`), the rows of the menu
@@ -29,6 +30,8 @@ export interface ShellFilling {
   menuOpen: Ref<boolean>;
   /** The header's Commands button was pressed: the page opens its palette. */
   commands: () => void;
+  /** The page's palette commands, of which its context menus offer some. */
+  pageCommands: () => readonly PaletteCommand[];
 }
 
 /** How long a press of Commands waits for a page on its way. */
@@ -95,7 +98,10 @@ export function useShellParts() {
     else waitForCommands();
   }
 
-  return { filled, menuOpen, render, commands };
+  /** The palette commands of the page on show; none while a page is on its way. */
+  const pageCommands = (): readonly PaletteCommand[] => filling.value?.pageCommands() ?? [];
+
+  return { filled, menuOpen, render, commands, pageCommands };
 }
 
 /**

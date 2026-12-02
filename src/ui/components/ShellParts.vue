@@ -1,5 +1,6 @@
 <script lang="ts">
 import { computed, defineComponent, type PropType, type Slot, type SlotsType } from 'vue';
+import type { PaletteCommand } from '@/ui/paletteCommand';
 import { useShellFill, type ShellPart } from '@/ui/useShellParts';
 import { useVModel } from '@vueuse/core';
 
@@ -10,7 +11,9 @@ import { useVModel } from '@vueuse/core';
 export default defineComponent({
   props: {
     /** The header's one menu below a desktop, which the page can also open. */
-    menuOpen: { type: Boolean as PropType<boolean>, default: undefined }
+    menuOpen: { type: Boolean as PropType<boolean>, default: undefined },
+    /** The page's palette commands, of which its context menus offer some. */
+    commandList: { type: Array as PropType<PaletteCommand[]>, default: () => [] }
   },
   emits: ['update:menuOpen', 'commands'],
   slots: Object as SlotsType<Partial<Record<ShellPart, () => unknown>>>,
@@ -22,7 +25,8 @@ export default defineComponent({
         get: () => menuOpen.value ?? false,
         set: (open: boolean) => (menuOpen.value = open)
       }),
-      commands: () => emit('commands')
+      commands: () => emit('commands'),
+      pageCommands: () => props.commandList
     });
     return () => null;
   }

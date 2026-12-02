@@ -1,0 +1,124 @@
+import { describe, expect, it, vi } from 'vitest';
+import {
+  areaCommands,
+  menuAt,
+  menuContent,
+  paletteEntry,
+  vContextMenu,
+  type MenuContent,
+  type MenuSource
+} from './contextMenu';
+import type { PaletteCommand } from './paletteCommand';
+
+/** An element as the menu reads it: its parent, and what `closest` finds from it. */
+function element(parent: Element | null = null, matches: string[] = []): Element {
+  return {
+    parentElement: parent,
+    closest: (selector: string) =>
+      matches.some((each) => selector.split(', ').includes(each)) ? ({} as Element) : null
+  } as unknown as Element;
+}
+
+const given = (el: Element, value: MenuSource): void => vContextMenu.mounted(el, { value });
+
+const command = (label: string, menus?: PaletteCommand['menus']): PaletteCommand => ({
+  group: 'Program',
+  label,
+  menus,
+  run: () => {}
+});
+
+describe('menuAt', () => {
+  it('is the menu of the nearest element that offers one', () => {
+    const outer = element();
+    const inner = element(outer);
+    const target = element(inner);
+    given(outer, 'history');
+    expect(menuAt(target)).toBe('history');
+    const own: MenuContent = { label: 'Line L0', commands: [] };
+    given(inner, () => own);
+    expect(menuAt(target)).toBe(own);
+  });
+
+  it('asks the element holding it when a menu of its own says null', () => {
+    const outer = element();
+    const target = element(outer);
+    given(outer, 'program');
+    given(target, () => null);
+    expect(menuAt(target)).toBe('program');
+  });
+
+  it('is null, the page own menu, where nothing offers one', () => {
+    const target = element(element());
+    expect(menuAt(target)).toBeNull();
+  });
+
+  it('forgets an element once it is gone', () => {
+    const target = element();
+    given(target, 'history');
+    vContextMenu.unmounted(target);
+    expect(menuAt(target)).toBeNull();
+  });
+
+  it('builds a menu from what was clicked inside the element', () => {
+    const outer = element();
+    const target = element(outer);
+    const build = vi.fn(() => null);
+    given(outer, build);
+    menuAt(target);
+    expect(build).toHaveBeenCalledWith(target);
+  });
+});
+
+describe('menuContent', () => {
+  const page = [
+    command('Step one line', ['page']),
+    command('Undo', ['page', 'history']),
+    command('Go back to the start', ['history']),
+    command('Clear the program…', ['program']),
+    command('Load "Sum"')
+  ];
+  const palette = paletteEntry(false, () => {});
+
+  it("offers the page's own commands, then the way into the palette", () => {
+    const menu = menuContent(null, page, palette);
+    expect(menu.label).toBe('Page');
+    expect(menu.commands.map(({ label }) => label)).toEqual(['Step one line', 'Undo', 'Commands…']);
+  });
+
+  it("offers an area's commands alone, in the palette's order", () => {
+    const menu = menuContent('history', page, palette);
+    expect(menu.commands.map(({ label }) => label)).toEqual(['Undo', 'Go back to the start']);
+  });
+
+  it('follows a menu of its own with the area it names', () => {
+    const own = {
+      label: 'Instruction 2',
+      commands: [command('Go there')],
+      then: 'history' as const
+    };
+    const menu = menuContent(own, page, palette);
+    expect(menu.label).toBe('Instruction 2');
+    expect(menu.commands.map(({ label }) => label)).toEqual([
+      'Go there',
+      'Undo',
+      'Go back to the start'
+    ]);
+  });
+
+  it('never offers a command that no menu asked for', () => {
+    expect(areaCommands(page, 'program').map(({ label }) => label)).toEqual(['Clear the program…']);
+  });
+});
+
+describe('paletteEntry', () => {
+  it('names the palette with its shortcut, and keeps the focus the palette takes', () => {
+    const open = vi.fn();
+    const entry = paletteEntry(true, open);
+    expect(entry.keys).toEqual(['⌘', 'K']);
+    expect(paletteEntry(false, open).keys).toEqual(['Ctrl', 'K']);
+    expect(entry.moves).toBe('focus');
+    entry.run();
+    expect(open).toHaveBeenCalled();
+  });
+});

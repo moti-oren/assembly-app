@@ -18,6 +18,8 @@ export function shortcutList(apple: boolean): Shortcut[] {
     { label: 'Redo it', keys: transport.redo },
     { label: 'Redo it, the other way', keys: apple ? ['⌘', 'Y'] : ['Ctrl', 'Y'] },
     { label: 'Open the commands', keys: apple ? ['⌘', 'K'] : ['Ctrl', 'K'] },
+    // A Mac has no such key: a right-click or Control-click opens the menu there.
+    ...(apple ? [] : [{ label: 'Open the menu of what has the focus', keys: ['Shift', 'F10'] }]),
     { label: 'Next tab', keys: ['Alt', 'PgDn'] },
     { label: 'Previous tab', keys: ['Alt', 'PgUp'] },
     { label: 'Rename a tab', keys: ['F2'], where: 'On a tab' },
