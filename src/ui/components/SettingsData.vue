@@ -1,19 +1,11 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle
-} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { clearEverythingQuestion } from '@/ui/confirmQuestions';
 import { clearStoredData, markCleared } from '@/ui/storedData';
 import { useLayoutReset } from '@/ui/useLayoutReset';
 import { useSettings } from '@/ui/useSettings';
+import ConfirmDialog from './ConfirmDialog.vue';
 import SettingsRow from './SettingsRow.vue';
 
 const { isDefault: layoutIsDefault, reset: resetLayout } = useLayoutReset();
@@ -81,21 +73,9 @@ function clearEverything(): void {
     >
   </p>
 
-  <AlertDialog v-model:open="clearAsked">
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>Clear everything saved?</AlertDialogTitle>
-        <AlertDialogDescription>
-          The programs you worked on, the settings and the panel layout are removed from this
-          browser, and the page starts again as on a first visit. This can't be undone.
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel>Keep everything</AlertDialogCancel>
-        <AlertDialogAction variant="destructive" @click="clearEverything">
-          Clear everything
-        </AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+  <ConfirmDialog
+    v-model:open="clearAsked"
+    v-bind="clearEverythingQuestion"
+    @confirm="clearEverything"
+  />
 </template>

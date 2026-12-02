@@ -31,6 +31,15 @@ export function resetCpuQuestion(instructions: number): ConfirmQuestion {
   };
 }
 
+export const clearEverythingQuestion: ConfirmQuestion = {
+  title: 'Clear everything saved?',
+  description:
+    'The programs you worked on, the settings and the panel layout are removed from this ' +
+    "browser, and the page starts again as on a first visit. This can't be undone.",
+  keep: 'Keep everything',
+  action: 'Clear everything'
+};
+
 /** `asked` is null until a replacement was first asked about, and the dialog is closed till then. */
 export function replaceProgramQuestion(
   asked: { name: string; lines: number } | null
