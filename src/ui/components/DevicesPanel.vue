@@ -6,8 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { digitTip, type DeviceAccess } from '@/ui/deviceAccess';
 import { tip } from '@/ui/hoverTip';
 import { sound } from '@/ui/soundEngine';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import InfoTip from './InfoTip.vue';
+import PageTooltip from './PageTooltip.vue';
 
 const props = defineProps<{
   state: CpuState;
@@ -116,7 +117,7 @@ function flip(bit: number): void {
           <div
             class="flex gap-1.5 pointer-coarse:gap-6 max-sm:grid max-sm:grid-cols-8 max-sm:justify-items-center max-sm:gap-0 max-sm:pointer-coarse:gap-0"
           >
-            <Tooltip v-for="bit in BITS" :key="bit">
+            <PageTooltip v-for="bit in BITS" :key="bit">
               <TooltipTrigger as-child>
                 <button
                   type="button"
@@ -130,7 +131,7 @@ function flip(bit: number): void {
                 </button>
               </TooltipTrigger>
               <TooltipContent>Bit {{ bit }}</TooltipContent>
-            </Tooltip>
+            </PageTooltip>
           </div>
         </section>
       </div>

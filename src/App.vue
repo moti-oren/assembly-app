@@ -166,7 +166,8 @@ watch([() => shown.value.id, pageTopic], () => {
 </script>
 
 <template>
-  <TooltipProvider :delay-duration="TIP_DELAY">
+  <!-- A tooltip fading out as its page is put away has nothing left to stand beside. -->
+  <TooltipProvider :delay-duration="TIP_DELAY" :content="{ hideWhenDetached: true }">
     <!--
       The shell, mounted once for the whole visit: the header, the strip under it, the activity
       bar beside the panes and the bar under them. A page fills its own parts into it

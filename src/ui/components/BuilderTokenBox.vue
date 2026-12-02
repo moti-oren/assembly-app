@@ -3,9 +3,10 @@ import { nextTick, ref } from 'vue';
 import { X } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/ui/kbd';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { DraftToken } from '@/ui/builderGrammar';
 import { useBoxArrows } from '@/ui/useBuilderArrows';
+import PageTooltip from './PageTooltip.vue';
 
 /** The instruction so far, word by word, followed by the text input that filters the choices. */
 const props = defineProps<{
@@ -78,7 +79,7 @@ defineExpose({ focus });
         aria-hidden="true"
         >,</span
       >
-      <Tooltip>
+      <PageTooltip>
         <TooltipTrigger as-child>
           <button
             type="button"
@@ -99,7 +100,7 @@ defineExpose({ focus });
           </button>
         </TooltipTrigger>
         <TooltipContent>Remove this word and the ones after it</TooltipContent>
-      </Tooltip>
+      </PageTooltip>
     </template>
     <input
       ref="input"
@@ -117,7 +118,7 @@ defineExpose({ focus });
       @keydown.enter.prevent="emit('enter', $event)"
       @keydown.backspace="onBackspace"
     />
-    <Tooltip v-if="tokens.length > 0">
+    <PageTooltip v-if="tokens.length > 0">
       <TooltipTrigger as-child>
         <Button
           variant="ghost"
@@ -131,6 +132,6 @@ defineExpose({ focus });
         </Button>
       </TooltipTrigger>
       <TooltipContent>Clear the instruction <Kbd>Esc</Kbd></TooltipContent>
-    </Tooltip>
+    </PageTooltip>
   </div>
 </template>
