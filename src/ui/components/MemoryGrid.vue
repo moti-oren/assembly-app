@@ -75,7 +75,7 @@ defineExpose({ well });
           <td
             v-for="(cell, column) in row.cells"
             :key="cell.point"
-            class="rounded-xs px-0.5 py-0.5 text-center outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            class="rounded-xs px-0.5 py-0.5 text-center outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11"
             :class="{
               'pl-3': columnGap(column) === 'wide',
               'pl-2': columnGap(column) === 'narrow',
