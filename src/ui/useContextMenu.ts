@@ -1,4 +1,4 @@
-import { computed, nextTick, ref, shallowRef } from 'vue';
+import { computed, ref, shallowRef } from 'vue';
 import { useEventListener } from '@vueuse/core';
 import { menuAt, menuContent, paletteEntry, type MenuContent } from './contextMenu';
 import { groupBy } from './groupBy';
@@ -27,12 +27,18 @@ const isMenuKey = (event: KeyboardEvent): boolean =>
 export function useContextMenu() {
   const shell = useShellParts();
   const open = ref(false);
+  /**
+   * Counts the openings: each is a menu of its own, placed anew. The menu is placed again only
+   * when its size changes, so a menu of the same size, still closing or open, would stay where
+   * the last one was.
+   */
+  const opening = ref(0);
   const point = ref<MenuPoint>({ x: 0, y: 0 });
   const content = shallowRef<MenuContent>({ label: '', commands: [] });
   const groups = computed(() => groupBy(content.value.commands, (command) => command.group));
 
   /** What had the focus when the menu opened, which gets it back. */
-  let returnTo: HTMLElement | null = null;
+  let returnTo: HTMLElement | SVGElement | null = null;
   /** A command waiting for the menu to finish closing. */
   let afterClose: PaletteCommand | null = null;
   /** Whether the menu was closed by a press or the focus elsewhere, which keeps the focus. */
@@ -94,14 +100,16 @@ export function useContextMenu() {
       pointer ? null : target.getBoundingClientRect(),
       { width: window.innerWidth, height: window.innerHeight }
     );
-    returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    // A gate of a drawing is an SVG element, and takes the focus as a button does. An item of a
+    // menu that is going away is no place to come back to: the one before it still is.
+    const active = document.activeElement;
+    if (!active?.closest('[data-context-menu]')) {
+      returnTo = active instanceof HTMLElement || active instanceof SVGElement ? active : null;
+    }
     afterClose = null;
     leftOutside = false;
-    // A menu already open closes first, to open again at the new place.
-    if (open.value) {
-      open.value = false;
-      void nextTick(() => (open.value = true));
-    } else open.value = true;
+    opening.value++;
+    open.value = true;
   }
 
   function closeOnWheel(event: Event): void {
@@ -140,5 +148,15 @@ export function useContextMenu() {
   const shortcutOf = (command: PaletteCommand): string | null =>
     command.keys ? shortcutText(command.keys, isApple) : null;
 
-  return { open, point, content, groups, choose, onInteractOutside, onCloseAutoFocus, shortcutOf };
+  return {
+    open,
+    opening,
+    point,
+    content,
+    groups,
+    choose,
+    onInteractOutside,
+    onCloseAutoFocus,
+    shortcutOf
+  };
 }

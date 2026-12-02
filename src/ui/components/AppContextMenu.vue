@@ -12,7 +12,7 @@ import { useClipboardCopy } from '@/ui/useClipboardCopy';
 import { useContextMenu } from '@/ui/useContextMenu';
 
 const menu = useContextMenu();
-const { open, point, content, groups } = menu;
+const { open, opening, point, content, groups } = menu;
 const { said } = useClipboardCopy();
 </script>
 
@@ -23,7 +23,8 @@ const { said } = useClipboardCopy();
 <template>
   <!-- What a copy from the menu did, which nothing else on the page shows. -->
   <p class="sr-only" aria-live="polite">{{ said }}</p>
-  <DropdownMenu v-model:open="open" :modal="false">
+  <!-- A menu of its own at each opening, placed where it was asked for. -->
+  <DropdownMenu :key="opening" v-model:open="open" :modal="false">
     <DropdownMenuTrigger as-child>
       <!-- Names the menu (its aria-labelledby) and is read nowhere else. -->
       <span
