@@ -4,10 +4,13 @@ import {
   type AddressBreakdown,
   type OffsetBreakdown
 } from '@/core/x86/address';
+import { printable } from '@/core/shared/devices';
 import { formatHex } from '@/core/shared/numbers';
 import type { SegmentRegister } from '@/core/x86/registers';
 import { physicalAddress, type CpuState } from '@/core/x86/state';
 import type { MemoryAccess } from './describe';
+import type { GridRow } from './memoryGrid';
+import { writtenByte, type ByteChange } from './stepDiff';
 
 /** One row of the 8086 memory panel: its offset in the segment, and its bytes. */
 export interface SegmentRow {
@@ -100,4 +103,33 @@ export function byteLabel(
       : ', written by the last instruction'
     : '';
   return `${at}: ${formatHex(value, 8)}${state}`;
+}
+
+/** A byte of the 8086's memory panel: its physical address and its value. */
+export type SegmentByte = SegmentRow['bytes'][number];
+
+/**
+ * The rows of the segment on show as the memory grid draws them. A byte is pointed at by its
+ * offset in the segment, which the address worked out above the table reads.
+ */
+export function x86GridRows(
+  rows: readonly SegmentRow[],
+  writes: ReadonlyMap<number, ByteChange>
+): GridRow<SegmentByte>[] {
+  return rows.map((row) => ({
+    key: row.offset,
+    heading: formatHex(row.offset, 16),
+    cells: row.bytes.map((byte, column) => {
+      const offset = (row.offset + column) & 0xffff;
+      return {
+        byte,
+        point: offset,
+        label: byteLabel(offset, byte.address, byte.value, writtenByte(writes, byte.address)),
+        tip: writes.has(byte.address)
+          ? undefined
+          : `Physical ${formatPhysical(byte.address)}h = ${byte.value}`,
+        char: printable(byte.value)
+      };
+    })
+  }));
 }

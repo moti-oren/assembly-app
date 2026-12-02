@@ -1,19 +1,17 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue';
+import { computed, ref, useId, useTemplateRef } from 'vue';
 import { vContextMenu } from '@/ui/contextMenu';
-import { columnGap, MEMORY_ROWS, rowStart } from '@/ui/memoryColumns';
+import { MEMORY_ROWS, rowStart } from '@/ui/memoryColumns';
 import { useMemoryColumns } from '@/ui/useMemoryColumns';
-import { useGridKeys } from '@/ui/useGridKeys';
 import { Layers } from '@lucide/vue';
 import { formatPhysical } from '@/core/x86/address';
-import { printable } from '@/core/shared/devices';
 import type { ExecutionRecord } from '@/core/x86/execute';
 import { formatHex, parseNumber } from '@/core/shared/numbers';
 import type { SegmentRegister } from '@/core/x86/registers';
 import type { CpuState } from '@/core/x86/state';
 import { describeMemoryAccess } from '@/ui/describe';
 import { writtenByte, type ByteChange } from '@/ui/stepDiff';
-import { byteLabel, segmentRows, workedAddress } from '@/ui/x86MemoryView';
+import { segmentRows, workedAddress, x86GridRows } from '@/ui/x86MemoryView';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -27,6 +25,7 @@ import {
 import AddressSum from './AddressSum.vue';
 import InfoTip from './InfoTip.vue';
 import MemoryByte from './MemoryByte.vue';
+import MemoryGrid from './MemoryGrid.vue';
 
 const props = defineProps<{
   state: CpuState;
@@ -46,8 +45,8 @@ const segment = ref<SegmentRegister>('ds');
 const offsetText = ref('0000');
 
 /** The box the table is drawn in: its width decides how many bytes a row holds. */
-const well = ref<HTMLElement | null>(null);
-const columns = useMemoryColumns(well);
+const grid = useTemplateRef<{ well: HTMLElement | null }>('grid');
+const columns = useMemoryColumns(computed(() => grid.value?.well ?? null));
 
 /** The offset box is always read as hex, with or without a 0x prefix or h suffix. */
 const parsedOffset = computed(() => parseNumber(`0x${offsetText.value.replace(/^0x|h$/gi, '')}`));
@@ -72,16 +71,7 @@ const lastAccess = computed(() => {
 
 /** Offset of the byte under the mouse, in the segment on show. */
 const pointed = ref<number | null>(null);
-
-// The bytes are a grid for the keyboard too: the byte with the focus is pointed at.
-const grid = useGridKeys(well, () => ({ rows: rows.value.length, columns: columns.value }), {
-  point: (row, column) => {
-    pointed.value = (rows.value[row].offset + column) & 0xffff;
-  },
-  unpoint: () => {
-    pointed.value = null;
-  }
-});
+const gridRows = computed(() => x86GridRows(rows.value, props.writes));
 
 /** The address being worked out: the pointed byte, or else the last instruction's access. */
 const worked = computed(() =>
@@ -220,85 +210,27 @@ function reveal(jump: () => void): void {
           </span>
         </p>
 
-        <div ref="well" class="overflow-auto px-2.5 py-1.5 max-sm:px-1.5">
-          <table
-            class="w-full font-mono text-xs whitespace-nowrap min-[100rem]:max-w-4xl"
-            role="grid"
-            aria-label="Memory, a byte in each cell: the arrows move between them"
-          >
-            <thead>
-              <tr class="text-muted-foreground">
-                <th class="py-1 pr-3 text-left font-normal max-sm:pr-1.5">offset</th>
-                <th
-                  v-for="column in columns"
-                  :key="column"
-                  class="px-0.5 py-1 text-center font-normal"
-                  :class="{
-                    'pl-3': columnGap(column - 1) === 'wide',
-                    'pl-2': columnGap(column - 1) === 'narrow'
-                  }"
-                >
-                  {{ (column - 1).toString(16).toUpperCase() }}
-                </th>
-                <th class="py-1 pl-3 text-left font-normal">ascii</th>
-              </tr>
-            </thead>
-            <tbody @mouseleave="grid.onLeave" @focusout="grid.onLeave" @keydown="grid.onKey">
-              <tr v-for="(row, rowIndex) in rows" :key="row.offset">
-                <th class="py-0.5 pr-3 text-left font-normal text-muted-foreground max-sm:pr-1.5">
-                  {{ formatHex(row.offset, 16) }}
-                </th>
-                <td
-                  v-for="(byte, column) in row.bytes"
-                  :key="byte.address"
-                  class="rounded-xs px-0.5 py-0.5 text-center outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  :class="{
-                    'pl-3': columnGap(column) === 'wide',
-                    'pl-2': columnGap(column) === 'narrow'
-                  }"
-                  :data-cell="rowIndex * columns + column"
-                  :tabindex="grid.stop.value === rowIndex * columns + column ? 0 : -1"
-                  :aria-label="
-                    byteLabel(
-                      (row.offset + column) & 0xffff,
-                      byte.address,
-                      byte.value,
-                      writtenByte(writes, byte.address)
-                    )
-                  "
-                  :data-tip="
-                    writes.has(byte.address)
-                      ? undefined
-                      : `Physical ${formatPhysical(byte.address)}h = ${byte.value}`
-                  "
-                  @focus="grid.onCellFocus(rowIndex, column)"
-                  @mouseenter="pointed = (row.offset + column) & 0xffff"
-                >
-                  <MemoryByte
-                    :address="byte.address"
-                    :value="byte.value"
-                    :label="`Physical ${formatPhysical(byte.address)}h`"
-                    :change="writtenByte(writes, byte.address)"
-                    :age="heat.get(byte.address)"
-                    :quiet="byte.value === 0 && heat.get(byte.address) !== 0"
-                    :pointed="pointed === ((row.offset + column) & 0xffff)"
-                    :tick="heat.has(byte.address) ? tick : 0"
-                  />
-                </td>
-                <!-- A character and its byte light up together, whichever one is pointed at. -->
-                <td class="py-0.5 pl-3 whitespace-pre text-muted-foreground">
-                  <span
-                    v-for="(byte, column) in row.bytes"
-                    :key="byte.address"
-                    :class="{ 'byte-pointed': pointed === ((row.offset + column) & 0xffff) }"
-                    @mouseenter="pointed = (row.offset + column) & 0xffff"
-                    >{{ printable(byte.value) }}</span
-                  >
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <MemoryGrid
+          ref="grid"
+          v-model:pointed="pointed"
+          :rows="gridRows"
+          :columns="columns"
+          heading="offset"
+          text
+        >
+          <template #byte="{ cell }">
+            <MemoryByte
+              :address="cell.byte.address"
+              :value="cell.byte.value"
+              :label="`Physical ${formatPhysical(cell.byte.address)}h`"
+              :change="writtenByte(writes, cell.byte.address)"
+              :age="heat.get(cell.byte.address)"
+              :quiet="cell.byte.value === 0 && heat.get(cell.byte.address) !== 0"
+              :pointed="pointed === cell.point"
+              :tick="heat.has(cell.byte.address) ? tick : 0"
+            />
+          </template>
+        </MemoryGrid>
       </div>
     </CardContent>
   </Card>
