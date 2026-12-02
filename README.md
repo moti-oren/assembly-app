@@ -181,8 +181,14 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
   sharing, the machine code and clearing the program; on a tab, renaming and closing it, closing
   the others or those to its right, and reopening a closed tab; beside the tabs, a new tab on any
   of the CPUs; on a sidebar panel's header, folding, moving and closing it and resetting the card
-  order and sizes. Anywhere else it offers stepping, running, undo, redo and **Commands…**, which
-  opens the palette. **Shift+F10** or the Menu key opens it for what has the focus. Fields you
+  order and sizes. On a register (in the table or the diagram) it copies the value as hex, decimal
+  or binary, goes back to the instruction that wrote it last, and shows how it is kept when the
+  last instruction wrote it; on a byte of memory it copies the byte or the word that starts there
+  and goes back to the instruction that wrote it; on a value on the stack it copies it and goes back
+  to the instruction that put it there; on a program line it also copies the line's machine code.
+  On the flags it opens the gates or the numbers behind the last operation, and in the Memory,
+  Stack and Machine code panels it offers what those panels show. Anywhere else it offers
+  stepping, running, undo, redo and **Commands…**, which opens the palette. **Shift+F10** or the Menu key opens it for what has the focus. Fields you
   type in, links and selected text keep the browser's menu (copy and paste), and a long press on
   a touch screen does what it always did.
 - Each program line has **Edit** (the pencil, or the **⋯** menu on a touch screen): the line goes
@@ -893,7 +899,12 @@ npm run verify:6502 # check the 6502 core against py65
   ההיסטוריה; בשאר חלונית ה-Program, כתיבת הוראה, שיתוף, קוד המכונה וניקוי התוכנית; על לשונית,
   שינוי השם שלה וסגירה שלה, סגירת האחרות או אלה שמימינה, ופתיחה מחדש של לשונית שנסגרה; ליד
   הלשוניות, לשונית חדשה על כל אחד מהמעבדים; על הכותרת של חלונית בעמודה הצדדית, קיפול, הזזה
-  וסגירה שלה ואיפוס הסדר והגדלים של הכרטיסים. בכל מקום אחר הוא מציע צעד, הרצה, ביטול, החזרה
+  וסגירה שלה ואיפוס הסדר והגדלים של הכרטיסים. על אוגר (בטבלה או בתרשים) הוא מעתיק את הערך
+  בהקסדצימלי, בעשרוני או בבינארי, חוזר להוראה שכתבה אותו אחרונה, ומראה איך הוא נשמר כשההוראה
+  האחרונה כתבה אותו; על בית בזיכרון הוא מעתיק את הבית או את המילה שמתחילה בו וחוזר להוראה שכתבה
+  אותו; על ערך במחסנית הוא מעתיק אותו וחוזר להוראה ששמה אותו שם; על שורת תוכנית הוא גם מעתיק את
+  קוד המכונה שלה. על הדגלים הוא פותח את השערים או את המספרים שמאחורי הפעולה האחרונה, ובחלוניות
+  Memory, Stack ו-Machine code הוא מציע את מה שהן מראות. בכל מקום אחר הוא מציע צעד, הרצה, ביטול, החזרה
   ו-**Commands…**, שפותח את הפלטה. **Shift+F10** או מקש התפריט פותחים אותו עבור מה שבמיקוד. שדות
   שמקלידים בהם, קישורים וטקסט מסומן שומרים על התפריט של הדפדפן (העתקה והדבקה), ולחיצה ארוכה
   במסך מגע עושה מה שעשתה תמיד.
