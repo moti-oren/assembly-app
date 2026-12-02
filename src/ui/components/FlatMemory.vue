@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import {
   addressAfterKey,
   addressSpace,
+  byteLabel,
   byteTip,
   formatAddress,
   memoryRows,
@@ -17,8 +18,8 @@ import {
   type MemoryPlace
 } from '@/ui/flatMemory';
 import { vContextMenu } from '@/ui/contextMenu';
-import { tip } from '@/ui/hoverTip';
 import { columnGap, MEMORY_ROWS, rowStart, showsText } from '@/ui/memoryColumns';
+import { useGridKeys } from '@/ui/useGridKeys';
 import { useMemoryColumns } from '@/ui/useMemoryColumns';
 import { writtenByte, type ByteChange } from '@/ui/stepDiff';
 import InfoTip from './InfoTip.vue';
@@ -116,6 +117,17 @@ function showLastAccess(): void {
 
 /** The address of the byte under the mouse, in the hex columns or in the text beside them. */
 const pointed = ref<number | null>(null);
+
+// The bytes are a grid for the keyboard too: the byte with the focus is pointed at.
+const grid = useGridKeys(well, () => ({ rows: rows.value.length, columns: columns.value }), {
+  // A byte where nothing is wired takes the focus too, and is pointed at as any other.
+  point: (row, column) => {
+    pointed.value = rows.value[row]?.[column]?.address ?? null;
+  },
+  unpoint: () => {
+    pointed.value = null;
+  }
+});
 
 const card = ref<{ $el: HTMLElement } | null>(null);
 
@@ -227,7 +239,11 @@ function reveal(jump: () => void): void {
         </p>
 
         <div ref="well" class="overflow-auto px-2.5 py-1.5 max-sm:px-1.5">
-          <table class="w-full font-mono text-xs whitespace-nowrap min-[100rem]:max-w-4xl">
+          <table
+            class="w-full font-mono text-xs whitespace-nowrap min-[100rem]:max-w-4xl"
+            role="grid"
+            aria-label="Memory, a byte in each cell: the arrows move between them"
+          >
             <thead>
               <tr class="text-muted-foreground">
                 <!-- Eight bytes a row is a phone: the heading is cut to the width of an address. -->
@@ -253,22 +269,26 @@ function reveal(jump: () => void): void {
                 </th>
               </tr>
             </thead>
-            <tbody @mouseleave="pointed = null">
-              <tr v-for="row in rows" :key="row[0].address">
+            <tbody @mouseleave="grid.onLeave" @focusout="grid.onLeave" @keydown="grid.onKey">
+              <tr v-for="(row, rowIndex) in rows" :key="row[0].address">
                 <th class="py-0.5 pr-3 text-left font-normal text-muted-foreground max-sm:pr-1.5">
                   {{ hex(row[0].address) }}
                 </th>
                 <td
                   v-for="(byte, column) in row"
                   :key="byte.address"
-                  class="px-0.5 py-0.5 text-center"
+                  class="rounded-xs px-0.5 py-0.5 text-center outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   :class="{
                     'pl-3': columnGap(column) === 'wide',
                     'pl-2': columnGap(column) === 'narrow',
                     'font-semibold': byte.region === 'code',
                     'underline decoration-dotted underline-offset-2': byte.region === 'device'
                   }"
-                  v-bind="writes.has(byte.address) ? {} : tip(byteTip(format, byte))"
+                  :data-cell="rowIndex * columns + column"
+                  :tabindex="grid.stop.value === rowIndex * columns + column ? 0 : -1"
+                  :aria-label="byteLabel(format, byte, writtenByte(writes, byte.address))"
+                  :data-tip="writes.has(byte.address) ? undefined : byteTip(format, byte)"
+                  @focus="grid.onCellFocus(rowIndex, column)"
                   @mouseenter="pointed = byte.address"
                 >
                   <span v-if="byte.value === null" class="text-tertiary-foreground">··</span>
@@ -287,9 +307,11 @@ function reveal(jump: () => void): void {
                   />
                 </td>
                 <!-- A character and its byte light up together, whichever one is pointed at. -->
+                <!-- The bytes again as text, for the eye: each cell already says its byte. -->
                 <td
                   v-if="showsText(columns, format.digits)"
                   class="py-0.5 pl-3 whitespace-pre text-muted-foreground"
+                  aria-hidden="true"
                 >
                   <span
                     v-for="byte in row"
