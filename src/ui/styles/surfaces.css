@@ -453,8 +453,11 @@
   .topic-fold {
     border-top: 1px solid var(--border);
   }
-  /* The CPU's own, at the top of the page. */
-  .topic-fold:first-child {
+  /*
+   * The CPU's own is at the top of the page. Only it: the first topic is first in its own wrapper,
+   * and keeps its line under the CPU's.
+   */
+  .topic-fold[data-topic='cpu'] {
     border-top: 0;
   }
   .topic-fold-header {
