@@ -117,7 +117,6 @@ export function x86GridRows(
   writes: ReadonlyMap<number, ByteChange>
 ): GridRow<SegmentByte>[] {
   return rows.map((row) => ({
-    key: row.offset,
     heading: formatHex(row.offset, 16),
     cells: row.bytes.map((byte, column) => {
       const offset = (row.offset + column) & 0xffff;

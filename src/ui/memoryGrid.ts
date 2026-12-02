@@ -23,7 +23,36 @@ export interface GridCell<Byte> {
 
 /** One row of the grid: where it starts, as its heading says it, and its bytes. */
 export interface GridRow<Byte> {
-  key: number;
   heading: string;
   cells: GridCell<Byte>[];
+}
+
+/**
+ * Where the keyboard's stop stands once the grid is drawn again with `after` columns: the same row
+ * and column it held with `before`, inside the grid.
+ */
+export function keptPlace(stop: number, before: number, after: number, rows: number): number {
+  if (rows <= 0 || before <= 0 || after <= 0) return 0;
+  const row = Math.min(Math.floor(stop / before), rows - 1);
+  return row * after + Math.min(stop % before, after - 1);
+}
+
+/** The cell at a place of the grid, counted row by row. */
+export function cellAt<Byte>(
+  rows: readonly GridRow<Byte>[],
+  columns: number,
+  place: number
+): GridCell<Byte> | undefined {
+  return rows[Math.floor(place / columns)]?.cells[place % columns];
+}
+
+/**
+ * What a screen reader is told of the cell under the focus once the grid is drawn again: its label
+ * when another byte is in it (the window moved), nothing when it is the same (a step).
+ */
+export function keptNews<Byte>(
+  cell: GridCell<Byte> | undefined,
+  pointed: number | null
+): string | null {
+  return cell && cell.point !== pointed ? cell.label : null;
 }

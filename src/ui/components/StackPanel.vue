@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { nextTick, useTemplateRef, watch } from 'vue';
+import { nextTick, useTemplateRef } from 'vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { vContextMenu } from '@/ui/contextMenu';
 import type { StackView } from '@/ui/stackView';
+import { useKeptFocus } from '@/ui/useKeptFocus';
 import { useListKeys } from '@/ui/useListKeys';
 import InfoTip from './InfoTip.vue';
 
@@ -28,21 +29,15 @@ function onKeydown(event: KeyboardEvent): void {
 }
 
 // A step that takes the row with the focus off the stack leaves the focus on the row in its place.
-let hadFocus = false;
-watch(
-  () => props.view.entries,
-  () => (hadFocus = values.value?.contains(document.activeElement) ?? false),
-  { flush: 'pre' }
-);
-watch(
+useKeptFocus(
+  values,
   () => props.view.entries,
   () => {
-    if (!hadFocus || values.value?.contains(document.activeElement)) return;
-    const last = props.view.entries.length - 1;
-    const at = Math.min(keys.stop.value, last);
+    const count = props.view.entries.length;
+    if (count === 0 || values.value?.contains(document.activeElement)) return;
+    const at = Math.min(keys.stop.value, count - 1);
     void nextTick(() => values.value?.querySelector<HTMLElement>(`[data-stop="${at}"]`)?.focus());
-  },
-  { flush: 'post' }
+  }
 );
 </script>
 
