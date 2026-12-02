@@ -4,12 +4,16 @@ import { useResizeObserver } from '@vueuse/core';
 import { Plus } from '@lucide/vue';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { architectureLabel } from '@/ui/architectures';
+import { vContextMenu } from '@/ui/contextMenu';
 import { movedTo, tabKeyAction } from '@/ui/tabKeys';
 import { focusShownTab } from '@/ui/pageFocus';
+import { useTabMenus } from '@/ui/useTabMenus';
 import { useTabs } from '@/ui/useTabs';
 import TabItem from './TabItem.vue';
 
 const { tabs, activeId, onStart, renamingId, show, close, rename, leaveStart } = useTabs();
+
+const { tabMenu, stripMenu } = useTabMenus();
 
 const list = useTemplateRef('list');
 
@@ -80,12 +84,13 @@ watch(activeId, (id) => {
   The sidebar beside it belongs to the tab on show too, and names it in its Program panel.
 -->
 <template>
-  <nav class="tab-strip" aria-label="Open tabs">
+  <nav v-context-menu="stripMenu" class="tab-strip" aria-label="Open tabs">
     <p class="sr-only" role="status">{{ said }}</p>
     <ul ref="list" class="tab-list" @keydown="onKeydown" @wheel.passive="onWheel">
       <TabItem
         v-for="tab in tabs"
         :key="tab.id"
+        v-context-menu="() => tabMenu(tab.id)"
         :name="tab.name.value"
         :cpu="architectureLabel(tab.architecture)"
         :active="tab.id === activeId"
