@@ -10,29 +10,24 @@ import {
   AlertDialogHeader,
   AlertDialogTitle
 } from '@/components/ui/alert-dialog';
-import { focusStage } from '@/ui/pageFocus';
-import { removedText } from '@/ui/recentPrograms';
+import { removalQuestion } from '@/ui/recentPrograms';
 import { useClearRecent } from '@/ui/useClearRecent';
 import { useTabs } from '@/ui/useTabs';
 
-const { asked, giveBack } = useClearRecent();
-const { recentPrograms, clearRecent } = useTabs();
-const count = computed(() => recentPrograms.value.length);
+const { asked, target, settle } = useClearRecent();
+const { recentPrograms } = useTabs();
+const question = computed(() => removalQuestion(target.value, recentPrograms.value.length));
 
-/**
- * The list is cleared once the dialog has closed: the button that asked goes with the list, so the
- * focus goes to the stage. Kept, it goes back to what asked.
- */
+/** The answer is acted on once the dialog has closed, with the focus the composable's to place. */
 let confirmed = false;
 watch(asked, (open) => {
   if (open) confirmed = false;
 });
 function onCloseAutoFocus(event: Event): void {
   event.preventDefault();
-  if (!confirmed) return giveBack();
+  const yes = confirmed;
   confirmed = false;
-  clearRecent();
-  focusStage();
+  settle(yes);
 }
 </script>
 
@@ -40,19 +35,17 @@ function onCloseAutoFocus(event: Event): void {
   <AlertDialog v-model:open="asked">
     <AlertDialogContent @close-auto-focus="onCloseAutoFocus">
       <AlertDialogHeader>
-        <AlertDialogTitle>Clear the recent programs?</AlertDialogTitle>
-        <AlertDialogDescription>
-          {{ removedText(count) }} Open tabs are not touched. This can't be undone.
-        </AlertDialogDescription>
+        <AlertDialogTitle class="wrap-anywhere">{{ question.title }}</AlertDialogTitle>
+        <AlertDialogDescription>{{ question.description }}</AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
-        <AlertDialogCancel class="pointer-coarse:h-11">Keep the list</AlertDialogCancel>
+        <AlertDialogCancel class="pointer-coarse:h-11">{{ question.keep }}</AlertDialogCancel>
         <AlertDialogAction
           variant="destructive"
           class="pointer-coarse:h-11"
           @click="confirmed = true"
         >
-          Clear the list
+          {{ question.remove }}
         </AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>

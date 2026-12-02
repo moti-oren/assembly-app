@@ -9,9 +9,11 @@ import {
   offered,
   onlyOpen,
   readRecent,
+  removalQuestion,
   removedText,
   RECENT_LIMIT,
   withoutRecent,
+  withoutWork,
   withRecent,
   type RecentProgram
 } from './recentPrograms';
@@ -127,6 +129,31 @@ describe('offered', () => {
     const list = [entry('a', line(1)), entry('b', line(2)), entry('c', line(1))];
     expect(ids(offered(list, none))).toEqual(['a', 'b']);
     expect(ids(offered(list, new Set(['a'])))).toEqual(['b', 'c']);
+  });
+});
+
+describe('withoutWork', () => {
+  it('takes the one, and those that say the same, which would be offered in its place', () => {
+    const list = [entry('a', line(1)), entry('b', line(2)), entry('c', line(1))];
+    expect(ids(withoutWork(list, 'a', none))).toEqual(['b']);
+  });
+
+  it('keeps one that is open, also when it says the same', () => {
+    const list = [entry('a', line(1)), entry('b', line(1))];
+    expect(ids(withoutWork(list, 'a', new Set(['b'])))).toEqual(['b']);
+  });
+
+  it('changes nothing for an id that is not there', () => {
+    const list = [entry('a', line(1))];
+    expect(ids(withoutWork(list, 'x', none))).toEqual(['a']);
+  });
+});
+
+describe('removalQuestion', () => {
+  it('names the one program, or counts them all', () => {
+    expect(removalQuestion(entry('Sum'), 3).title).toBe('Remove “Sum”?');
+    expect(removalQuestion(null, 3).title).toBe('Clear the recent programs?');
+    expect(removalQuestion(null, 3).description).toContain('3 programs are removed');
   });
 });
 

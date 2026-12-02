@@ -93,6 +93,39 @@ export function withoutRecent(list: readonly RecentProgram[], id: string): Recen
   return list.filter((entry) => entry.id !== id);
 }
 
+/**
+ * The list without the program `id`, and without the closed ones that say the same: offered one at
+ * a time, the next of them would take its place.
+ */
+export function withoutWork(
+  list: readonly RecentProgram[],
+  id: string,
+  open: ReadonlySet<string>
+): RecentProgram[] {
+  const gone = list.find((entry) => entry.id === id);
+  if (!gone) return [...list];
+  return list.filter((entry) => entry.id !== id && (open.has(entry.id) || !sameWork(entry, gone)));
+}
+
+/** What is asked before programs are removed: the one given, or with null all `count` of them. */
+export function removalQuestion(entry: RecentProgram | null, count: number) {
+  const tail = "Open tabs are not touched. This can't be undone.";
+  if (entry) {
+    return {
+      title: `Remove “${entry.name}”?`,
+      description: `It is removed from this browser. ${tail}`,
+      keep: 'Keep it',
+      remove: 'Remove it'
+    };
+  }
+  return {
+    title: 'Clear the recent programs?',
+    description: `${removedText(count)} ${tail}`,
+    keep: 'Keep the list',
+    remove: 'Clear the list'
+  };
+}
+
 /** What clearing the list takes, in words. */
 export function removedText(count: number): string {
   const programs = count === 1 ? 'program is' : 'programs are';

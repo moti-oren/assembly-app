@@ -52,6 +52,17 @@ export function focusOncePageShown(focus: () => void, tries = 40): void {
   focus();
 }
 
+/** The recent program at a place of the list, or the last one, or the stage with none left. */
+export function focusRecentRow(place: number): void {
+  // A list in a view a phone does not show stays in the page, and takes no focus.
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-recent-row]')].filter(
+    (row) => row.getClientRects().length > 0
+  );
+  const row = rows[Math.min(Math.max(place, 0), rows.length - 1)];
+  if (row) row.focus();
+  else focusStage();
+}
+
 /** The tab on show in the strip, or the stage where there is no strip. */
 export function focusShownTab(): void {
   if (!focusOn('[data-tab][aria-current]')) focusStage();

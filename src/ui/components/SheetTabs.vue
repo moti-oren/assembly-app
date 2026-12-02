@@ -3,7 +3,7 @@ import { nextTick, useTemplateRef, watch } from 'vue';
 import { Plus, X } from '@lucide/vue';
 import { architectureLabel } from '@/ui/architectures';
 import { focusShownTab } from '@/ui/pageFocus';
-import { RECENT_LIMIT } from '@/ui/recentPrograms';
+import { RECENT_LIMIT, type RecentProgram } from '@/ui/recentPrograms';
 import { useClearRecent } from '@/ui/useClearRecent';
 import { useTabs } from '@/ui/useTabs';
 import { useTopic } from '@/ui/useTopic';
@@ -24,7 +24,7 @@ function closeTab(id: string, index: number): void {
   void nextTick(() => {
     const closers = rows.value?.querySelectorAll<HTMLElement>('[data-close-tab]') ?? [];
     const next = closers[Math.min(index, closers.length - 1)];
-    // With no tab left, a row that opens something comes before the bin beside their heading.
+    // With no tab left, a row that opens something comes before the X beside their heading.
     const row = rows.value?.querySelector<HTMLElement>('li button');
     (next ?? row ?? rows.value?.querySelector<HTMLElement>('button'))?.focus();
   });
@@ -32,12 +32,12 @@ function closeTab(id: string, index: number): void {
 
 /** Whether the sheet closes because it led somewhere, rather than because it was dismissed. */
 let led = false;
-/** Whether it closes to ask about clearing the list: one dialog at a time. */
-let clearing = false;
+/** What it closes to ask about removing, if anything: one dialog at a time. */
+let clearing: { entry?: RecentProgram } | null = null;
 watch(open, (isOpen) => {
   if (!isOpen) return;
   led = false;
-  clearing = false;
+  clearing = null;
 });
 
 /**
@@ -49,11 +49,11 @@ function onCloseAutoFocus(event: Event): void {
   if (led) focusShownTab();
   else document.querySelector<HTMLElement>('[data-tabs-opener]')?.focus();
   // Asked once the focus is placed, so a "keep" leaves it there.
-  if (clearing) askClearRecent();
+  if (clearing) askClearRecent(clearing.entry);
 }
 
-function clearFromSheet(): void {
-  clearing = true;
+function clearFromSheet(entry?: RecentProgram): void {
+  clearing = { entry };
   open.value = false;
 }
 
@@ -115,6 +115,7 @@ function go(id: string | null): void {
       <RecentPrograms
         row-class="sheet-row"
         :limit="RECENT_LIMIT"
+        inset
         @opened="leave"
         @clear="clearFromSheet"
       />
