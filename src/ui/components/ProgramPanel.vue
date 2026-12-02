@@ -20,6 +20,7 @@ import { cutTip, tip } from '@/ui/hoverTip';
 import { isApple } from '@/ui/platform';
 import type { CodePlace, LineCode } from '@/ui/programCode';
 import { useClearRecent } from '@/ui/useClearRecent';
+import { useClipboardCopy } from '@/ui/useClipboardCopy';
 import { useLayoutMode } from '@/ui/useLayoutMode';
 import { usePreferences } from '@/ui/usePreferences';
 import { useProgramKeys } from '@/ui/useProgramKeys';
@@ -107,6 +108,7 @@ const marker = ref<{ top: number; height: number } | null>(null);
 
 const mode = useLayoutMode();
 const { ask: askClearRecent } = useClearRecent();
+const { copy } = useClipboardCopy();
 const { calm } = usePreferences();
 
 function placeMarker(): void {
@@ -182,7 +184,7 @@ function lineMenu(index: number): MenuContent {
     length: props.program.length,
     locked: props.locked,
     insertAt: props.insertAt,
-    hasCode: !!props.code[index]
+    code: props.code[index] ? machineCode(index) : null
   };
   return programLineMenu(
     line,
@@ -192,7 +194,8 @@ function lineMenu(index: number): MenuContent {
       moveDown: () => move(index, index + 1, 'more'),
       insertAbove: () => emit('update:insertAt', index),
       inspect: () => emit('inspect', index),
-      remove: () => remove(index)
+      remove: () => remove(index),
+      copy: (text, what) => void copy(text, what)
     },
     isApple
   );

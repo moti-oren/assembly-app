@@ -12,8 +12,8 @@ export interface MenuLine {
   locked: number;
   /** Line new instructions are inserted before; null = the end. */
   insertAt: number | null;
-  /** Whether the line has machine code to take apart. */
-  hasCode: boolean;
+  /** The line's machine code as its bytes are written beside it; null where it has none. */
+  code: string | null;
 }
 
 /** What the menu does to the line; each moves the focus where the line's own buttons would. */
@@ -24,6 +24,8 @@ export interface LineActions {
   insertAbove: () => void;
   inspect: () => void;
   remove: () => void;
+  /** Copies a text to the clipboard, said as `what`. */
+  copy: (text: string, what: string) => void;
 }
 
 /**
@@ -31,7 +33,7 @@ export interface LineActions {
  * offer where a challenge locks the line.
  */
 export function programLineMenu(line: MenuLine, actions: LineActions, apple: boolean): MenuContent {
-  const { index, length, locked, insertAt, hasCode } = line;
+  const { index, length, locked, insertAt, code } = line;
   const alt = apple ? '⌥' : 'Alt';
   /** A command on the line, named with the lock that holds it back; `off` for any other reason. */
   const on = (label: string, by: number, off = false): { label: string; disabled: boolean } => {
@@ -61,7 +63,16 @@ export function programLineMenu(line: MenuLine, actions: LineActions, apple: boo
       run: actions.insertAbove
     },
     // The bytes beside the line are not drawn where they do not fit; this is always here.
-    { group: 'Line', label: 'Inspect machine code', disabled: !hasCode, run: actions.inspect },
+    { group: 'Code', label: 'Inspect machine code', disabled: code === null, run: actions.inspect },
+    {
+      group: 'Code',
+      label: code === null ? 'Copy the machine code' : `Copy the machine code (${code})`,
+      disabled: code === null,
+      // At once: a browser takes a copy only during the click that asked for it.
+      run: () => {
+        if (code !== null) actions.copy(code, `the machine code of ${formatLabel(index)}`);
+      }
+    },
     { group: 'Delete', ...on('Delete', 0), moves: 'focus', run: actions.remove }
   ];
   return { label: `Line ${formatLabel(index)}`, commands };

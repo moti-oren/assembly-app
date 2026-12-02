@@ -6,7 +6,7 @@ const line = (over: Partial<MenuLine> = {}): MenuLine => ({
   length: 5,
   locked: 0,
   insertAt: null,
-  hasCode: true,
+  code: '93 02 A0 00',
   ...over
 });
 
@@ -17,7 +17,8 @@ function actions(): LineActions {
     moveDown: vi.fn(),
     insertAbove: vi.fn(),
     inspect: vi.fn(),
-    remove: vi.fn()
+    remove: vi.fn(),
+    copy: vi.fn()
   };
 }
 
@@ -34,6 +35,7 @@ describe('programLineMenu', () => {
       'Move down',
       'Insert new lines above',
       'Inspect machine code',
+      'Copy the machine code (93 02 A0 00)',
       'Delete'
     ]);
     expect(menu.commands.every(({ disabled }) => !disabled)).toBe(true);
@@ -76,8 +78,15 @@ describe('programLineMenu', () => {
   });
 
   it('has no machine code to take apart where the line has none', () => {
-    const menu = programLineMenu(line({ hasCode: false }), actions(), false);
+    const menu = programLineMenu(line({ code: null }), actions(), false);
     expect(find(menu, 'Inspect')?.disabled).toBe(true);
+    expect(find(menu, 'Copy')?.disabled).toBe(true);
+  });
+
+  it('copies the bytes of the line, named for a screen reader', () => {
+    const done = actions();
+    find(programLineMenu(line(), done, false), 'Copy')?.run();
+    expect(done.copy).toHaveBeenCalledWith('93 02 A0 00', 'the machine code of L2');
   });
 
   it('shows the Option key on a Mac', () => {
