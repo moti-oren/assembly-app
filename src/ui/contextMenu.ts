@@ -10,8 +10,11 @@ import type { MenuArea, PaletteCommand } from './paletteCommand';
 export interface MenuContent {
   label: string;
   commands: PaletteCommand[];
-  /** An area of the page whose commands follow these. */
-  then?: MenuArea;
+  /**
+   * An area of the page whose commands follow these; left out, the nearest area around what was
+   * clicked follows them, and null, none does.
+   */
+  then?: MenuArea | null;
 }
 
 /**
@@ -35,22 +38,39 @@ export const vContextMenu = {
 
 /**
  * The menu offered where `target` is, or null for the page's own. A menu built for what was
- * clicked (a value, a line) wins over an area around it, from however far out it is offered:
- * a byte is a byte's even inside the memory panel. Among areas, the nearest decides.
+ * clicked (a value, a line, a gate) wins over an area around it, from however far out it is
+ * offered: a byte is a byte's even inside the memory panel. Among areas, the nearest decides, and
+ * it follows a menu of its own that names none.
  */
 export function menuAt(target: Element): MenuContent | MenuArea | null {
   let area: MenuArea | null = null;
+  let content: MenuContent | null = null;
   for (let element: Element | null = target; element; element = element.parentElement) {
     const source = sources.get(element);
     if (source === undefined) continue;
     if (typeof source === 'string') {
       area ??= source;
-      continue;
+      if (content) break;
+    } else if (!content) {
+      content = source(target);
+      if (content && content.then !== undefined) return content;
     }
-    const content = source(target);
-    if (content) return content;
   }
-  return area;
+  return content ? { ...content, then: area } : area;
+}
+
+/**
+ * What the element around `target` that carries `attribute` is marked with: how a menu built
+ * for a part of a list (a bit, a gate, a line) finds which one was clicked; null outside one.
+ */
+export function markOf(target: Element, attribute: string): string | null {
+  return target.closest(`[${attribute}]`)?.getAttribute(attribute) ?? null;
+}
+
+/** `markOf` as a place in a list, as `data-stop` and `data-bit-stop` hold it. */
+export function indexMarkOf(target: Element, attribute: string): number | null {
+  const mark = markOf(target, attribute);
+  return mark === null ? null : Number(mark);
 }
 
 const AREA_LABELS: Record<MenuArea, string> = {
@@ -60,7 +80,16 @@ const AREA_LABELS: Record<MenuArea, string> = {
   flags: 'Flags',
   memory: 'Memory',
   stack: 'Stack',
-  encoding: 'Machine code'
+  encoding: 'Machine code',
+  circuit: 'Circuit',
+  gates: 'Gates',
+  numbers: 'Numbers',
+  register: 'Register',
+  memoryCell: 'Memory cell',
+  registerFile: 'Register file',
+  flipFlops: 'Flip-flops',
+  controlUnit: 'Control unit',
+  programCounter: 'Program counter'
 };
 
 /** The page's commands that an area's menu offers, in the palette's order. */

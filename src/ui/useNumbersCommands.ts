@@ -3,7 +3,7 @@ import { WIDTHS } from './logicView';
 import { numbersChoices, withChoice } from './numbersChoices';
 import { DIRECTIONS, FILLS, withCount, withDirection } from './numbersShift';
 import { LENSES, widthAllowed } from './numbersView';
-import type { PaletteCommand } from './paletteCommand';
+import { inMenu, type PaletteCommand } from './paletteCommand';
 import type { NumberLens } from './useNumberLens';
 
 /** The one more coming in to a sum or a difference: the carry or the borrow. */
@@ -18,6 +18,7 @@ function extraCommand(lens: NumberLens): PaletteCommand {
     label: extra ? `Leave out the ${what}` : `Bring in ${what}`,
     keywords: 'carry in borrow in',
     disabled: !sum,
+    menus: ['numbers'],
     run: lens.flipExtra
   };
 }
@@ -44,12 +45,14 @@ function shiftCommands(lens: NumberLens): PaletteCommand[] {
     {
       group,
       label: 'Shift one place more',
+      menus: ['numbers'],
       disabled: request.count >= request.width,
       run: () => lens.change(withCount(request, request.count + 1))
     },
     {
       group,
       label: 'Shift one place fewer',
+      menus: ['numbers'],
       disabled: request.count <= 0,
       run: () => lens.change(withCount(request, request.count - 1))
     }
@@ -81,6 +84,7 @@ export function useNumbersCommands(lens: NumberLens): ComputedRef<PaletteCommand
         label: lens.fromCpu.value ? 'Put back the CPU’s values' : 'Put back the starting values',
         disabled: !lens.isEdited.value,
         keywords: 'reset undo',
+        menus: ['numbers'],
         run: lens.restore
       },
       ...LENSES.map((choice) => ({
@@ -96,17 +100,21 @@ export function useNumbersCommands(lens: NumberLens): ComputedRef<PaletteCommand
             ? 'Show the value’s bytes high byte first'
             : 'Show the value’s bytes low byte first',
         disabled: kind !== 'value' || lens.width.value === 8,
+        menus: ['numbers'],
         run: () => lens.setByteOrder(lens.byteOrder.value === 'little' ? 'big' : 'little')
       },
       extraCommand(lens),
       ...choiceCommands(lens),
       ...shiftCommands(lens),
-      ...WIDTHS.map((each) => ({
-        group: 'Numbers',
-        label: `Make the numbers ${each} bits wide`,
-        disabled: lens.width.value === each || !widthAllowed(lens.request.value, each),
-        run: () => lens.setWidth(each)
-      }))
+      ...inMenu(
+        'numbers',
+        WIDTHS.map((each) => ({
+          group: 'Numbers',
+          label: `Make the numbers ${each} bits wide`,
+          disabled: lens.width.value === each || !widthAllowed(lens.request.value, each),
+          run: () => lens.setWidth(each)
+        }))
+      )
     ];
   });
 }

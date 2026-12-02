@@ -2,6 +2,8 @@
 import { computed, nextTick, useTemplateRef } from 'vue';
 import { CircuitBoard, MemoryStick, Wrench } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
+import { controlLineMenu } from '@/ui/topicMenus';
+import { markOf, vContextMenu, type MenuContent } from '@/ui/contextMenu';
 import { faultRows, faultSummary, lineName } from '@/ui/controlFault';
 import type { LinkedTopic } from '@/ui/topics';
 import type { ControlLens } from '@/ui/useControlLens';
@@ -10,7 +12,7 @@ import ControlFault from './ControlFault.vue';
 import DisabledReason from './DisabledReason.vue';
 
 const props = defineProps<{ lens: ControlLens }>();
-defineEmits<{ open: [topic: LinkedTopic] }>();
+const emit = defineEmits<{ open: [topic: LinkedTopic] }>();
 
 const rows = computed(() =>
   faultRows(props.lens.solution.value, props.lens.healthy.value, props.lens.faults.value)
@@ -51,6 +53,28 @@ async function repairAll(): Promise<void> {
   note.value?.focus({ preventScroll: true });
 }
 
+/** A line's menu: picking it, breaking and mending it, and the topic that shows it. */
+function lineMenu(target: Element): MenuContent | null {
+  const id = markOf(target, 'data-line');
+  const row = rows.value.find((each) => each.id === id);
+  if (!row) return null;
+  // A line at 0 switches nothing on: only the lines at 1 have a way into another topic.
+  const shown = on.value.find((each) => each.id === id);
+  const line = {
+    label: row.label,
+    stuck: row.stuck,
+    picked: picked.value?.id === row.id,
+    link: shown?.link?.label ?? null,
+    canOpen: props.lens.asRun.value
+  };
+  return controlLineMenu(line, {
+    pick: () => void pick(row.id),
+    stick: (value) => props.lens.stickLine(row.id, value),
+    repair: () => props.lens.repairLine(row.id),
+    open: () => row.topic && emit('open', row.topic)
+  });
+}
+
 const offKeys = useListKeys(useTemplateRef<HTMLElement>('off-lines'), () => off.value.length);
 </script>
 
@@ -59,7 +83,7 @@ const offKeys = useListKeys(useTemplateRef<HTMLElement>('off-lines'), () => off.
   pressed can be broken, and the lines that are not what the decoders would set are summed up.
 -->
 <template>
-  <div class="flex flex-col gap-3">
+  <div v-context-menu="lineMenu" class="flex flex-col gap-3">
     <div
       ref="note"
       role="group"
@@ -101,6 +125,7 @@ const offKeys = useListKeys(useTemplateRef<HTMLElement>('off-lines'), () => off.
         <button
           type="button"
           class="control-line px-2 py-1 text-left text-code font-semibold pointer-coarse:min-h-11"
+          :data-line="row.id"
           :aria-pressed="picked?.id === row.id"
           :aria-label="lineName(row)"
           :data-stuck="row.stuck === null ? undefined : ''"
@@ -148,6 +173,7 @@ const offKeys = useListKeys(useTemplateRef<HTMLElement>('off-lines'), () => off.
           <button
             type="button"
             :data-stop="index"
+            :data-line="row.id"
             :tabindex="offKeys.stop.value === index ? 0 : -1"
             class="control-line px-1.5 py-0.5 text-muted-foreground pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:px-2.5"
             :aria-pressed="picked?.id === row.id"

@@ -1,7 +1,7 @@
 import type { ComputedRef } from 'vue';
 import type { CpuState } from '@/core/shared/state';
 import type { ExecutionRecord } from '@/core/shared/executionRecord';
-import type { MenuContent } from './contextMenu';
+import { indexMarkOf, type MenuContent } from './contextMenu';
 import type { RegisterReading } from './registerReading';
 import type { StackView } from './stackView';
 import { useClipboardCopy } from './useClipboardCopy';
@@ -81,8 +81,8 @@ export function useValueMenus(
   }
 
   return (target) => {
-    const entry = target.closest('[data-stack-entry]')?.getAttribute('data-stack-entry');
-    if (entry) return ofStackEntry(Number(entry));
+    const entry = indexMarkOf(target, 'data-stack-entry');
+    if (entry !== null) return ofStackEntry(entry);
     // From the keyboard the target is what has the focus: a byte's cell, or a register's name,
     // which stands beside its value, in the cell before it or in the same row of the diagram.
     // Only a name itself, the tooltip that explains it: a focusable panel or line beside the

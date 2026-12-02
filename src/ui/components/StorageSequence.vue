@@ -12,6 +12,7 @@ import {
   sequenceTold,
   valueText
 } from '@/ui/storageSequence';
+import { vContextMenu } from '@/ui/contextMenu';
 import type { StorageSequence } from '@/ui/useStorageSequence';
 import LogicRow from './LogicRow.vue';
 import LogicRows from './LogicRows.vue';
@@ -46,7 +47,11 @@ const press = computed(() =>
   a counter, with what each flip-flop will take in at the next tick above what it holds.
 -->
 <template>
-  <StageSection title="Flip-flops that feed one another" place="The flip-flops in a row">
+  <StageSection
+    v-context-menu="'flipFlops'"
+    title="Flip-flops that feed one another"
+    place="The flip-flops in a row"
+  >
     <template #lesson>{{ SEQUENCE_LESSONS[kind] }}</template>
 
     <div

@@ -75,5 +75,6 @@ export function programLineMenu(line: MenuLine, actions: LineActions, apple: boo
     },
     { group: 'Delete', ...on('Delete', 0), moves: 'focus', run: actions.remove }
   ];
-  return { label: `Line ${formatLabel(index)}`, commands };
+  // The program panel's own commands are a click away: the line's menu stays short.
+  return { label: `Line ${formatLabel(index)}`, commands, then: null };
 }

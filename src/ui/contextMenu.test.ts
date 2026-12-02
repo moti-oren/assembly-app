@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   areaCommands,
+  indexMarkOf,
+  markOf,
   menuAt,
   menuContent,
   paletteEntry,
@@ -37,7 +39,7 @@ describe('menuAt', () => {
     expect(menuAt(target)).toBe('history');
     const own: MenuContent = { label: 'Line L0', commands: [] };
     given(inner, () => own);
-    expect(menuAt(target)).toBe(own);
+    expect(menuAt(target)).toEqual({ ...own, then: 'history' });
   });
 
   it('asks the element holding it when a menu of its own says null', () => {
@@ -55,7 +57,18 @@ describe('menuAt', () => {
     const own: MenuContent = { label: 'Byte', commands: [] };
     given(page, () => own);
     given(panel, 'memory');
-    expect(menuAt(target)).toBe(own);
+    expect(menuAt(target)).toEqual({ ...own, then: 'memory' });
+  });
+
+  it('follows a menu of its own with the nearest area around it, unless it names one', () => {
+    const section = element();
+    const row = element(section);
+    const target = element(row);
+    given(section, 'register');
+    given(row, () => ({ label: 'Row A', commands: [] }));
+    expect(menuAt(target)).toEqual({ label: 'Row A', commands: [], then: 'register' });
+    given(row, () => ({ label: 'Line L0', commands: [], then: null }));
+    expect(menuAt(target)).toEqual({ label: 'Line L0', commands: [], then: null });
   });
 
   it('takes the nearest of two areas', () => {
@@ -139,5 +152,24 @@ describe('paletteEntry', () => {
     expect(entry.moves).toBe('focus');
     entry.run();
     expect(open).toHaveBeenCalled();
+  });
+});
+
+describe('markOf', () => {
+  /** A target inside an element marked `data-line="RegWrite"`, or inside none. */
+  const inside = (mark: string | null) =>
+    ({
+      closest: () => (mark === null ? null : { getAttribute: () => mark })
+    }) as unknown as Element;
+
+  it('reads the mark of the element around what was clicked', () => {
+    expect(markOf(inside('RegWrite'), 'data-line')).toBe('RegWrite');
+    expect(markOf(inside(null), 'data-line')).toBeNull();
+  });
+
+  it('reads a place in a list as a number', () => {
+    expect(indexMarkOf(inside('3'), 'data-stop')).toBe(3);
+    expect(indexMarkOf(inside('0'), 'data-stop')).toBe(0);
+    expect(indexMarkOf(inside(null), 'data-stop')).toBeNull();
   });
 });
