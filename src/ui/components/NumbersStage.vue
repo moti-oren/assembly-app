@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { vContextMenu } from '@/ui/contextMenu';
 import { isComparison } from '@/ui/numbersCompare';
 import { CONDITION_SETS } from '@/ui/numbersConditions';
 import { flagsBothScales, lensLesson, lensTitle } from '@/ui/numbersView';
@@ -25,7 +26,7 @@ const solution = computed(() => lens.solution.value);
 
 <!-- The drawing of the number topic: what the operation means as numbers. -->
 <template>
-  <StageSection :title="lensTitle(request)" label="The numbers">
+  <StageSection v-context-menu="'numbers'" :title="lensTitle(request)" label="The numbers">
     <template #lesson>
       {{ lensLesson(request, flagsBothScales(lens.view.value)) }}
       Press a bit of an input to flip it.

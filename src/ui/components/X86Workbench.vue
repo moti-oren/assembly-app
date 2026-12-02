@@ -12,6 +12,7 @@ import { formatLabel } from '@/core/shared/program';
 import { describeMemoryAccess } from '@/ui/describe';
 import { X86_DEVICE_ACCESS } from '@/ui/deviceAccess';
 import { X86_CODE_PLACE, x86LineCode } from '@/ui/programCode';
+import { X86_REGISTERS } from '@/ui/registerReading';
 import { x86Sounds } from '@/ui/sounds';
 import type { CpuOf } from '@/ui/useCpu';
 import type { WorkbenchKit } from '@/ui/useCpuWorkbench';
@@ -70,6 +71,11 @@ const kit: WorkbenchKit<OptionAction, Instruction, CpuState, ExecutionRecord, As
       void state.memoryVersion;
       return lastRecord.value !== null && describeMemoryAccess(state, lastRecord.value) !== null;
     }
+  },
+  values: {
+    registers: X86_REGISTERS,
+    byteAt: (address) => state.memory[address] ?? null,
+    wordBytes: 2
   },
   aluLink: x86AluLink,
   numberLink: x86NumberLink,

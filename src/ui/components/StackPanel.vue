@@ -2,6 +2,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { vContextMenu } from '@/ui/contextMenu';
 import type { StackView } from '@/ui/stackView';
 import InfoTip from './InfoTip.vue';
 
@@ -19,7 +20,7 @@ const emit = defineEmits<{
 
 <!-- The stack of the CPU on show: its values from the top down, and who put each there. -->
 <template>
-  <Card size="sm">
+  <Card v-context-menu="'stack'" size="sm">
     <CardHeader>
       <CardTitle
         role="heading"
@@ -78,6 +79,7 @@ const emit = defineEmits<{
             <tr
               v-for="entry in view.entries"
               :key="entry.key"
+              :data-stack-entry="entry.key"
               class="row-arrive"
               :class="{ 'text-muted-foreground': entry.popped }"
             >

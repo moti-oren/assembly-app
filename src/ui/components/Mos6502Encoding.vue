@@ -4,6 +4,7 @@ import { formatBits, formatBytes, formatHex } from '@/core/shared/numbers';
 import type { AssembledLine, FieldKind } from '@/core/mos6502/encode';
 import { formatInstruction, type Instruction } from '@/core/mos6502/instructions';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { vContextMenu } from '@/ui/contextMenu';
 import type { EncodingShown } from '@/ui/encodingShown';
 
 const props = defineProps<{
@@ -30,7 +31,7 @@ const summary = computed(() => {
 </script>
 
 <template>
-  <Card size="sm">
+  <Card v-context-menu="'encoding'" size="sm">
     <CardHeader>
       <CardTitle role="heading" aria-level="2" class="group-data-[size=sm]/card:text-base"
         >Machine code</CardTitle

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { Button } from '@/components/ui/button';
+import { vContextMenu } from '@/ui/contextMenu';
 import { cellDiagram } from '@/ui/storageDiagram';
 import { pressText, PULSE_WIRE, timingChart, traceTexts } from '@/ui/storageTiming';
 import { CELL_INPUTS, CELL_LESSONS, cellLabel, UNSETTLED } from '@/ui/storageView';
@@ -34,7 +35,12 @@ const heading = computed(() =>
 
 <!-- One memory cell gate by gate: the register's own bit, or a simpler cell to work by hand. -->
 <template>
-  <StageSection :title="`${heading}, gate by gate`" label="One memory cell" place="The memory cell">
+  <StageSection
+    v-context-menu="'memoryCell'"
+    :title="`${heading}, gate by gate`"
+    label="One memory cell"
+    place="The memory cell"
+  >
     <template #lesson>{{ CELL_LESSONS[kind] }}</template>
 
     <div

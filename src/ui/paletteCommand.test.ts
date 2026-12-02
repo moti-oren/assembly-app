@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { searchText, type PaletteCommand } from './paletteCommand';
+import { inMenu, searchText, type PaletteCommand } from './paletteCommand';
 
 const command = (over: Partial<PaletteCommand>): PaletteCommand => ({
   group: 'CPU',
@@ -23,5 +23,15 @@ describe('searchText', () => {
       keywords: 'dark mode'
     });
     expect(searchText(theme)).toContain('dark mode');
+  });
+});
+
+describe('inMenu', () => {
+  it('adds an area to the menus a command is in, keeping the others', () => {
+    const run = () => {};
+    const [marked] = inMenu('register', [
+      { group: 'Register', label: 'Rewind', menus: ['page'], run }
+    ]);
+    expect(marked.menus).toEqual(['page', 'register']);
   });
 });

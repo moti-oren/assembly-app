@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vContextMenu } from '@/ui/contextMenu';
 import { elementOf } from '@/ui/elementOf';
 import { registerTitle } from '@/ui/storageView';
 import type { StorageCircuit } from '@/ui/useStorageCommands';
@@ -32,6 +33,7 @@ const places = {
   <!-- Every circuit here has a clock of its own, beside the wires it moves. -->
   <StageSection
     :ref="places.register"
+    v-context-menu="'register'"
     :title="registerTitle(lens.write.value)"
     :label="`The register ${registerTitle(lens.write.value)}`"
     place="The register"

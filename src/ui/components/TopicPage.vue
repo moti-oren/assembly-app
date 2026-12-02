@@ -100,7 +100,7 @@ onActivated(() => void focusStage());
   strip that keeps the operation in sight.
 -->
 <template>
-  <ShellParts @commands="paletteOpen = true">
+  <ShellParts :command-list="allCommands" @commands="paletteOpen = true">
     <template #strip>
       <TopicStrip
         :moment="moment"

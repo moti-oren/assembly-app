@@ -174,6 +174,29 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
   palette shows each shortcut beside its command. Its search also finds a command by its group
   and by other words for it (`speed`, `dark mode`, `show stack`), and marks the choice in force,
   such as the run speed, with a tick.
+- A right-click opens the app's own menu instead of the browser's, with what can be done where you
+  clicked: on a program line, what its **⋯** menu does (edit, move, insert above, inspect the
+  machine code, delete); on a row of the history, going to the moment after it ran, with undo,
+  redo and the history's other commands; in the rest of the Program panel, writing an instruction,
+  sharing, the machine code and clearing the program; on a tab, renaming and closing it, closing
+  the others or those to its right, and reopening a closed tab; beside the tabs, a new tab on any
+  of the CPUs; on a sidebar panel's header, folding, moving and closing it and resetting the card
+  order and sizes. On a register (in the table or the diagram) it copies the value as hex, decimal
+  or binary, goes back to the instruction that wrote it last, and shows how it is kept when the
+  last instruction wrote it; on a byte of memory it copies the byte or the word that starts there
+  and goes back to the instruction that wrote it; on a value on the stack it copies it and goes back
+  to the instruction that put it there; on a program line it also copies the line's machine code.
+  On the flags it opens the gates or the numbers behind the last operation, and in the Memory,
+  Stack and Machine code panels it offers what those panels show. In a topic, on a row of bits it
+  flips or picks the bit clicked, as a click does, and copies the row as binary; on a gate of the
+  drawing of one bit it picks it, draws it as NAND gates, and breaks or repairs it; on a control
+  line it picks, breaks or mends it and opens the topic that shows what it switches; on a register
+  of the register file it shows its flip-flops and copies its value; and anywhere in a section it
+  offers what is pressed there again and again: the clocks, the gate delays, putting back the CPU's
+  values. Anywhere else it offers
+  stepping, running, undo, redo and **Commands…**, which opens the palette. **Shift+F10** or the Menu key opens it for what has the focus. Fields you
+  type in, links and selected text keep the browser's menu (copy and paste), and a long press on
+  a touch screen does what it always did.
 - Each program line has **Edit** (the pencil, or the **⋯** menu on a touch screen): the line goes
   back into the instruction box, **Enter** or **Replace** puts the changed instruction in its
   place, and **Esc** or **Cancel** leaves the line as it was. The **⋯** menu also moves a line up
@@ -876,6 +899,26 @@ npm run verify:6502 # check the 6502 core against py65
   מאשר כששדה מחזיק טקסט שהקלדת, ושם הם מבטלים את ההקלדה. פלטת הפקודות מציגה כל קיצור ליד
   הפקודה שלו. החיפוש בה מוצא פקודה גם לפי הקבוצה שלה ולפי מילים אחרות לה (`speed`, `dark mode`,
   `show stack`), ומסמן ב-✓ את הבחירה שבתוקף, כמו מהירות ההרצה.
+- לחיצה ימנית פותחת את התפריט של האפליקציה במקום זה של הדפדפן, עם מה שאפשר לעשות במקום שבו
+  לחצת: על שורת תוכנית, מה שתפריט ה-**⋯** שלה עושה (עריכה, הזזה, הוספת שורות מעליה, פירוק קוד
+  המכונה, מחיקה); על שורה בהיסטוריה, מעבר לרגע שאחרי שהיא רצה, עם ביטול, החזרה ושאר הפקודות של
+  ההיסטוריה; בשאר חלונית ה-Program, כתיבת הוראה, שיתוף, קוד המכונה וניקוי התוכנית; על לשונית,
+  שינוי השם שלה וסגירה שלה, סגירת האחרות או אלה שמימינה, ופתיחה מחדש של לשונית שנסגרה; ליד
+  הלשוניות, לשונית חדשה על כל אחד מהמעבדים; על הכותרת של חלונית בעמודה הצדדית, קיפול, הזזה
+  וסגירה שלה ואיפוס הסדר והגדלים של הכרטיסים. על אוגר (בטבלה או בתרשים) הוא מעתיק את הערך
+  בהקסדצימלי, בעשרוני או בבינארי, חוזר להוראה שכתבה אותו אחרונה, ומראה איך הוא נשמר כשההוראה
+  האחרונה כתבה אותו; על בית בזיכרון הוא מעתיק את הבית או את המילה שמתחילה בו וחוזר להוראה שכתבה
+  אותו; על ערך במחסנית הוא מעתיק אותו וחוזר להוראה ששמה אותו שם; על שורת תוכנית הוא גם מעתיק את
+  קוד המכונה שלה. על הדגלים הוא פותח את השערים או את המספרים שמאחורי הפעולה האחרונה, ובחלוניות
+  Memory, Stack ו-Machine code הוא מציע את מה שהן מראות. בנושא, על שורת ביטים הוא הופך או בוחר את
+  הביט שנלחץ, כמו לחיצה, ומעתיק את השורה בבינארי; על שער בציור של ביט אחד הוא בוחר אותו, מצייר
+  אותו כשערי NAND, ושובר או מתקן אותו; על קו בקרה הוא בוחר, שובר או מתקן אותו ופותח את הנושא
+  שמראה מה הוא מפעיל; על אוגר בקובץ האוגרים הוא מראה את הפליפ-פלופים שלו ומעתיק את הערך שלו;
+  ובכל מקום בקטע הוא מציע את מה שלוחצים עליו שם שוב ושוב: השעונים, השהיות השערים, החזרת הערכים
+  של המעבד. בכל מקום אחר הוא מציע צעד, הרצה, ביטול, החזרה
+  ו-**Commands…**, שפותח את הפלטה. **Shift+F10** או מקש התפריט פותחים אותו עבור מה שבמיקוד. שדות
+  שמקלידים בהם, קישורים וטקסט מסומן שומרים על התפריט של הדפדפן (העתקה והדבקה), ולחיצה ארוכה
+  במסך מגע עושה מה שעשתה תמיד.
 - לכל שורת תוכנית יש **Edit** (העיפרון, או תפריט **⋯** במסך מגע): השורה חוזרת לתיבת ההוראה,
   **Enter** או **Replace** שמים את ההוראה המתוקנת במקומה, ו-**Esc** או **Cancel** משאירים את
   השורה כמו שהייתה. תפריט **⋯** גם מזיז שורה למעלה או למטה, וכך גם Alt+Up ו-Alt+Down כשהמיקוד על

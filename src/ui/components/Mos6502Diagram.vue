@@ -13,6 +13,7 @@ import {
   type CpuState,
   type RegisterName
 } from '@/core/mos6502/state';
+import { vContextMenu } from '@/ui/contextMenu';
 import { mos6502RegisterChange } from '@/ui/architectureDiffs';
 import { TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { tip } from '@/ui/hoverTip';
@@ -146,7 +147,11 @@ const flagChanged = (bit: number) =>
                 />
               </div>
               <!-- P, the status register: a flag that is set is filled, quietly, as on the 8086. -->
-              <div class="mt-1 flex h-6 items-center gap-2 px-1" aria-label="Flags">
+              <div
+                v-context-menu="'flags'"
+                class="mt-1 flex h-6 items-center gap-2 px-1"
+                aria-label="Flags"
+              >
                 <span class="w-6 font-semibold">P</span>
                 <span class="flex gap-1">
                   <TapTooltip v-for="flag in FLAG_NAMES" :key="flag" v-slot="{ toggle }">

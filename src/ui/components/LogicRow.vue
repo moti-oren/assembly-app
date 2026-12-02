@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { Bit } from '@/core/logic/gates';
+import { useClipboardCopy } from '@/ui/useClipboardCopy';
+import { bitRowMenu } from '@/ui/topicMenus';
+import { indexMarkOf, vContextMenu, type MenuContent } from '@/ui/contextMenu';
 import { bitsLeftToRight, rowSaid, startsDigit } from '@/ui/logicLayout';
 import { useBitKeys } from '@/ui/useBitKeys';
 
@@ -88,11 +91,29 @@ function press(bit: number): void {
   if (props.mode === 'choose') emit('choose', bit);
   else emit('flip', bit);
 }
+
+const { copy } = useClipboardCopy();
+/** The row's menu: pressing the bit clicked, as a click does, and copying the row. */
+function rowMenu(target: Element): MenuContent {
+  const row = {
+    name: props.name,
+    bits: props.bits,
+    mode: props.mode,
+    bit: indexMarkOf(target, 'data-bit-stop'),
+    chosen: props.chosen
+  };
+  return bitRowMenu(row, {
+    flip: (bit) => emit('flip', bit),
+    choose: (bit) => emit('choose', bit),
+    copy: (text, what) => void copy(text, what)
+  });
+}
 </script>
 
 <!-- One row of the circuit: a name, then a bit in every column, the top bit on the left. -->
 <template>
   <div
+    v-context-menu="rowMenu"
     class="logic-row"
     :role="heardWhole ? 'img' : isRow ? 'toolbar' : undefined"
     :aria-label="heardWhole ? rowSaid(name, bits) : isRow ? name : undefined"

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue';
+import { vContextMenu } from '@/ui/contextMenu';
 import { columnGap, MEMORY_ROWS, rowStart } from '@/ui/memoryColumns';
 import { useMemoryColumns } from '@/ui/useMemoryColumns';
 import { useGridKeys } from '@/ui/useGridKeys';
@@ -124,7 +125,7 @@ function reveal(jump: () => void): void {
 </script>
 
 <template>
-  <Card ref="card" size="sm">
+  <Card ref="card" v-context-menu="'memory'" size="sm">
     <CardContent class="flex flex-col gap-(--section-header-gap)">
       <div class="flex flex-wrap items-center gap-2">
         <CardTitle role="heading" aria-level="2" class="group-data-[size=sm]/card:text-base"

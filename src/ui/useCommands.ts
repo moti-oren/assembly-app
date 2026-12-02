@@ -82,12 +82,19 @@ export function useCommands(
   const keys = transportKeys(isApple);
 
   return computed<PaletteCommand[]>(() => [
-    { group: 'Program', label: 'Write an instruction', moves: 'focus', run: page.focusBuilder },
+    {
+      group: 'Program',
+      label: 'Write an instruction',
+      moves: 'focus',
+      menus: ['program'],
+      run: page.focusBuilder
+    },
     {
       group: 'Program',
       label: 'Step one line',
       keys: keys.step,
       disabled: finished.value,
+      menus: ['page'],
       run: cpu.stepProgram
     },
     {
@@ -97,7 +104,7 @@ export function useCommands(
       run: cpu.stepPhase
     },
     running.value
-      ? { group: 'Program', label: 'Pause', keys: keys.run, run: cpu.pause }
+      ? { group: 'Program', label: 'Pause', keys: keys.run, menus: ['page'], run: cpu.pause }
       : finished.value && program.value.length > 0
         ? // A dialog may ask first; the palette must not take focus back from it.
           {
@@ -105,6 +112,7 @@ export function useCommands(
             label: 'Run the program again',
             keys: keys.run,
             moves: 'focus',
+            menus: ['page'],
             run: page.runAgain
           }
         : {
@@ -112,6 +120,7 @@ export function useCommands(
             label: 'Run the program',
             keys: keys.run,
             disabled: finished.value,
+            menus: ['page'],
             run: cpu.runProgram
           },
     ...programLineCommands({
@@ -129,17 +138,10 @@ export function useCommands(
     }),
     {
       group: 'Program',
-      label: 'Clear the program…',
-      disabled: program.value.length === 0,
-      // The dialog takes focus; the palette must not take it back as it closes.
-      moves: 'focus',
-      run: page.askClearProgram
-    },
-    {
-      group: 'Program',
       label: 'Share this program…',
       disabled: program.value.length === 0,
       moves: 'focus',
+      menus: ['program'],
       run: () => {
         share.open.value = true;
       }
@@ -147,15 +149,26 @@ export function useCommands(
     {
       group: 'Program',
       label: bytesShown.value ? 'Hide the machine code' : 'Show the machine code',
+      menus: ['program', 'encoding'],
       run: () => {
         bytesShown.value = !bytesShown.value;
       }
+    },
+    {
+      group: 'Program',
+      label: 'Clear the program…',
+      disabled: program.value.length === 0,
+      // The dialog takes focus; the palette must not take it back as it closes.
+      moves: 'focus',
+      menus: ['program'],
+      run: page.askClearProgram
     },
     {
       group: 'History',
       label: 'Undo',
       keys: keys.undo,
       disabled: history.value.length === 0,
+      menus: ['page', 'history'],
       run: cpu.undoLast
     },
     {
@@ -163,23 +176,27 @@ export function useCommands(
       label: 'Redo',
       keys: keys.redo,
       disabled: future.value.length === 0,
+      menus: ['page', 'history'],
       run: cpu.redo
     },
     {
       group: 'History',
       label: 'Go back to the start',
       disabled: history.value.length === 0,
+      menus: ['history'],
       run: () => cpu.seek(0)
     },
     {
       group: 'History',
       label: 'Go to the latest instruction',
       disabled: future.value.length === 0,
+      menus: ['history'],
       run: () => cpu.seek(history.value.length + future.value.length)
     },
     {
       group: 'History',
       label: historyShown.value ? 'Hide the history list' : 'Show the history list',
+      menus: ['history'],
       run: () => {
         historyShown.value = !historyShown.value;
       }
@@ -195,6 +212,7 @@ export function useCommands(
       group: 'CPU',
       label: 'Show the top of the stack in memory',
       moves: 'scroll',
+      menus: ['memory', 'stack'],
       run: page.showStackTop
     },
     {
@@ -202,6 +220,7 @@ export function useCommands(
       label: 'Show the last memory access',
       disabled: !hasLastAccess.value,
       moves: 'scroll',
+      menus: ['memory'],
       run: page.showLastAccess
     },
     ...page.memoryPlaces().map((label) => ({
@@ -216,6 +235,7 @@ export function useCommands(
       disabled: !hasCircuit.value,
       // The logic topic's page takes focus; the palette must not take it back as it closes.
       moves: 'focus',
+      menus: ['flags'],
       run: () => showCircuit()
     },
     {
@@ -223,6 +243,7 @@ export function useCommands(
       label: 'Show the last operation as numbers',
       disabled: !hasNumbers.value,
       moves: 'focus',
+      menus: ['flags'],
       run: () => showNumbers()
     },
     {
@@ -237,11 +258,13 @@ export function useCommands(
       label: 'Show how the last instruction was decoded',
       disabled: !hasControl.value,
       moves: 'focus',
+      menus: ['encoding'],
       run: () => showControl()
     },
     {
       group: 'CPU',
       label: stackShown.value ? 'Hide the stack' : 'Show the stack',
+      menus: ['stack'],
       run: () => {
         stackShown.value = !stackShown.value;
       }

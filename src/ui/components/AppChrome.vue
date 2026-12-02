@@ -50,7 +50,11 @@ function loadFromMenu(index: number): void {
   and menu rows, the result strip, the transport bar), the palette and the dialogs.
 -->
 <template>
-  <ShellParts v-model:menu-open="examplesOpen" @commands="paletteOpen = true">
+  <ShellParts
+    v-model:menu-open="examplesOpen"
+    :command-list="commands"
+    @commands="paletteOpen = true"
+  >
     <template #actions>
       <CpuHeaderActions
         v-model:examples-open="examplesOpen"

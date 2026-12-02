@@ -93,6 +93,12 @@ export const useTabs = createGlobalState(() => {
     else closedTabs.push(session);
   }
 
+  /** Closes the tabs `ids`, with `kept` on show if the one on show is among them. */
+  function closeAll(ids: readonly string[], kept: string): void {
+    if (activeId.value !== null && ids.includes(activeId.value)) show(kept);
+    for (const id of ids) close(id);
+  }
+
   /** Opens a closed tab again as it was, by default the last one closed. */
   function reopen(id?: string): void {
     const session = closedTabs.take(id);
@@ -156,6 +162,7 @@ export const useTabs = createGlobalState(() => {
     forgetRecent,
     clearRecent,
     close,
+    closeAll,
     reopen,
     chooseCpu,
     rename,

@@ -1,5 +1,5 @@
 import { computed, type ComputedRef } from 'vue';
-import type { PaletteCommand } from './paletteCommand';
+import { inMenu, type PaletteCommand } from './paletteCommand';
 import { pcClockAction } from './controlView';
 import { CLOCK_ACTION } from './storageView';
 import { useOpenRiscvTab } from './useOpenRiscvTab';
@@ -24,25 +24,27 @@ export function useControlCommands(
     const phase = lens.phase.value;
     const counted = lens.pc.value !== null;
     return [
-      {
-        group: 'Control unit',
-        label: 'Type an instruction word',
-        moves: 'focus',
-        run: page.focusWord
-      },
-      {
-        group: 'Control unit',
-        label: lens.fromCpu.value ? 'Put back the CPU’s word' : 'Put back the starting word',
-        disabled: !lens.isEdited.value,
-        keywords: 'reset undo',
-        run: lens.restore
-      },
-      {
-        group: 'Control unit',
-        label: 'Mend every control line',
-        disabled: !lens.anyBroken.value,
-        run: lens.repairLines
-      },
+      ...inMenu('controlUnit', [
+        {
+          group: 'Control unit',
+          label: 'Type an instruction word',
+          moves: 'focus',
+          run: page.focusWord
+        },
+        {
+          group: 'Control unit',
+          label: lens.fromCpu.value ? 'Put back the CPU’s word' : 'Put back the starting word',
+          disabled: !lens.isEdited.value,
+          keywords: 'reset undo',
+          run: lens.restore
+        },
+        {
+          group: 'Control unit',
+          label: 'Mend every control line',
+          disabled: !lens.anyBroken.value,
+          run: lens.repairLines
+        }
+      ]),
       ...(riscv.offered.value
         ? [
             {
@@ -54,27 +56,29 @@ export function useControlCommands(
             }
           ]
         : []),
-      {
-        group: 'Program counter',
-        label: CLOCK_ACTION[phase],
-        // Once PC holds its new address the cycle is done; the next instruction is a step away.
-        disabled: !counted || pcClockAction(phase, null, false).kind !== 'clock',
-        moves: 'scroll',
-        run: () => {
-          lens.clock();
-          page.revealPc();
+      ...inMenu('programCounter', [
+        {
+          group: 'Program counter',
+          label: CLOCK_ACTION[phase],
+          // Once PC holds its new address the cycle is done; the next instruction is a step away.
+          disabled: !counted || pcClockAction(phase, null, false).kind !== 'clock',
+          moves: 'scroll',
+          run: () => {
+            lens.clock();
+            page.revealPc();
+          }
+        },
+        {
+          group: 'Program counter',
+          label: 'Rewind the clock',
+          disabled: !counted || phase === 'before',
+          moves: 'scroll',
+          run: () => {
+            lens.rewind();
+            page.revealPc();
+          }
         }
-      },
-      {
-        group: 'Program counter',
-        label: 'Rewind the clock',
-        disabled: !counted || phase === 'before',
-        moves: 'scroll',
-        run: () => {
-          lens.rewind();
-          page.revealPc();
-        }
-      }
+      ])
     ];
   });
 }

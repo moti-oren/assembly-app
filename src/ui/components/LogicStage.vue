@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vContextMenu } from '@/ui/contextMenu';
 import { circuitLesson, circuitTitle } from '@/ui/logicView';
 import { useLayoutMode } from '@/ui/useLayoutMode';
 import type { LogicView } from '@/ui/useLogicView';
@@ -18,7 +19,11 @@ const mode = useLayoutMode();
 
 <!-- The drawing of the logic topic: the circuit, and one bit of it gate by gate. -->
 <template>
-  <StageSection :title="circuitTitle(lens.request.value)" label="The circuit">
+  <StageSection
+    v-context-menu="'circuit'"
+    :title="circuitTitle(lens.request.value)"
+    label="The circuit"
+  >
     <template #lesson>
       {{ circuitLesson(lens.request.value) }}
       Press a bit of an input to flip it.

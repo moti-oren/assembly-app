@@ -1,6 +1,6 @@
 import { computed, type ComputedRef } from 'vue';
 import { FREE_OPERATIONS, WIDTHS } from './logicView';
-import type { PaletteCommand } from './paletteCommand';
+import { inMenu, type PaletteCommand } from './paletteCommand';
 import type { LogicLens } from './useLogicLens';
 
 /** The palette commands of the logic topic's own, labelled for the current state. */
@@ -11,13 +11,15 @@ export function useLogicCommands(lens: LogicLens): ComputedRef<PaletteCommand[]>
 function circuitCommands(lens: LogicLens): PaletteCommand[] {
   const width = lens.request.value.width;
   return [
-    {
-      group: 'Circuit',
-      label: lens.fromCpu.value ? 'Put back the CPU’s values' : 'Put back the starting values',
-      disabled: !lens.isEdited.value,
-      keywords: 'reset undo',
-      run: lens.restore
-    },
+    ...inMenu('circuit', [
+      {
+        group: 'Circuit',
+        label: lens.fromCpu.value ? 'Put back the CPU’s values' : 'Put back the starting values',
+        disabled: !lens.isEdited.value,
+        keywords: 'reset undo',
+        run: lens.restore
+      }
+    ]),
     ...FREE_OPERATIONS.map((choice) => ({
       group: 'Circuit',
       label: `Try the circuit: ${choice.label}`,
@@ -36,9 +38,11 @@ function circuitCommands(lens: LogicLens): PaletteCommand[] {
         ? 'Hide the NAND gates of the gate picked'
         : 'Show the gate picked as NAND gates',
       disabled: lens.chosenGate.value === null,
+      menus: ['gates'],
       run: lens.toggleNand
     },
-    ...timeCommands(lens),
+    // Pressed again and again while watching the adder: its menu has them all.
+    ...inMenu('circuit', timeCommands(lens)),
     ...faultCommands(lens)
   ];
 }
@@ -83,8 +87,9 @@ function faultCommands(lens: LogicLens): PaletteCommand[] {
     group,
     label: 'Repair every gate',
     disabled: lens.faultCount.value === 0,
+    menus: ['gates'],
     run: lens.repairAll
-  };
+  } satisfies PaletteCommand;
   if (!gate) return [repairAll];
   const stuck = lens.faults.value[gate.id];
   const name = `${gate.kind.toUpperCase()} gate picked`;

@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { cleanName, freeName, isEmptyWork, neighbourOf, stepFrom, usedLast } from './tabList';
+import {
+  cleanName,
+  freeName,
+  isEmptyWork,
+  neighbourOf,
+  othersOf,
+  rightOf,
+  stepFrom,
+  usedLast
+} from './tabList';
 
 describe('isEmptyWork', () => {
   it('is a CPU with no program and no challenge that ran nothing', () => {
@@ -17,6 +26,19 @@ describe('neighbourOf', () => {
     expect(neighbourOf(['a', 'b', 'c'], 'c')).toBe('b');
     expect(neighbourOf(['a'], 'a')).toBeNull();
     expect(neighbourOf(['a'], 'x')).toBeNull();
+  });
+});
+
+describe('othersOf and rightOf', () => {
+  it('are the tabs but one, and those to its right, in the strip order', () => {
+    expect(othersOf(['a', 'b', 'c'], 'b')).toEqual(['a', 'c']);
+    expect(rightOf(['a', 'b', 'c'], 'a')).toEqual(['b', 'c']);
+    expect(rightOf(['a', 'b', 'c'], 'c')).toEqual([]);
+  });
+
+  it('close nothing to the right of a tab that is not there', () => {
+    expect(rightOf(['a', 'b'], 'x')).toEqual([]);
+    expect(othersOf(['a', 'b'], 'x')).toEqual(['a', 'b']);
   });
 });
 

@@ -14,6 +14,7 @@ import type { ExecutionRecord } from '@/core/shared/executionRecord';
 import type { ChallengeInstruction } from '@/core/shared/challenge';
 import type { CpuState } from '@/core/shared/state';
 import { Card, CardContent } from '@/components/ui/card';
+import { vContextMenu } from '@/ui/contextMenu';
 import type { EncodingShown } from '@/ui/encodingShown';
 import { CLOSE_LABELS } from '@/ui/sidebarLayout';
 import { useChallenges } from '@/ui/useChallenges';
@@ -75,7 +76,7 @@ const {
   speed
 } = cpu;
 
-const { page, controls, prediction, challenge, workbench, code, lineCodes, ran, stack } =
+const { page, controls, prediction, challenge, workbench, code, lineCodes, ran, stack, valueMenu } =
   useCpuWorkbench(cpu, kit);
 const { asking, last, tally, skipped, answer, skip } = prediction;
 const { running } = controls;
@@ -167,7 +168,7 @@ const allCommands = computed(() => [...commands.value, ...topics.commands.value]
   </AppChrome>
 
   <!-- Left: what you write. Right: the machine: the CPU, then what is on its bus. -->
-  <PaneFrame>
+  <PaneFrame v-context-menu="valueMenu">
     <!-- Each pane's panels can be dragged into any order, but never into the other pane. -->
     <TopicControls
       v-if="topicSidebar"

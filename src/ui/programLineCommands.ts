@@ -74,6 +74,7 @@ export function programLineCommands(lines: ProgramLines): PaletteCommand[] {
             group,
             label: 'Add new lines at the end',
             moves: 'says',
+            menus: ['program'],
             run: () => lines.insertBefore(null)
           }
         ];

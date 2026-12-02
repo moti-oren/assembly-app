@@ -15,13 +15,17 @@ import {
 } from '@/components/ui/card';
 import { Kbd, KbdGroup } from '@/components/ui/kbd';
 import { TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { vContextMenu, type MenuContent } from '@/ui/contextMenu';
 import { cutTip, tip } from '@/ui/hoverTip';
+import { isApple } from '@/ui/platform';
 import type { CodePlace, LineCode } from '@/ui/programCode';
 import { useClearRecent } from '@/ui/useClearRecent';
+import { useClipboardCopy } from '@/ui/useClipboardCopy';
 import { useLayoutMode } from '@/ui/useLayoutMode';
 import { usePreferences } from '@/ui/usePreferences';
 import { useProgramKeys } from '@/ui/useProgramKeys';
 import { rowAfterRemove } from '@/ui/programKeys';
+import { programLineMenu } from '@/ui/programLineMenu';
 import { canMove, moveRefusal } from '@/ui/programLock';
 import type { LineChange } from '@/ui/programNews';
 import type { ProgramSource } from '@/ui/useProgramLines';
@@ -104,6 +108,7 @@ const marker = ref<{ top: number; height: number } | null>(null);
 
 const mode = useLayoutMode();
 const { ask: askClearRecent } = useClearRecent();
+const { copy } = useClipboardCopy();
 const { calm } = usePreferences();
 
 function placeMarker(): void {
@@ -172,6 +177,30 @@ function remove(index: number): void {
   });
 }
 
+/** A line's context menu: what its own menu offers, moving the focus as that does. */
+function lineMenu(index: number): MenuContent {
+  const line = {
+    index,
+    length: props.program.length,
+    locked: props.locked,
+    insertAt: props.insertAt,
+    code: props.code[index] ? machineCode(index) : null
+  };
+  return programLineMenu(
+    line,
+    {
+      edit: () => emit('edit', index),
+      moveUp: () => move(index, index - 1, 'more'),
+      moveDown: () => move(index, index + 1, 'more'),
+      insertAbove: () => emit('update:insertAt', index),
+      inspect: () => emit('inspect', index),
+      remove: () => remove(index),
+      copy: (text, what) => void copy(text, what)
+    },
+    isApple
+  );
+}
+
 const keys = useProgramKeys({
   list,
   length: () => props.program.length,
@@ -229,7 +258,7 @@ function machineCode(index: number): string {
       </CardAction>
     </CardHeader>
 
-    <CardContent>
+    <CardContent v-context-menu="'program'">
       <!-- What the lines below are for: without it a loaded example is only code. -->
       <p v-if="source" class="mb-2 px-3.5 text-xs leading-4 text-muted-foreground">
         <template v-if="source.name !== tab">
@@ -290,6 +319,7 @@ function machineCode(index: number): string {
             </button>
           </li>
           <li
+            v-context-menu="() => lineMenu(index)"
             :class="[
               ROW,
               ip === index ? '' : 'hover:bg-muted/60',

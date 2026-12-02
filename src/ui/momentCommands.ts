@@ -18,9 +18,13 @@ export function momentCommands(
       label: `Go back to the ${cpu}`,
       // The CPU's page takes focus; the palette must not take it back as it closes.
       moves: 'focus',
+      menus: ['page'],
       run: page.back
     },
-    ...stepCommands({ previous, next }, page.seek)
+    ...stepCommands({ previous, next }, page.seek).map((command) => ({
+      ...command,
+      menus: ['page' as const]
+    }))
   ];
 }
 

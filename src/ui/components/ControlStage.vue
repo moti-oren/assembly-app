@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vContextMenu } from '@/ui/contextMenu';
 import { pcAbsentText } from '@/ui/controlView';
 import type { CpuMoment } from '@/ui/cpuMoment';
 import { elementOf } from '@/ui/elementOf';
@@ -30,7 +31,11 @@ const setPc = (section: unknown): void => {
 
 <!-- The drawing of the control topic: the word, its decoders, their lines and the next PC. -->
 <template>
-  <StageSection title="The instruction, as 32 bits" label="The instruction word">
+  <StageSection
+    v-context-menu="'controlUnit'"
+    title="The instruction, as 32 bits"
+    label="The instruction word"
+  >
     <template #lesson>
       This is all the control unit gets. It reads a few of these bits and, from them alone, sets
       every line that tells the rest of the CPU what to do. Press a bit to flip it, or type another
@@ -39,7 +44,11 @@ const setPc = (section: unknown): void => {
     <ControlWord :lens="lens" :with-fields="mode === 'phone'" />
   </StageSection>
 
-  <StageSection title="The main decoder: what kind is it?" label="The main decoder">
+  <StageSection
+    v-context-menu="'controlUnit'"
+    title="The main decoder: what kind is it?"
+    label="The main decoder"
+  >
     <template #lesson>
       Every row is one AND gate that reads the seven bits of the opcode, some of them through a NOT.
       Only the row whose pattern the word carries is on. Every column on the right is one OR gate: a
@@ -54,7 +63,11 @@ const setPc = (section: unknown): void => {
     />
   </StageSection>
 
-  <StageSection title="The ALU decoder: which operation?" label="The ALU decoder">
+  <StageSection
+    v-context-menu="'controlUnit'"
+    title="The ALU decoder: which operation?"
+    label="The ALU decoder"
+  >
     <template #lesson>
       The opcode does not say which operation. This second decoder reads what the first one found,
       with funct3 and two bits of funct7, and sets the lines of the ALU. One of them is the adder’s
@@ -69,7 +82,11 @@ const setPc = (section: unknown): void => {
     />
   </StageSection>
 
-  <StageSection title="What the lines tell the CPU" label="The control lines">
+  <StageSection
+    v-context-menu="'controlUnit'"
+    title="What the lines tell the CPU"
+    label="The control lines"
+  >
     <template #lesson>
       Press a line to see what it switches, and break it: a line stuck at 0 or at 1 stays there
       whatever the word says. It stays broken as the CPU steps, so you can follow a program with it.
@@ -77,7 +94,11 @@ const setPc = (section: unknown): void => {
     <ControlLines :lens="lens" @open="goTo" />
   </StageSection>
 
-  <StageSection title="What the lines make the CPU do" label="What the instruction does">
+  <StageSection
+    v-context-menu="'controlUnit'"
+    title="What the lines make the CPU do"
+    label="What the instruction does"
+  >
     <template #lesson>
       The lines are all the rest of the CPU gets. Here they turn its switches, with nothing else
       knowing which instruction this is: what goes into the ALU, whether memory is used, what rd
@@ -86,7 +107,12 @@ const setPc = (section: unknown): void => {
     <ControlEffect :lens="lens" />
   </StageSection>
 
-  <StageSection :ref="setPc" title="Where PC goes next" label="The program counter">
+  <StageSection
+    :ref="setPc"
+    v-context-menu="'programCounter'"
+    title="Where PC goes next"
+    label="The program counter"
+  >
     <template #lesson>
       PC is a register like any other, loaded at the end of every instruction. Two adders work out
       the two places it could go, and the Branch and Jump lines choose between them.

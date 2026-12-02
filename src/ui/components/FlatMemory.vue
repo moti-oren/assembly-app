@@ -16,6 +16,7 @@ import {
   type ByteAt,
   type MemoryPlace
 } from '@/ui/flatMemory';
+import { vContextMenu } from '@/ui/contextMenu';
 import { tip } from '@/ui/hoverTip';
 import { columnGap, MEMORY_ROWS, rowStart, showsText } from '@/ui/memoryColumns';
 import { useMemoryColumns } from '@/ui/useMemoryColumns';
@@ -136,7 +137,7 @@ function reveal(jump: () => void): void {
 </script>
 
 <template>
-  <Card ref="card" size="sm">
+  <Card ref="card" v-context-menu="'memory'" size="sm">
     <CardContent class="flex flex-col gap-(--section-header-gap)">
       <div class="flex flex-wrap items-center gap-2">
         <CardTitle role="heading" aria-level="2" class="group-data-[size=sm]/card:text-base"

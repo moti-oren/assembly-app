@@ -3,6 +3,9 @@ import { computed, useTemplateRef } from 'vue';
 import { ArrowDown, ArrowUp, Rewind, Undo2 } from '@lucide/vue';
 import type { RegisterWrite } from '@/core/registerLink';
 import { Button } from '@/components/ui/button';
+import { fileRowMenu } from '@/ui/topicMenus';
+import { useClipboardCopy } from '@/ui/useClipboardCopy';
+import { indexMarkOf, vContextMenu, type MenuContent } from '@/ui/contextMenu';
 import { hexOf } from '@/ui/logicView';
 import {
   addressBits,
@@ -54,6 +57,18 @@ function open(index: number): void {
 }
 
 const keys = useListKeys(useTemplateRef<HTMLElement>('file-list'), () => rows.value.length);
+
+const { copy } = useClipboardCopy();
+/** A register's menu: what pressing it does, and its value. */
+function rowMenu(target: Element): MenuContent | null {
+  const index = indexMarkOf(target, 'data-stop');
+  const row = index === null ? undefined : rows.value[index];
+  if (!row) return null;
+  return fileRowMenu(row, {
+    show: () => open(row.index),
+    copy: (text, what) => void copy(text, what)
+  });
+}
 </script>
 
 <!--
@@ -61,7 +76,11 @@ const keys = useListKeys(useTemplateRef<HTMLElement>('file-list'), () => rows.va
   register's load line, and the clock they all share writes that one alone.
 -->
 <template>
-  <StageSection :title="`Many registers: ${fileTitle(request)}`" label="The register file">
+  <StageSection
+    v-context-menu="'registerFile'"
+    :title="`Many registers: ${fileTitle(request)}`"
+    label="The register file"
+  >
     <template #aside>
       <!-- It stays in place, and can keep the focus, when there is nothing to put back. -->
       <Button
@@ -121,6 +140,7 @@ const keys = useListKeys(useTemplateRef<HTMLElement>('file-list'), () => rows.va
 
     <div
       ref="file-list"
+      v-context-menu="rowMenu"
       role="toolbar"
       aria-label="The registers, by address"
       @focusin="keys.onFocusin"

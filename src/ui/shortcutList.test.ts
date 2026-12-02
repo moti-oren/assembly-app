@@ -29,6 +29,13 @@ describe('shortcutList', () => {
     );
   });
 
+  it('opens the context menu with Shift+F10, which a Mac keyboard has no use for', () => {
+    const menu = (apple: boolean) =>
+      shortcutList(apple).find((each) => each.label === 'Open the menu of what has the focus');
+    expect(menu(false)?.keys).toEqual(['Shift', 'F10']);
+    expect(menu(true)).toBeUndefined();
+  });
+
   it('names every shortcut once', () => {
     const labels = shortcutList(false).map((each) => each.label);
     expect(new Set(labels).size).toBe(labels.length);

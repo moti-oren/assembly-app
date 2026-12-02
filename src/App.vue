@@ -13,6 +13,7 @@ import {
 import type { ComparedId } from '@/core/comparison';
 import type { ComparisonTask } from '@/core/comparisonTasks';
 import ActivityBar from '@/ui/components/ActivityBar.vue';
+import AppContextMenu from '@/ui/components/AppContextMenu.vue';
 import AppErrorNotice from '@/ui/components/AppErrorNotice.vue';
 import HeaderShell from '@/ui/components/HeaderShell.vue';
 import HoverTip from '@/ui/components/HoverTip.vue';
@@ -260,5 +261,6 @@ watch([() => shown.value.id, pageTopic], () => {
     <ReplaceProgramDialog />
     <ClearRecentDialog />
     <HoverTip />
+    <AppContextMenu />
   </TooltipProvider>
 </template>

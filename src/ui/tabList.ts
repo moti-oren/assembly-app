@@ -22,6 +22,17 @@ export function neighbourOf(ids: readonly string[], closed: string): string | nu
   return ids[at + 1] ?? ids[at - 1] ?? null;
 }
 
+/** The tabs other than `id`, in the strip's order. */
+export function othersOf(ids: readonly string[], id: string): string[] {
+  return ids.filter((other) => other !== id);
+}
+
+/** The tabs to the right of `id` in the strip; none when it is not there. */
+export function rightOf(ids: readonly string[], id: string): string[] {
+  const at = ids.indexOf(id);
+  return at < 0 ? [] : ids.slice(at + 1);
+}
+
 /** The tab `delta` places from `active`, round the ends; from the start page, the first or last. */
 export function stepFrom(
   ids: readonly string[],

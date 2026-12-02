@@ -1,6 +1,6 @@
 import { computed, type ComputedRef } from 'vue';
 import { WIDTHS } from './logicView';
-import type { PaletteCommand } from './paletteCommand';
+import { inMenu, type PaletteCommand } from './paletteCommand';
 import { SEQUENCE_INPUT, sequenceLabel, SEQUENCES } from './storageSequence';
 import { PULSE_WIRE } from './storageTiming';
 import { CELL_INPUTS, CELLS, CLOCK_ACTION } from './storageView';
@@ -14,20 +14,22 @@ export type StorageCircuit = 'register' | 'cell' | 'file' | 'sequence';
 function registerCommands(lens: StorageLens): PaletteCommand[] {
   const phase = lens.phase.value;
   return [
-    { group: 'Register', label: CLOCK_ACTION[phase], run: lens.clock },
-    {
-      group: 'Register',
-      label: 'Rewind the clock',
-      disabled: phase === 'before',
-      run: lens.rewind
-    },
-    {
-      group: 'Register',
-      label: lens.fromCpu.value ? 'Put back the CPU’s values' : 'Put back the starting values',
-      disabled: !lens.isEdited.value,
-      keywords: 'reset undo',
-      run: lens.restore
-    },
+    ...inMenu('register', [
+      { group: 'Register', label: CLOCK_ACTION[phase], run: lens.clock },
+      {
+        group: 'Register',
+        label: 'Rewind the clock',
+        disabled: phase === 'before',
+        run: lens.rewind
+      },
+      {
+        group: 'Register',
+        label: lens.fromCpu.value ? 'Put back the CPU’s values' : 'Put back the starting values',
+        disabled: !lens.isEdited.value,
+        keywords: 'reset undo',
+        run: lens.restore
+      }
+    ]),
     ...WIDTHS.map((each) => ({
       group: 'Register',
       label: `Make the register ${each} bits wide`,
@@ -38,8 +40,6 @@ function registerCommands(lens: StorageLens): PaletteCommand[] {
 }
 
 function cellCommands({ cell }: StorageLens): PaletteCommand[] {
-  const free = cell.free.value;
-  const pulsed = free ? PULSE_WIRE[free] : undefined;
   return [
     ...CELLS.map((choice) => ({
       group: 'Memory cell',
@@ -47,6 +47,15 @@ function cellCommands({ cell }: StorageLens): PaletteCommand[] {
       disabled: cell.cell.value === choice.id,
       run: () => cell.pick(choice.id)
     })),
+    ...inMenu('memoryCell', workCell(cell))
+  ];
+}
+
+/** What works the memory cell on show, beside its drawing: its inputs, its pulse, its trace. */
+function workCell(cell: StorageLens['cell']): PaletteCommand[] {
+  const free = cell.free.value;
+  const pulsed = free ? PULSE_WIRE[free] : undefined;
+  return [
     ...(free
       ? CELL_INPUTS[free].map((input) => ({
           group: 'Memory cell',
@@ -77,7 +86,7 @@ function cellCommands({ cell }: StorageLens): PaletteCommand[] {
 
 function fileCommands(file: StorageFile): PaletteCommand[] {
   const phase = file.phase.value;
-  return [
+  return inMenu('registerFile', [
     {
       group: 'Register file',
       label: `${CLOCK_ACTION[phase]} of the register file`,
@@ -105,7 +114,7 @@ function fileCommands(file: StorageFile): PaletteCommand[] {
       keywords: 'reset undo',
       run: file.restore
     }
-  ];
+  ]);
 }
 
 function sequenceCommands(sequence: StorageSequence): PaletteCommand[] {
@@ -120,18 +129,20 @@ function sequenceCommands(sequence: StorageSequence): PaletteCommand[] {
       disabled: kind === choice.id,
       run: () => sequence.pick(choice.id)
     })),
-    { group, label: `Pulse the clock of the ${name}`, run: sequence.pulse },
-    {
-      group,
-      label: `Set ${input.label} of the ${name} to ${sequence.inputs.value[input.signal] ? 0 : 1}`,
-      run: sequence.flipInput
-    },
-    {
-      group,
-      label: `Clear the ${name}`,
-      disabled: sequence.trace.value.length < 2,
-      run: sequence.reset
-    }
+    ...inMenu('flipFlops', [
+      { group, label: `Pulse the clock of the ${name}`, run: sequence.pulse },
+      {
+        group,
+        label: `Set ${input.label} of the ${name} to ${sequence.inputs.value[input.signal] ? 0 : 1}`,
+        run: sequence.flipInput
+      },
+      {
+        group,
+        label: `Clear the ${name}`,
+        disabled: sequence.trace.value.length < 2,
+        run: sequence.reset
+      }
+    ])
   ];
 }
 
