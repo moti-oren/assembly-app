@@ -17,7 +17,7 @@ export function useTopicReveal(
   { onShow, onStart }: PageInSight
 ): void {
   const { visits } = useTopic();
-  const { calm } = usePreferences();
+  const { calm, foldOthers } = usePreferences();
 
   watch([visits, current, onShow], async ([count, now, shown], [countBefore, was, wasShown]) => {
     const cameBack = shown && !wasShown && now !== was && now !== 'cpu';
@@ -27,17 +27,22 @@ export function useTopicReveal(
     // Below a desktop the topics are pages of their own.
     if (!topics.value) return;
     const held = document.activeElement;
+    // A section that folded took what held the focus with it: it goes to the one gone to.
+    const lost = held !== null && held !== document.body && !held.checkVisibility();
     if (onStart()) {
       if (!staysPut(held)) focusSidebar();
       return;
     }
     const behavior = calm.value ? 'auto' : 'smooth';
+    const stage = topics.value.closest('[data-pane="stage"]');
+    // With one section open, those above it are lines: from the top, all are in sight.
+    if (now === 'cpu' || foldOthers.value) stage?.scrollTo({ top: 0, behavior });
     if (now === 'cpu') {
-      topics.value.closest('[data-pane="stage"]')?.scrollTo({ top: 0, behavior });
-      if (held === document.body) focusStage();
+      if (held === document.body || lost) focusStage();
       return;
     }
-    if (visited && !staysPut(held)) focusTopic(now, { preventScroll: true });
+    if ((visited && !staysPut(held)) || lost) focusTopic(now, { preventScroll: true });
+    if (foldOthers.value) return;
     topics.value
       .querySelector(`[data-topic="${now}"]`)
       ?.scrollIntoView({ block: 'start', behavior });

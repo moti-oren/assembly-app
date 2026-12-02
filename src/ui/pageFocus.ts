@@ -1,6 +1,6 @@
 /** Where the focus goes when what held it is gone: plain DOM, for whoever took it away. */
 
-import type { LinkedTopic } from './topics';
+import type { LinkedTopic, TopicId } from './topics';
 
 function focusOn(selector: string, options?: FocusOptions): boolean {
   const element = document.querySelector<HTMLElement>(selector);
@@ -14,7 +14,7 @@ export function focusStage(): void {
 }
 
 /** The header of a topic under the CPU; it comes in sight unless told otherwise. */
-export function focusTopic(topic: LinkedTopic, options?: FocusOptions): void {
+export function focusTopic(topic: TopicId, options?: FocusOptions): void {
   focusOn(`[data-topic="${topic}"] [aria-expanded]`, options);
 }
 

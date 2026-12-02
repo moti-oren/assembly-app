@@ -29,6 +29,14 @@ export const useTopic = createGlobalState(() => {
     visits.value++;
   }
 
+  /** Raised each time something of the CPU's stage is asked for: its section opens. */
+  const cpuAsks = ref(0);
+
+  /** Opens the CPU's section, for what was asked of its stage, with the sidebar left as it is. */
+  function showCpuStage(): void {
+    if (inPage.value) cpuAsks.value++;
+  }
+
   /** Puts the CPU's sidebar in the place of a topic's, with nothing else of the page moved. */
   function showCpuSidebar(): void {
     if (inPage.value) topic.value = 'cpu';
@@ -65,6 +73,8 @@ export const useTopic = createGlobalState(() => {
     inPage,
     goTo,
     showCpuSidebar,
+    cpuAsks,
+    showCpuStage,
     showCircuit,
     showNumbers,
     showStorage,

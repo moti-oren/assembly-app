@@ -289,7 +289,8 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
   **Settings**. Below a desktop it is not shown, and all of them are in the header's **⋯** menu.
 - **Settings**, at the foot of that column, opens a window over the app (on a phone it is in the
   **⋯** menu and takes the whole screen). Its sections: **General** (the CPU, sound, anonymous usage),
-  **Appearance** (the theme: Light, Dark or System, which follows your device; **Reduce
+  **Appearance** (the theme: Light, Dark or System, which follows your device; **One section at
+  a time**; **Reduce
   animations**), **Running** (whether the I/O panel opens by itself when a program uses a port;
   whether a reset asks first; where Guess asks), **Keyboard** (the shortcuts, to read) and **Data**
   (reset the panel layout, or clear everything this browser saved: the programs, the settings and
@@ -445,16 +446,20 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
 
 - **CPU**, **Logic**, **Numbers**, **Storage** and **Control**, down the left edge (in the header's
   **⋯** menu below a desktop), go from topic to topic.
-- On a desktop all of them are one page, the tab's program: under the CPU is a line for each of the
-  other topics, with the operation it shows. Going to one opens it, brings it in sight and puts its
-  own panels on the left; the one before it folds, and **CPU** goes back to the top. Press a line to
-  open or fold it by hand (**Open Logic under the CPU** and the like in the command palette): one
-  opened so stays open, so several can be read together. The bar at
-  the bottom stays the CPU's, so you can step or run while any of them is on show. **History** and
-  **Machine code** there bring the CPU's own panels back on the left. While the start page is on
-  show, going to a topic changes only the left column; its tab opens, with the topic in sight, the
-  first time you use something there. Below a desktop each topic is
-  a page of its own.
+- On a desktop all of them are one page, the tab's program, in sections: the CPU's own (with its
+  memory and devices), and under it one for each of the other topics. A folded section is one line
+  that says what it shows: the CPU's last step, or the topic's operation. Going to one opens it,
+  brings it in sight and puts its own panels on the left. With **One section at a time** (in the
+  settings under **Appearance**, on at first) every other section folds as one opens, the CPU's
+  too, so the one you went to sits right under the folded lines; off, a section stays as you left
+  it, so the CPU and a topic can be read together. Press a line to open or fold it by hand
+  (**Open Logic under the CPU**, **Fold the CPU** and the like in the command palette). The bar at
+  the bottom stays the CPU's, so you can step or run while any of them is on show; what is asked
+  of the CPU's panels from there or from the palette (the stack, the I/O devices, a place in
+  memory) opens its section. **History** and **Machine code** bring the CPU's own panels back on
+  the left. While the start page is on show, going to a topic changes only the left column; its
+  tab opens, with the topic in sight, the first time you use something there. Below a desktop each
+  topic is a page of its own.
 - **Gates**, beside the result in a CPU's ALU panel, opens the logic topic on the
   operation that CPU just made; so does **Show the gates behind the last operation** in the
   command palette. In the diagram view **Gates**, **Numbers** and **Storage** sit in the CPU
@@ -971,7 +976,7 @@ npm run verify:6502 # check the 6502 core against py65
   עם פס ליד זה שמוצג, ובתחתיתה **Feedback** ו-**Settings**. מתחת לדסקטופ היא לא מוצגת, וכולם נמצאים
   בתפריט **⋯** של הכותרת.
 - **Settings**, בתחתית העמודה הזו, פותח חלון מעל האפליקציה (בטלפון הוא בתפריט **⋯** ותופס את כל
-  המסך). המקטעים שלו: **General** (המעבד, צליל, שימוש אנונימי), **Appearance** (ערכת הנושא:
+  המסך). המקטעים שלו: **General** (המעבד, צליל, שימוש אנונימי), **Appearance** (**One section at a time**; ערכת הנושא:
   Light, Dark או System, שעוקבת אחרי המכשיר; **Reduce animations**), **Running** (האם לוח ה-I/O
   נפתח מעצמו כשתוכנית משתמשת בפורט; האם Reset שואל קודם; איפה Guess שואל), **Keyboard** (הקיצורים,
   לקריאה) ו-**Data** (איפוס סידור הלוחות, או מחיקת כל מה שהדפדפן הזה שמר: התוכניות, ההגדרות
@@ -1112,14 +1117,18 @@ npm run verify:6502 # check the 6502 core against py65
 
 - **CPU**, **Logic**, **Numbers**, **Storage** ו-**Control**, לאורך הקצה השמאלי (מתחת לדסקטופ: בתפריט **⋯**
   של הכותרת), עוברים בין הנושאים.
-- בדסקטופ כולם הם עמוד אחד, של התוכנית שבטאב: מתחת למעבד יש שורה לכל אחד מהנושאים האחרים, עם
-  הפעולה שהוא מציג. מעבר לנושא פותח אותו, מביא אותו לתצוגה ומציב משמאל את החלוניות שלו; הנושא
-  הקודם מתקפל, ו-**CPU** חוזר לראש העמוד. לחיצה על שורה פותחת או מקפלת אותה ידנית (וגם **Open Logic
-  under the CPU** ודומיו בפלטת הפקודות): מה שנפתח כך
-  נשאר פתוח, ולכן אפשר לקרוא כמה נושאים יחד. הסרגל שבתחתית נשאר של המעבד, כך שאפשר לצעוד או
-  להריץ כשכל אחד מהם מוצג. **History** ו-**Machine code** שבו מחזירים לצד שמאל את החלוניות של
-  המעבד. כשמוצג מסך הפתיחה, מעבר לנושא מחליף רק את העמודה השמאלית; הטאב נפתח, עם הנושא בתצוגה,
-  בפעם הראשונה שמשתמשים במשהו שם. מתחת לדסקטופ כל נושא הוא עמוד משלו.
+- בדסקטופ כולם הם עמוד אחד, של התוכנית שבטאב, במקטעים: המקטע של המעבד (עם הזיכרון וההתקנים שלו),
+  ומתחתיו מקטע לכל אחד מהנושאים האחרים. מקטע מקופל הוא שורה אחת שאומרת מה הוא מציג: הצעד האחרון
+  של המעבד, או הפעולה של הנושא. מעבר למקטע פותח אותו, מביא אותו לתצוגה ומציב משמאל את החלוניות
+  שלו. כש-**One section at a time** פועל (בהגדרות תחת **Appearance**, פועל בהתחלה) כל מקטע אחר
+  מתקפל כשמקטע נפתח, גם של המעבד, כך שהמקטע שעברת אליו נמצא מיד מתחת לשורות המקופלות; כשהוא כבוי,
+  מקטע נשאר כפי שהשארת אותו, ואפשר לקרוא את המעבד ונושא יחד. לחיצה על שורה פותחת או מקפלת אותה
+  ידנית (וגם **Open Logic under the CPU**, **Fold the CPU** ודומיהם בפלטת הפקודות). הסרגל שבתחתית
+  נשאר של המעבד, כך שאפשר לצעוד או להריץ כשכל מקטע מוצג; מה שמבקשים משם או מהפלטה מהחלוניות של
+  המעבד (המחסנית, התקני ה-I/O, מקום בזיכרון) פותח את המקטע שלו. **History** ו-**Machine code**
+  מחזירים לצד שמאל את החלוניות של המעבד. כשמוצג מסך הפתיחה, מעבר לנושא מחליף רק את העמודה
+  השמאלית; הטאב נפתח, עם הנושא בתצוגה, בפעם הראשונה שמשתמשים במשהו שם. מתחת לדסקטופ כל נושא הוא
+  עמוד משלו.
 - **Gates**, ליד
   התוצאה בחלונית ה-ALU של מעבד, פותח את נושא הלוגיקה על הפעולה שאותו מעבד ביצע זה עתה; כך גם
   **Show the gates behind the last operation** בפלטת הפקודות. בתצוגת הדיאגרמה **Gates**,

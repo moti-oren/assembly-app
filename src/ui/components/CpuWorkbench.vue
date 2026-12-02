@@ -264,6 +264,7 @@ const allCommands = computed(() => [...commands.value, ...topics.commands.value]
       data-pane="stage"
       :keys="rightKeys"
       :start-shown="startShown"
+      :fold="topicsHere ? topics.cpu : null"
       @examples="examplesOpen = true"
       @write="focusBuilder"
       @commands="paletteOpen = true"

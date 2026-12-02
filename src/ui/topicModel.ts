@@ -1,5 +1,6 @@
 import type { PaletteCommand } from './paletteCommand';
-import type { TopicSectionInfo } from './topicSections';
+import type { TopicSectionInfo, TopicSwitch } from './topicSections';
+import type { TopicId } from './topics';
 
 /** A value that is followed as it changes. */
 interface Read<Value> {
@@ -28,6 +29,23 @@ export interface TopicModel {
   restore: () => void;
   /** Stops what moves by itself, as the topic goes out of sight. */
   rest?: () => void;
+}
+
+/** A section of a CPU's page as its header shows it: the CPU's own, or a topic under it. */
+export interface FoldPart {
+  topic: TopicId;
+  label: string;
+  open: Read<boolean>;
+  /** Whether it is the one gone to, whose sidebar is on the left. */
+  current: Read<boolean>;
+  /** All there is of it while it is folded, on one line. */
+  summary: Read<string>;
+  /** Whether the learner changed what the CPU gave. */
+  edited: Read<boolean>;
+  /** The switches of its sidebar's sections, while that is the sidebar. */
+  switches: Read<readonly TopicSwitch[]>;
+  toggle: () => void;
+  restore: () => void;
 }
 
 /** How much of a CPU's page is in sight. */

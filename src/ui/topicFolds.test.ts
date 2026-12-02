@@ -1,34 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { afterLeave, afterVisit, isOpen, opened, toggled } from './topicFolds';
+import { toggled, visited } from './topicFolds';
 
-describe('a topic under the CPU', () => {
-  it('is open while it is the one gone to', () => {
-    expect(isOpen({}, 'logic', 'logic')).toBe(true);
-    expect(isOpen({}, 'cpu', 'logic')).toBe(false);
-    expect(isOpen({}, 'numbers', 'logic')).toBe(false);
+describe('a section that is gone to', () => {
+  it('opens alone while the others fold, the CPU’s too', () => {
+    expect(visited(['cpu', 'numbers'], 'logic', true)).toEqual(['logic']);
+    expect(visited(['logic'], 'cpu', true)).toEqual(['cpu']);
   });
 
-  it('stays open once opened by hand, whichever is gone to', () => {
-    const byHand = afterVisit(toggled({}, 'cpu', 'logic'));
-    expect(isOpen(byHand, 'numbers', 'logic')).toBe(true);
-    expect(isOpen(byHand, 'numbers', 'numbers')).toBe(true);
+  it('opens beside the others while they are left as they are', () => {
+    expect(visited(['cpu'], 'logic', false)).toEqual(['cpu', 'logic']);
+    expect(visited(['cpu', 'logic'], 'logic', false)).toEqual(['cpu', 'logic']);
+  });
+});
+
+describe('the header of a section', () => {
+  it('folds it, leaving the others open', () => {
+    expect(toggled(['cpu', 'logic'], 'cpu', true)).toEqual(['logic']);
+    expect(toggled(['cpu', 'logic'], 'logic', false)).toEqual(['cpu']);
   });
 
-  it('can be folded while it is on show, and opens as it is gone to again', () => {
-    const byHand = toggled({}, 'logic', 'logic');
-    expect(isOpen(byHand, 'logic', 'logic')).toBe(false);
-    expect(isOpen(afterVisit(byHand), 'logic', 'logic')).toBe(true);
-  });
-
-  it('opens for what is asked of it, and is left alone when it is open', () => {
-    expect(isOpen(opened({ logic: false }, 'logic', 'logic'), 'logic', 'logic')).toBe(true);
-    const byHand = {};
-    expect(opened(byHand, 'logic', 'logic')).toBe(byHand);
-  });
-
-  it('stays as it was when the CPU’s sidebar takes its sidebar’s place', () => {
-    expect(isOpen(afterLeave({}, 'logic'), 'cpu', 'logic')).toBe(true);
-    expect(isOpen(afterLeave({ logic: false }, 'logic'), 'cpu', 'logic')).toBe(false);
-    expect(afterLeave({}, 'cpu')).toEqual({});
+  it('opens it as going to it would', () => {
+    expect(toggled(['cpu'], 'storage', true)).toEqual(['storage']);
+    expect(toggled(['cpu'], 'storage', false)).toEqual(['cpu', 'storage']);
+    expect(toggled([], 'cpu', true)).toEqual(['cpu']);
   });
 });

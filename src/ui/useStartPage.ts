@@ -5,6 +5,7 @@ import { focusStage } from './pageFocus';
 import { useLayoutMode } from './useLayoutMode';
 import { useCpuTab } from './useCpuTab';
 import { useTabs } from './useTabs';
+import { useTopic } from './useTopic';
 
 /**
  * A phone opens where a program is written, with the CPU a view of its own: there a page in the
@@ -18,6 +19,7 @@ export function showsStartPage(onStart: boolean, mode: LayoutMode): boolean {
 export const useStartPage = createGlobalState(() => {
   const mode = useLayoutMode();
   const tabs = useTabs();
+  const { goTo } = useTopic();
   const shown = computed(() => showsStartPage(tabs.onStart.value, mode.value));
 
   /** Makes the blank CPU behind the page a tab, which takes the page's place. */
@@ -28,6 +30,7 @@ export const useStartPage = createGlobalState(() => {
   /** Leaves it because the CPU was asked for, which takes the focus of the button that is gone. */
   function showCpu(): void {
     leave();
+    goTo('cpu');
     void nextTick(focusStage);
   }
 

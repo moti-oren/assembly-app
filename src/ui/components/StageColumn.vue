@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { phoneViewOf, type StageKey } from '@/ui/stagePanels';
+import type { FoldPart } from '@/ui/topicModel';
 import { focusStage } from '@/ui/pageFocus';
 import { useStartPage } from '@/ui/useStartPage';
 import StartPage from './StartPage.vue';
+import TopicFold from './TopicFold.vue';
 
 /**
  * The stage's panels, one under the other in a fixed order; unlike the sidebar, not movable.
@@ -11,6 +13,8 @@ import StartPage from './StartPage.vue';
  */
 const props = defineProps<{
   keys: StageKey[];
+  /** The CPU's own section, where its panels fold as the topics under it do: a desktop. */
+  fold?: FoldPart | null;
   /** Whether the start page stands in the panels' place. */
   startShown: boolean;
 }>();
@@ -51,16 +55,21 @@ function openOver(what: 'examples' | 'commands'): void {
       @cpu="showCpu"
     />
     <!-- Kept mounted behind the start page, so the first word typed only has to show them. -->
-    <div
-      v-for="key in keys"
+    <component
+      :is="fold ? TopicFold : 'div'"
       v-show="!startShown"
-      :key="key"
-      class="min-w-0 shrink-0"
-      :class="{ 'panel-arrive': opened }"
-      :data-in-view="phoneViewOf(key)"
+      v-bind="fold ? { part: fold, keep: true } : { class: 'contents' }"
     >
-      <slot :name="key" />
-    </div>
+      <div
+        v-for="key in keys"
+        :key="key"
+        class="min-w-0 shrink-0"
+        :class="{ 'panel-arrive': opened }"
+        :data-in-view="phoneViewOf(key)"
+      >
+        <slot :name="key" />
+      </div>
+    </component>
     <!-- The topics that are a part of the CPU's page. -->
     <div v-if="$slots.topics" v-show="!startShown" class="min-w-0 shrink-0">
       <slot name="topics" />

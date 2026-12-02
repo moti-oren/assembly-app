@@ -4,7 +4,7 @@ import SettingsChoice from './SettingsChoice.vue';
 import SettingsRow from './SettingsRow.vue';
 import SettingsSwitch from './SettingsSwitch.vue';
 
-const { theme, setTheme, reduceMotion, systemReducesMotion } = usePreferences();
+const { theme, setTheme, foldOthers, reduceMotion, systemReducesMotion } = usePreferences();
 
 const THEMES: readonly { value: Theme; label: string }[] = [
   { value: 'light', label: 'Light' },
@@ -25,6 +25,13 @@ const THEMES: readonly { value: Theme; label: string }[] = [
       v-bind="named"
       @update:model-value="setTheme"
     />
+  </SettingsRow>
+  <SettingsRow
+    v-slot="{ named }"
+    label="One section at a time"
+    description="On a wide screen, opening the CPU or a topic folds the others. Off, each stays as you left it."
+  >
+    <SettingsSwitch v-model="foldOthers" v-bind="named" />
   </SettingsRow>
   <!-- While the system asks for less motion, the app's own setting cannot bring it back. -->
   <SettingsRow

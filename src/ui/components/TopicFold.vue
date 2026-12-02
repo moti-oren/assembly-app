@@ -3,10 +3,14 @@ import { useId, useTemplateRef } from 'vue';
 import { ChevronRight, PanelLeft, Undo2 } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { provideStageLevel } from '@/ui/useStageSections';
-import type { TopicPart } from '@/ui/useTopicPart';
+import type { FoldPart } from '@/ui/topicModel';
 import TopicIcon from './TopicIcon.vue';
 
-const props = defineProps<{ part: TopicPart }>();
+const props = defineProps<{
+  part: FoldPart;
+  /** Kept drawn while folded, as the CPU's panels are: they follow every step anyway. */
+  keep?: boolean;
+}>();
 defineSlots<{
   default?: () => unknown;
   /** The topic's own controls, in the header of an open one. */
@@ -24,7 +28,7 @@ function putBack(): void {
 provideStageLevel(3);
 </script>
 
-<!-- A topic under the CPU on its page: one line that says what it shows, which opens to all of it. -->
+<!-- A section of a CPU's page: one line that says what it shows, which opens to all of it. -->
 <template>
   <section class="topic-fold" :aria-label="part.label" :data-topic="part.topic">
     <div
@@ -81,6 +85,7 @@ provideStageLevel(3);
       </div>
     </div>
     <!-- Its sections query this, as they do the stage of a topic's own page. -->
-    <div v-if="part.open.value" :id="bodyId" class="@container"><slot /></div>
+    <div v-if="keep" v-show="part.open.value" :id="bodyId"><slot /></div>
+    <div v-else-if="part.open.value" :id="bodyId" class="@container"><slot /></div>
   </section>
 </template>
