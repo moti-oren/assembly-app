@@ -280,6 +280,8 @@
   --border: #e4e7ec;
   /* A field's edge is what shows where it is: 3:1 against the surfaces it sits on. */
   --input: var(--wire);
+  /* That edge while the field has the focus: a step over --input, in either theme. */
+  --field-focus: color-mix(in oklch, var(--foreground) 60%, transparent);
   --ring: var(--foreground);
   /*
    * One colour per field of an encoding, the only place hues still tell things apart: muted, so
