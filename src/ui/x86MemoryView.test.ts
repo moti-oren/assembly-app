@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createCpuState, physicalAddress } from '@/core/x86/state';
 import type { MemoryAccess } from './describe';
-import { byteLabel, offsetNote, segmentRows, workedAddress } from './x86MemoryView';
+import { byteLabel, offsetNote, segmentRows, workedAddress, x86GridRows } from './x86MemoryView';
 
 describe('segmentRows', () => {
   it('reads rows from the segment and wraps at the end of it', () => {
@@ -71,5 +71,37 @@ describe('byteLabel', () => {
       'written by the last instruction'
     );
     expect(byteLabel(0x11, 0x10011, 0x41, { unchanged: true })).toContain('the value it held');
+  });
+});
+
+describe('x86GridRows', () => {
+  const rows = [
+    {
+      offset: 0xfffe,
+      bytes: [
+        { address: 0x1fffe, value: 0x41 },
+        { address: 0x1ffff, value: 0 }
+      ]
+    }
+  ];
+
+  it('points at a byte by its offset, which wraps at the end of the segment', () => {
+    const [row] = x86GridRows(rows, new Map());
+    expect(row.heading).toBe('FFFE');
+    expect(row.cells.map((cell) => cell.point)).toEqual([0xfffe, 0xffff]);
+  });
+
+  it('names each byte, and writes it as text beside the bytes', () => {
+    const [{ cells }] = x86GridRows(rows, new Map());
+    expect(cells[0].label).toBe(byteLabel(0xfffe, 0x1fffe, 0x41, null));
+    expect(cells[0].char).toBe('A');
+    expect(cells[0].tip).toBe('Physical 1FFFEh = 65');
+  });
+
+  it('leaves the tooltip to the write while a byte shows what the last instruction wrote', () => {
+    const writes = new Map([[0x1fffe, { before: 0, after: 0x41 }]]);
+    const [{ cells }] = x86GridRows(rows, writes);
+    expect(cells[0].tip).toBeUndefined();
+    expect(cells[0].label).toContain('written by the last instruction');
   });
 });

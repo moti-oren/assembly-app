@@ -1,6 +1,8 @@
-import { PORTS } from '@/core/shared/devices';
+import { PORTS, printable } from '@/core/shared/devices';
 import type { IoState } from '@/core/shared/state';
+import type { GridRow } from './memoryGrid';
 import { rowStart, type MemoryColumns } from './memoryColumns';
+import { writtenByte, type ByteChange } from './stepDiff';
 
 /**
  * Memory as one flat space of addresses, the way RISC-V and the 6502 see it: no segments, just
@@ -115,4 +117,24 @@ export function addressAfterKey(
   };
   if (!(key in step)) return null;
   return Math.max(0, Math.min(space - columns * rows, start + step[key]));
+}
+
+/** The rows on show as the memory grid draws them; a byte is pointed at by its address. */
+export function flatGridRows(
+  rows: readonly ShownByte[][],
+  format: AddressFormat,
+  writes: ReadonlyMap<number, ByteChange>
+): GridRow<ShownByte>[] {
+  return rows.map((row) => ({
+    key: row[0].address,
+    heading: formatAddress({ ...format, prefix: '' }, row[0].address),
+    cells: row.map((byte) => ({
+      byte,
+      point: byte.address,
+      label: byteLabel(format, byte, writtenByte(writes, byte.address)),
+      tip: writes.has(byte.address) ? undefined : byteTip(format, byte),
+      char: byte.value === null ? ' ' : printable(byte.value),
+      region: byte.region === 'ram' ? null : byte.region
+    }))
+  }));
 }

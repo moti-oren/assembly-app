@@ -7,6 +7,7 @@ import {
   byteLabel,
   byteTip,
   deviceByte,
+  flatGridRows,
   formatAddress,
   memoryRows,
   type ShownByte
@@ -99,5 +100,35 @@ describe('addressAfterKey', () => {
     expect(addressAfterKey('ArrowUp', 0, 16, 8, 0x10000)).toBe(0);
     expect(addressAfterKey('PageDown', 0xff80, 16, 8, 0x10000)).toBe(0xff80);
     expect(addressAfterKey('Enter', 0x200, 16, 8, 0x10000)).toBeNull();
+  });
+});
+
+describe('flatGridRows', () => {
+  const format = { prefix: '$', digits: 4 };
+  const row: ShownByte[] = [
+    { address: 0x600, value: 0xa9, region: 'code' },
+    { address: 0x601, value: 0x41, region: 'ram' },
+    { address: 0x602, value: null, region: null }
+  ];
+
+  it('heads a row with its first address, and points at a byte by its address', () => {
+    const [grid] = flatGridRows([row], format, new Map());
+    expect(grid.heading).toBe('0600');
+    expect(grid.cells.map((cell) => cell.point)).toEqual([0x600, 0x601, 0x602]);
+  });
+
+  it('marks machine code, and writes nothing where nothing is wired', () => {
+    const [{ cells }] = flatGridRows([row], format, new Map());
+    expect(cells.map((cell) => cell.region)).toEqual(['code', null, null]);
+    expect(cells[1].char).toBe('A');
+    expect(cells[2].char).toBe(' ');
+    expect(cells[2].label).toBe('$0602: nothing is wired here');
+  });
+
+  it('leaves the tooltip to the write while a byte shows what the last instruction wrote', () => {
+    const writes = new Map([[0x601, { before: 0, after: 0x41 }]]);
+    const [{ cells }] = flatGridRows([row], format, writes);
+    expect(cells[1].tip).toBeUndefined();
+    expect(cells[0].tip).toBe(byteTip(format, row[0]));
   });
 });
