@@ -1,39 +1,27 @@
 <script setup lang="ts" generic="Instruction extends ProgramInstruction">
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useResizeObserver } from '@vueuse/core';
-import { ChevronRight, Lock, Trash2 } from '@lucide/vue';
+import { ChevronRight } from '@lucide/vue';
 import { formatBytes } from '@/core/shared/numbers';
 import { formatLabel, isLabel, type ProgramInstruction } from '@/core/shared/program';
-import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle
-} from '@/components/ui/card';
-import { Kbd, KbdGroup } from '@/components/ui/kbd';
-import { TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Card, CardContent } from '@/components/ui/card';
 import { vContextMenu, type MenuContent } from '@/ui/contextMenu';
-import { cutTip, tip } from '@/ui/hoverTip';
 import { isApple } from '@/ui/platform';
 import type { CodePlace, LineCode } from '@/ui/programCode';
-import { useClearRecent } from '@/ui/useClearRecent';
 import { useClipboardCopy } from '@/ui/useClipboardCopy';
-import { useLayoutMode } from '@/ui/useLayoutMode';
 import { usePreferences } from '@/ui/usePreferences';
 import { useProgramKeys } from '@/ui/useProgramKeys';
 import { rowAfterRemove } from '@/ui/programKeys';
 import { programLineMenu } from '@/ui/programLineMenu';
+import { PROGRAM_ROW } from '@/ui/programRows';
 import { canMove, moveRefusal } from '@/ui/programLock';
 import type { LineChange } from '@/ui/programNews';
 import type { ProgramSource } from '@/ui/useProgramLines';
 import { useProgramNews } from '@/ui/useProgramNews';
-import CpuChoice from './CpuChoice.vue';
-import PageTooltip from './PageTooltip.vue';
-import ProgramLineActions from './ProgramLineActions.vue';
-import RecentPrograms from './RecentPrograms.vue';
+import ProgramEmpty from './ProgramEmpty.vue';
+import ProgramHeader from './ProgramHeader.vue';
+import ProgramLine from './ProgramLine.vue';
+import ProgramNotes from './ProgramNotes.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -106,8 +94,6 @@ const list = ref<HTMLElement | null>(null);
 /** Where the IP marker sits inside the list; it slides there instead of jumping. */
 const marker = ref<{ top: number; height: number } | null>(null);
 
-const mode = useLayoutMode();
-const { ask: askClearRecent } = useClearRecent();
 const { copy } = useClipboardCopy();
 const { calm } = usePreferences();
 
@@ -214,9 +200,6 @@ const keys = useProgramKeys({
   }
 });
 
-const ROW =
-  'group relative col-span-full grid h-7 pointer-coarse:h-auto pointer-coarse:min-h-11 grid-cols-subgrid items-center pr-1 pl-2';
-
 function machineCode(index: number): string {
   return formatBytes(props.code[index].bytes);
 }
@@ -224,64 +207,17 @@ function machineCode(index: number): string {
 
 <template>
   <Card>
-    <CardHeader>
-      <CardTitle role="heading" aria-level="2" class="truncate" v-bind="cutTip(tab)">
-        Program
-        <!-- A phone has no strip of tabs to say which CPU this is. -->
-        <span v-if="mode === 'phone'" class="font-normal text-muted-foreground"
-          >· {{ cpuName }}{{ ' ' }}</span
-        >
-        <!-- The sidebar is this tab's, as the stage is: the strip is over the stage alone. -->
-        <span v-if="tab" class="font-normal text-muted-foreground">· {{ tab }}</span>
-      </CardTitle>
-      <CardDescription>
-        <template v-if="program.length === 0">No lines yet</template>
-        <template v-else-if="finished">Finished</template>
-        <template v-else>Next: {{ formatLabel(ip) }}</template>
-      </CardDescription>
-      <CardAction class="flex items-center gap-1">
-        <PageTooltip>
-          <TooltipTrigger as-child>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              class="pointer-coarse:size-11 max-md:relative max-md:-mr-0.5 max-md:size-5 max-md:pointer-coarse:size-5 max-md:pointer-coarse:after:absolute max-md:pointer-coarse:after:-inset-3 max-md:pointer-coarse:after:content-['']"
-              aria-label="Clear the program"
-              :disabled="program.length === 0"
-              @click="emit('clear')"
-            >
-              <Trash2 />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Clear the program</TooltipContent>
-        </PageTooltip>
-      </CardAction>
-    </CardHeader>
+    <ProgramHeader
+      :cpu-name="cpuName"
+      :tab="tab"
+      :lines="program.length"
+      :finished="finished"
+      :next="ip"
+      @clear="emit('clear')"
+    />
 
     <CardContent v-context-menu="'program'">
-      <!-- What the lines below are for: without it a loaded example is only code. -->
-      <p v-if="source" class="mb-2 px-3.5 text-xs leading-4 text-muted-foreground">
-        <template v-if="source.name !== tab">
-          <span class="font-medium text-foreground">{{ source.name }}</span> ·
-        </template>
-        {{ source.description }}
-      </p>
-      <!-- The stack and the registers still hold places from before the edit: say so once. -->
-      <!-- The region is there before its text: a status that arrives whole is often not read. -->
-      <div role="status">
-        <p v-if="stale" class="mb-2 px-3.5 text-xs leading-4 text-muted-foreground">
-          Edited after it started running: a return address the CPU already holds may now point at
-          another line.
-          <Button
-            variant="link"
-            size="sm"
-            class="relative h-auto border-0 p-0 text-xs pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5 pointer-coarse:after:content-['']"
-            @click="emit('reset')"
-            >Reset</Button
-          >
-          to run it from the start.
-        </p>
-      </div>
+      <ProgramNotes :source="source" :tab="tab" :stale="stale" @reset="emit('reset')" />
       <p class="sr-only" aria-live="polite">{{ said }}</p>
       <!--
         The instruction's column takes the width of its lines, up to 28 characters: a longer line is
@@ -318,101 +254,30 @@ function machineCode(index: number): string {
               <span class="underline underline-offset-2">add at the end instead</span>
             </button>
           </li>
-          <li
+          <ProgramLine
             v-context-menu="() => lineMenu(index)"
-            :class="[
-              ROW,
-              ip === index ? '' : 'hover:bg-muted/60',
-              { 'inset-ring inset-ring-foreground/40': editingLine === index }
-            ]"
-            :data-row="index"
-            :aria-current="ip === index ? 'step' : undefined"
-          >
-            <!-- The line that ran last, unless the IP marker already sits on it. -->
-            <span class="flex justify-center" aria-hidden="true">
-              <span
-                v-if="lastLine === index && ip !== index"
-                class="size-1.5 rounded-full bg-muted-foreground"
-                data-tip="Ran last"
-              />
-            </span>
-            <span
-              class="text-xs whitespace-nowrap"
-              :class="[
-                targets.has(index) ? 'font-semibold text-foreground' : 'text-muted-foreground',
-                { 'text-right': lineAddress }
-              ]"
-              ><span
-                v-if="lineAddress && code[index]"
-                class="mr-1.5 font-normal text-muted-foreground tabular-nums"
-                >{{ lineAddress(code[index].address) }}<span class="sr-only">, </span></span
-              >{{ formatLabel(index) }}{{ targets.has(index) ? ':' : '' }}</span
-            >
-            <!-- A finger cannot hover for the rest: on a touch screen a long line wraps instead. -->
-            <span
-              class="truncate pointer-coarse:whitespace-normal pointer-coarse:break-words"
-              :class="{ 'font-semibold': lastLine === index }"
-              v-bind="cutTip(format(instruction))"
-              ><span :data-loc="`line:${index}`">{{ format(instruction) }}</span></span
-            >
-            <!-- Whole or not at all: the cell is measured, and bytes it cannot fit are not drawn. -->
-            <span v-if="code[index]" class="line-code" :data-bytes="code[index].bytes.length">
-              <PageTooltip>
-                <TooltipTrigger as-child>
-                  <button
-                    type="button"
-                    data-action="code"
-                    :tabindex="keys.stopOf(index) === 'code' ? 0 : -1"
-                    class="rounded-sm pr-1 pl-3 text-left text-xs whitespace-nowrap pointer-coarse:leading-11 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-                    :class="code[index].problem ? 'text-destructive' : 'text-muted-foreground'"
-                    :aria-label="
-                      code[index].problem
-                        ? `Take apart ${machineCode(index)}: ${code[index].problem}`
-                        : `Take apart the machine code of ${formatLabel(index)}, ${machineCode(index)}`
-                    "
-                    @click="emit('inspect', index)"
-                  >
-                    {{ machineCode(index) }}
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <template v-if="code[index].problem">{{ code[index].problem }} </template>
-                  Machine code at {{ codePlace(code[index].address) }}. Click to take it apart.
-                </TooltipContent>
-              </PageTooltip>
-            </span>
-            <span v-else />
-            <!-- Placed by name: on a phone the machine code is not drawn, and takes no column. -->
-            <span
-              v-if="index < locked"
-              class="col-start-5 flex size-6 items-center justify-center justify-self-end text-muted-foreground pointer-coarse:size-11"
-              v-bind="tip('Given by the challenge: it stays as it is')"
-            >
-              <Lock class="size-3.5" aria-hidden="true" />
-              <span class="sr-only">Locked</span>
-            </span>
-            <!--
-              With a mouse the buttons show only on hover, so they take no column: they sit over
-              the line's end, and the line keeps its whole width. On a touch screen they stay.
-            -->
-            <ProgramLineActions
-              v-else
-              class="col-start-5 justify-self-end pointer-fine:absolute pointer-fine:inset-y-0 pointer-fine:right-1 pointer-fine:items-center pointer-fine:rounded-sm pointer-fine:bg-inset"
-              :label="formatLabel(index)"
-              :stop="keys.stopOf(index)"
-              :can-move-up="index > locked"
-              :can-move-down="index < program.length - 1"
-              :can-inspect="!!code[index]"
-              @edit="emit('edit', index)"
-              @move-up="move(index, index - 1, 'more')"
-              @move-down="move(index, index + 1, 'more')"
-              @insert-above="emit('update:insertAt', index)"
-              @inspect="emit('inspect', index)"
-              @remove="remove(index)"
-            />
-          </li>
+            :index="index"
+            :text="format(instruction)"
+            :code="code[index]"
+            :code-place="codePlace"
+            :line-address="lineAddress"
+            :next="ip === index"
+            :ran-last="lastLine === index"
+            :editing="editingLine === index"
+            :target="targets.has(index)"
+            :locked="index < locked"
+            :stop="keys.stopOf(index)"
+            :can-move-up="index > locked"
+            :can-move-down="index < program.length - 1"
+            @edit="emit('edit', index)"
+            @move-up="move(index, index - 1, 'more')"
+            @move-down="move(index, index + 1, 'more')"
+            @insert-above="emit('update:insertAt', index)"
+            @inspect="emit('inspect', index)"
+            @remove="remove(index)"
+          />
         </template>
-        <li :class="ROW" data-row="end" :aria-current="finished ? 'step' : undefined">
+        <li :class="PROGRAM_ROW" data-row="end" :aria-current="finished ? 'step' : undefined">
           <span />
           <span
             class="text-xs"
@@ -428,35 +293,7 @@ function machineCode(index: number): string {
         </li>
       </ol>
 
-      <p v-if="program.length === 0" class="mt-3 text-sm text-muted-foreground">
-        Build an instruction and
-        <span class="pointer-coarse:hidden">
-          press <KbdGroup><Kbd>⇧</Kbd><Kbd>Enter</Kbd></KbdGroup>
-        </span>
-        <!-- A touch screen has no Shift+Enter: the button under the builder adds the line. -->
-        <span class="hidden pointer-coarse:inline">
-          tap <span class="font-medium text-foreground">Add at {{ formatLabel(0) }}</span>
-        </span>
-        to add it as a line, or
-        <Button
-          variant="link"
-          size="sm"
-          class="relative h-auto border-0 p-0 pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5 pointer-coarse:after:content-['']"
-          @click="emit('examples')"
-          >start from an example</Button
-        >.
-      </p>
-      <!-- A phone has no start page: the CPU is chosen where an empty program is. -->
-      <div v-if="program.length === 0 && mode === 'phone'" class="-mx-2 mt-4">
-        <CpuChoice row-class="sheet-row" />
-      </div>
-      <!-- Off a phone the start page lists them, beside the empty program. -->
-      <RecentPrograms
-        v-if="program.length === 0 && mode === 'phone'"
-        class="-mx-2 mt-4"
-        row-class="sheet-row"
-        @clear="askClearRecent"
-      />
+      <ProgramEmpty v-if="program.length === 0" @examples="emit('examples')" />
     </CardContent>
   </Card>
 </template>
