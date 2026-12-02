@@ -1,12 +1,14 @@
 <script setup lang="ts">
+import { nextTick, useTemplateRef, watch } from 'vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { vContextMenu } from '@/ui/contextMenu';
 import type { StackView } from '@/ui/stackView';
+import { useListKeys } from '@/ui/useListKeys';
 import InfoTip from './InfoTip.vue';
 
-defineProps<{
+const props = defineProps<{
   view: StackView;
   /** While a run goes, new rows come in without easing: at speed they would only flicker. */
   running?: boolean;
@@ -16,6 +18,32 @@ const emit = defineEmits<{
   /** Asks the memory panel to show the bytes at the top of the stack. */
   memory: [];
 }>();
+
+const values = useTemplateRef<HTMLElement>('values');
+const keys = useListKeys(values, () => props.view.entries.length);
+
+/** Up, Down, Home and End go along the rows; Left and Right scroll a table wider than the panel. */
+function onKeydown(event: KeyboardEvent): void {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') keys.onKeydown(event);
+}
+
+// A step that takes the row with the focus off the stack leaves the focus on the row in its place.
+let hadFocus = false;
+watch(
+  () => props.view.entries,
+  () => (hadFocus = values.value?.contains(document.activeElement) ?? false),
+  { flush: 'pre' }
+);
+watch(
+  () => props.view.entries,
+  () => {
+    if (!hadFocus || values.value?.contains(document.activeElement)) return;
+    const last = props.view.entries.length - 1;
+    const at = Math.min(keys.stop.value, last);
+    void nextTick(() => values.value?.querySelector<HTMLElement>(`[data-stop="${at}"]`)?.focus());
+  },
+  { flush: 'post' }
+);
 </script>
 
 <!-- The stack of the CPU on show: its values from the top down, and who put each there. -->
@@ -54,12 +82,15 @@ const emit = defineEmits<{
       <p v-if="view.entries.length === 0" class="text-code leading-5 text-muted-foreground">
         {{ view.empty }}
       </p>
+      <!-- Its rows are one stop for Tab, the arrows move among them, and one with the focus scrolls it. -->
       <div
         v-else
-        class="overflow-x-auto rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-        tabindex="0"
+        ref="values"
+        class="overflow-x-auto rounded-sm"
         role="region"
-        aria-label="Stack values"
+        aria-label="Stack values: the arrows move between them"
+        @focusin="keys.onFocusin"
+        @keydown="onKeydown"
       >
         <table
           class="w-full border-separate border-spacing-y-0.5 text-sm"
@@ -77,13 +108,16 @@ const emit = defineEmits<{
           </thead>
           <tbody>
             <tr
-              v-for="entry in view.entries"
+              v-for="(entry, index) in view.entries"
               :key="entry.key"
               :data-stack-entry="entry.key"
-              class="row-arrive"
+              :data-stop="index"
+              :tabindex="keys.stop.value === index ? 0 : -1"
+              class="row-arrive outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
               :class="{ 'text-muted-foreground': entry.popped }"
             >
-              <td class="font-mono text-xs text-muted-foreground">
+              <!-- Room for the focus ring, drawn inside the row. -->
+              <td class="pl-1 font-mono text-xs text-muted-foreground">
                 <template v-if="entry.top">
                   <span aria-hidden="true">SP▸</span>
                   <span class="sr-only">Top of the stack</span>
