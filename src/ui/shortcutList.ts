@@ -42,12 +42,12 @@ export function shortcutList(apple: boolean): Shortcut[] {
     {
       label: 'Go along a row or a list',
       keys: ['← ↑ ↓ →'],
-      where: 'On bits, choices and program lines'
+      where: 'On bits, choices, program lines, memory and the stack'
     },
     {
       label: 'Go to its first or last',
       keys: ['Home End'],
-      where: 'On bits, choices and program lines'
+      where: 'On bits, choices, program lines, memory and the stack'
     },
     { label: 'Move a line of the program', keys: ['Alt', '↑ ↓'], where: 'On a program line' }
   ];

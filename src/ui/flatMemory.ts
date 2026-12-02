@@ -49,6 +49,26 @@ export function byteTip(format: AddressFormat, { address, value, region }: Shown
   return `${at} = ${value}${region ? REGION_NOTES[region] : ''}`;
 }
 
+/**
+ * What a byte is called for a screen reader, which reaches it with the arrows: its address, its
+ * value in hex as the panel shows it, what it is part of, and whether the last instruction wrote it.
+ */
+export function byteLabel(
+  format: AddressFormat,
+  { address, value, region }: ShownByte,
+  written: { unchanged: boolean } | null
+): string {
+  const at = formatAddress(format, address);
+  if (value === null) return `${at}: nothing is wired here`;
+  const state = written
+    ? written.unchanged
+      ? ', written by the last instruction with the value it held'
+      : ', written by the last instruction'
+    : '';
+  const hex = value.toString(16).toUpperCase().padStart(2, '0');
+  return `${at}: ${hex}${region ? REGION_NOTES[region] : ''}${state}`;
+}
+
 /** The switches are an input: a device byte shows what they present, the others what was written. */
 export function deviceByte(io: IoState, port: number): number {
   return port === PORTS.switches ? io.in[port] : io.out[port];

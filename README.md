@@ -150,8 +150,8 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
   takes the CPU chosen. The mark in the header says which CPU is on show, and so does each tab.
 - An instruction can run immediately (Enter) or be added to the program (Shift+Enter).
 - In the instruction box, the arrow keys move through the choices below it (Left/Right one at a time, Up/Down by row) and Enter picks the highlighted one. Once the box holds words or text, hold Alt to use the arrows this way; without Alt, Left and Right move between the words and through the text, and Up and Down go to the start and the end of the box. The row of keys under the box shows the ones that work at that moment.
-- A row of bits, a list of choices, a circuit's gates and the program's lines are each one stop for
-  Tab. Inside, the arrows move (on bits, Up and Down go to the same bit of the next row; in the
+- A row of bits, a list of choices, a circuit's gates, the program's lines, the bytes of memory and
+  the values on the stack are each one stop for Tab. Inside, the arrows move (on bits, Up and Down go to the same bit of the next row; in the
   program, Up and Down go by line, Left and Right along its buttons), and Home and End go to the ends.
 - An instruction can also be typed as it is written: a space or a comma picks the word typed so
   far, so `mov ax 3`, `lw a0, 8(sp)` and `adc #$10` read as they look. A number written as an
@@ -877,7 +877,8 @@ npm run verify:6502 # check the 6502 core against py65
   שבכותרת אומר איזה מעבד מוצג, וכך גם כל טאב.
 - אפשר להריץ הוראה מיד (Enter) או להוסיף אותה לתוכנית (Shift+Enter).
 - בתיבת ההוראה, מקשי החיצים עוברים בין האפשרויות שמתחתיה (ימינה/שמאלה אחת-אחת, למעלה/למטה לפי שורות) ו-Enter בוחר את המסומנת. כשיש בתיבה מילים או טקסט, מחזיקים Alt כדי להשתמש בחיצים כך; בלי Alt, ימינה ושמאלה עוברים בין המילים ובתוך הטקסט, ולמעלה ולמטה מגיעים לתחילת התיבה ולסופה. שורת המקשים שמתחת לתיבה מציגה את המקשים שפועלים באותו רגע.
-- שורת סיביות, רשימת אפשרויות, השערים של מעגל ושורות התוכנית הן כל אחת עצירת Tab אחת. בתוכן
+- שורת סיביות, רשימת אפשרויות, השערים של מעגל, שורות התוכנית, הבתים בזיכרון והערכים במחסנית הם כל
+  אחד עצירת Tab אחת. בתוכן
   החיצים זזים (בסיביות, למעלה ולמטה עוברים לאותה סיבית בשורה הסמוכה; בתוכנית, למעלה ולמטה עוברים
   בין שורות, ימינה ושמאלה בין הכפתורים שלהן), ו-Home ו-End מגיעים לקצוות.
 - אפשר גם להקליד הוראה כמו שכותבים אותה: רווח או פסיק בוחרים את המילה שהוקלדה עד כה, כך ש-`mov ax 3`,

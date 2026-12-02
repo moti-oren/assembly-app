@@ -4,12 +4,40 @@ import { createIo } from '@/core/shared/state';
 import {
   addressAfterKey,
   addressSpace,
+  byteLabel,
   byteTip,
   deviceByte,
   formatAddress,
   memoryRows,
   type ShownByte
 } from './flatMemory';
+
+describe('byteLabel', () => {
+  const format = { prefix: '$', digits: 4 };
+  const byte = (value: number | null, region: ShownByte['region']) => ({
+    address: 0x200,
+    value,
+    region
+  });
+
+  it('says the address and the value in hex, as the panel shows them', () => {
+    expect(byteLabel(format, byte(0x2a, 'ram'), null)).toBe('$0200: 2A');
+    expect(byteLabel(format, byte(10, 'code'), null)).toBe('$0200: 0A, machine code');
+  });
+
+  it('says that the last instruction wrote it, and whether that changed it', () => {
+    expect(byteLabel(format, byte(1, 'ram'), { unchanged: false })).toBe(
+      '$0200: 01, written by the last instruction'
+    );
+    expect(byteLabel(format, byte(1, 'ram'), { unchanged: true })).toBe(
+      '$0200: 01, written by the last instruction with the value it held'
+    );
+  });
+
+  it('says where nothing is wired', () => {
+    expect(byteLabel(format, byte(null, null), null)).toBe('$0200: nothing is wired here');
+  });
+});
 
 describe('byteTip', () => {
   const said = (value: number | null, region: ShownByte['region']) =>
