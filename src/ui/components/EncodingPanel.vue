@@ -4,6 +4,7 @@ import type { FieldKind } from '@/core/x86/encodingFields';
 import { formatInstruction, type Instruction } from '@/core/x86/instructions';
 import { formatBits, formatBytes, formatHex } from '@/core/shared/numbers';
 import type { AssembledLine } from '@/core/x86/encode';
+import { vContextMenu } from '@/ui/contextMenu';
 import type { EncodingShown } from '@/ui/encodingShown';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -66,7 +67,7 @@ const summary = computed(() => {
 </script>
 
 <template>
-  <Card size="sm">
+  <Card v-context-menu="'encoding'" size="sm">
     <CardHeader>
       <CardTitle role="heading" aria-level="2" class="group-data-[size=sm]/card:text-base"
         >Machine code</CardTitle

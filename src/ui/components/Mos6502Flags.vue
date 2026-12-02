@@ -5,6 +5,7 @@ import { formatInstruction } from '@/core/mos6502/instructions';
 import { FLAG_NAMES, flagBit, type CpuState, type FlagName } from '@/core/mos6502/state';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { vContextMenu } from '@/ui/contextMenu';
 import { flagReason } from '@/ui/mos6502Alu';
 import { FLAG_INFO, P_LAYOUT, pByteText } from '@/ui/mos6502View';
 import { describeFlag } from '@/ui/stepDiff';
@@ -37,7 +38,7 @@ const reasons = computed(() => {
 </script>
 
 <template>
-  <Card size="sm">
+  <Card v-context-menu="'flags'" size="sm">
     <CardHeader>
       <CardTitle role="heading" aria-level="2" class="group-data-[size=sm]/card:text-base"
         >Flags

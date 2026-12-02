@@ -5,6 +5,7 @@ import { formatHex32 } from '@/core/rv32/bits';
 import type { AssembledLine, FieldName } from '@/core/rv32/encode';
 import { formatInstruction, type Instruction } from '@/core/rv32/instructions';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { vContextMenu } from '@/ui/contextMenu';
 import type { EncodingShown } from '@/ui/encodingShown';
 import { tip } from '@/ui/hoverTip';
 
@@ -41,7 +42,7 @@ function bitOf(bit: number): number {
 </script>
 
 <template>
-  <Card size="sm">
+  <Card v-context-menu="'encoding'" size="sm">
     <CardHeader>
       <CardTitle role="heading" aria-level="2" class="group-data-[size=sm]/card:text-base"
         >Machine code</CardTitle

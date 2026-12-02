@@ -9,6 +9,7 @@ import { TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import FlagReason from './FlagReason.vue';
 import RollingDigits from './RollingDigits.vue';
 import TapTooltip from './TapTooltip.vue';
+import { vContextMenu } from '@/ui/contextMenu';
 
 const props = defineProps<{
   state: CpuState;
@@ -30,7 +31,7 @@ function changed(flag: FlagName): boolean {
 </script>
 
 <template>
-  <Card>
+  <Card v-context-menu="'flags'">
     <CardHeader>
       <CardTitle role="heading" aria-level="2">Flags</CardTitle>
       <CardAction>
