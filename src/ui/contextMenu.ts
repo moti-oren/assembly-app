@@ -33,22 +33,34 @@ export const vContextMenu = {
   unmounted: (element: Element) => void sources.delete(element)
 };
 
-/** The menu that the nearest element holding `target` offers, or null for the page's own. */
+/**
+ * The menu offered where `target` is, or null for the page's own. A menu built for what was
+ * clicked (a value, a line) wins over an area around it, from however far out it is offered:
+ * a byte is a byte's even inside the memory panel. Among areas, the nearest decides.
+ */
 export function menuAt(target: Element): MenuContent | MenuArea | null {
+  let area: MenuArea | null = null;
   for (let element: Element | null = target; element; element = element.parentElement) {
     const source = sources.get(element);
     if (source === undefined) continue;
-    if (typeof source === 'string') return source;
+    if (typeof source === 'string') {
+      area ??= source;
+      continue;
+    }
     const content = source(target);
     if (content) return content;
   }
-  return null;
+  return area;
 }
 
 const AREA_LABELS: Record<MenuArea, string> = {
   page: 'Page',
   program: 'Program',
-  history: 'History'
+  history: 'History',
+  flags: 'Flags',
+  memory: 'Memory',
+  stack: 'Stack',
+  encoding: 'Machine code'
 };
 
 /** The page's commands that an area's menu offers, in the palette's order. */

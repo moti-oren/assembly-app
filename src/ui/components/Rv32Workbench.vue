@@ -14,6 +14,7 @@ import { memoryAccessOf } from '@/ui/rv32Explain';
 import { RV32_GRAMMAR, type Rv32Action } from '@/ui/rv32Grammar';
 import { rv32Predictor } from '@/ui/rv32Prediction';
 import { rv32Stack } from '@/ui/rv32Stack';
+import { RV32_REGISTERS } from '@/ui/registerReading';
 import { byteAt, rv32MemoryPlaces, RV32_ADDRESSES } from '@/ui/rv32View';
 import { rv32Sounds } from '@/ui/sounds';
 import type { CpuOf } from '@/ui/useCpu';
@@ -73,6 +74,11 @@ const kit: WorkbenchKit<Rv32Action, Instruction, CpuState, ExecutionRecord, Asse
     handle: () => memoryView.value,
     hasLastAccess: () => lastRecord.value?.access != null,
     places: memoryPlaces
+  },
+  values: {
+    registers: RV32_REGISTERS,
+    byteAt: (address) => byteAt(state, program.value, address).value,
+    wordBytes: 4
   },
   aluLink: rv32AluLink,
   numberLink: rv32NumberLink,

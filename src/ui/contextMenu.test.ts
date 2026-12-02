@@ -48,6 +48,25 @@ describe('menuAt', () => {
     expect(menuAt(target)).toBe('program');
   });
 
+  it('takes a menu built for what was clicked over a nearer area around it', () => {
+    const page = element();
+    const panel = element(page);
+    const target = element(panel);
+    const own: MenuContent = { label: 'Byte', commands: [] };
+    given(page, () => own);
+    given(panel, 'memory');
+    expect(menuAt(target)).toBe(own);
+  });
+
+  it('takes the nearest of two areas', () => {
+    const outer = element();
+    const inner = element(outer);
+    const target = element(inner);
+    given(outer, 'program');
+    given(inner, 'encoding');
+    expect(menuAt(target)).toBe('encoding');
+  });
+
   it('is null, the page own menu, where nothing offers one', () => {
     const target = element(element());
     expect(menuAt(target)).toBeNull();

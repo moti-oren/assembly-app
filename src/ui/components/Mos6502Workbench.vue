@@ -14,6 +14,7 @@ import { memoryAccessOf } from '@/ui/mos6502Access';
 import { MOS6502_GRAMMAR, type Mos6502Action } from '@/ui/mos6502Grammar';
 import { mos6502Predictor } from '@/ui/mos6502Prediction';
 import { mos6502Stack } from '@/ui/mos6502Stack';
+import { MOS6502_REGISTERS } from '@/ui/registerReading';
 import { byteAt, mos6502MemoryPlaces, MOS6502_ADDRESSES } from '@/ui/mos6502View';
 import { MOS6502_CODE_PLACE, SHORT_LINE_ADDRESS, mos6502LineCode } from '@/ui/programCode';
 import { mos6502Sounds } from '@/ui/sounds';
@@ -69,6 +70,12 @@ const kit: WorkbenchKit<Mos6502Action, Instruction, CpuState, ExecutionRecord, A
     handle: () => memoryView.value,
     hasLastAccess: () => lastRecord.value?.access != null,
     places: memoryPlaces
+  },
+  values: {
+    registers: MOS6502_REGISTERS,
+    byteAt: (address) => byteAt(state, program.value, address).value,
+    // The 6502 has no data word of its own: two bytes are an address, low byte first.
+    wordBytes: 2
   },
   aluLink: mos6502AluLink,
   numberLink: mos6502NumberLink,

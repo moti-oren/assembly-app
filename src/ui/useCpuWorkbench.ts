@@ -12,6 +12,7 @@ import type { CpuOf } from './useCpu';
 import { usePrediction } from './usePrediction';
 import { useProgramCode, type InstructionCoding } from './useProgramCode';
 import { useStack, type StackOf } from './useStack';
+import { useValueMenus, type ValueReading } from './useValueMenus';
 import { useWorkbench, type WorkbenchHooks } from './useWorkbench';
 import { useWorkbenchPage, type MemoryPanel } from './useWorkbenchPage';
 
@@ -35,6 +36,8 @@ export interface WorkbenchKit<
   stack: StackOf<State, Record>;
   deviceAccess: DeviceAccess;
   memory: MemoryPanel;
+  /** How its registers and bytes read, for the menus of the values on the page. */
+  values: ValueReading;
 }
 
 /** What the workbench knows of the last instruction, beside what its CPU does. */
@@ -78,6 +81,8 @@ export function useCpuWorkbench<
   /** Each line's machine code beside it; worked out again only when the program changes. */
   const lineCodes = computed(() => code.assembled.value.lines.map((line) => kit.lineCode(line)));
 
+  const stack = useStack(cpu, kit.stack);
+
   return {
     page,
     controls,
@@ -87,6 +92,7 @@ export function useCpuWorkbench<
     code,
     lineCodes,
     ran,
-    stack: useStack(cpu, kit.stack)
+    stack,
+    valueMenu: useValueMenus(cpu, kit.values, stack)
   };
 }

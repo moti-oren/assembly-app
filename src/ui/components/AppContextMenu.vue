@@ -8,10 +8,12 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
+import { useClipboardCopy } from '@/ui/useClipboardCopy';
 import { useContextMenu } from '@/ui/useContextMenu';
 
 const menu = useContextMenu();
 const { open, point, content, groups } = menu;
+const { said } = useClipboardCopy();
 </script>
 
 <!--
@@ -19,6 +21,8 @@ const { open, point, content, groups } = menu;
   it opens at, and which names what it is the menu of.
 -->
 <template>
+  <!-- What a copy from the menu did, which nothing else on the page shows. -->
+  <p class="sr-only" aria-live="polite">{{ said }}</p>
   <DropdownMenu v-model:open="open" :modal="false">
     <DropdownMenuTrigger as-child>
       <!-- Names the menu (its aria-labelledby) and is read nowhere else. -->

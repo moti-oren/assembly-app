@@ -1,8 +1,9 @@
 /**
  * The parts of a page whose context menu (`contextMenu.ts`) offers some of its palette's
- * commands: the page as a whole, the program panel and the history panel.
+ * commands: the page as a whole, and its program, history, flags, memory, stack and machine code
+ * panels.
  */
-export type MenuArea = 'page' | 'program' | 'history';
+export type MenuArea = 'page' | 'program' | 'history' | 'flags' | 'memory' | 'stack' | 'encoding';
 
 /** One entry in the command palette. */
 export interface PaletteCommand {

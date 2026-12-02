@@ -149,7 +149,7 @@ export function useCommands(
     {
       group: 'Program',
       label: bytesShown.value ? 'Hide the machine code' : 'Show the machine code',
-      menus: ['program'],
+      menus: ['program', 'encoding'],
       run: () => {
         bytesShown.value = !bytesShown.value;
       }
@@ -212,6 +212,7 @@ export function useCommands(
       group: 'CPU',
       label: 'Show the top of the stack in memory',
       moves: 'scroll',
+      menus: ['memory', 'stack'],
       run: page.showStackTop
     },
     {
@@ -219,6 +220,7 @@ export function useCommands(
       label: 'Show the last memory access',
       disabled: !hasLastAccess.value,
       moves: 'scroll',
+      menus: ['memory'],
       run: page.showLastAccess
     },
     ...page.memoryPlaces().map((label) => ({
@@ -233,6 +235,7 @@ export function useCommands(
       disabled: !hasCircuit.value,
       // The logic topic's page takes focus; the palette must not take it back as it closes.
       moves: 'focus',
+      menus: ['flags'],
       run: () => showCircuit()
     },
     {
@@ -240,6 +243,7 @@ export function useCommands(
       label: 'Show the last operation as numbers',
       disabled: !hasNumbers.value,
       moves: 'focus',
+      menus: ['flags'],
       run: () => showNumbers()
     },
     {
@@ -254,11 +258,13 @@ export function useCommands(
       label: 'Show how the last instruction was decoded',
       disabled: !hasControl.value,
       moves: 'focus',
+      menus: ['encoding'],
       run: () => showControl()
     },
     {
       group: 'CPU',
       label: stackShown.value ? 'Hide the stack' : 'Show the stack',
+      menus: ['stack'],
       run: () => {
         stackShown.value = !stackShown.value;
       }
