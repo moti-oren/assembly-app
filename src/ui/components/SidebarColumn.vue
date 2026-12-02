@@ -1,6 +1,10 @@
 <script setup lang="ts" generic="K extends string">
 import { computed, nextTick, useTemplateRef } from 'vue';
+import { vContextMenu, type MenuContent } from '@/ui/contextMenu';
+import { inPanelHeader, panelMenu } from '@/ui/panelMenu';
+import { isApple } from '@/ui/platform';
 import { panelAbove, type SidebarState } from '@/ui/sidebarColumn';
+import { useLayoutReset } from '@/ui/useLayoutReset';
 import { useSashValues } from '@/ui/useSashValues';
 import { useSidebarResize } from '@/ui/useSidebarResize';
 import SidebarSection from './SidebarSection.vue';
@@ -42,6 +46,30 @@ const resize = useSidebarResize<K>(
 );
 
 const open = computed(() => props.keys.filter((key) => !props.state.isCollapsed(key)));
+const layout = useLayoutReset();
+
+/** A panel's context menu, opened from its header: what the header itself does. */
+function headerMenu(key: K, index: number): (target: Element) => MenuContent | null {
+  return (target) => {
+    if (!inPanelHeader(target)) return null;
+    const panel = {
+      label: props.labels[key],
+      index,
+      count: props.keys.length,
+      collapsed: props.state.isCollapsed(key),
+      closable: props.closable.includes(key),
+      closeLabel: props.closeLabels?.[key]
+    };
+    const actions = {
+      toggle: () => props.state.toggle(key),
+      close: () => close(key),
+      move: (to: number) => emit('move', key, to),
+      resetLayout: layout.reset,
+      layoutIsDefault: layout.isDefault.value
+    };
+    return panelMenu(panel, actions, isApple);
+  };
+}
 
 /**
  * Closes a panel. Its buttons go with it, so the focus goes to the header of the panel that took
@@ -91,6 +119,7 @@ function resizeByKey(event: KeyboardEvent, index: number): void {
   >
     <template v-for="(key, index) in keys" :key="key" #[key]>
       <SidebarSection
+        v-context-menu="headerMenu(key, index)"
         :label="labels[key]"
         :collapsed="state.isCollapsed(key)"
         :closable="closable.includes(key)"
