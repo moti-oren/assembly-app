@@ -3,6 +3,8 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import type { ExecutionRecord } from '@/core/shared/executionRecord';
 import { formatLabel } from '@/core/shared/program';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { vContextMenu } from '@/ui/contextMenu';
+import { historyRowMenu } from '@/ui/historyRowMenu';
 import InfoTip from './InfoTip.vue';
 
 const props = defineProps<{
@@ -69,7 +71,7 @@ watch(
         <template v-else>At {{ history.length }} of {{ total }}</template>
       </CardDescription>
     </CardHeader>
-    <CardContent v-if="total > 0">
+    <CardContent v-if="total > 0" v-context-menu="'history'">
       <div
         ref="list"
         data-fill
@@ -88,7 +90,13 @@ watch(
             >
               Undone: Redo runs these again
             </li>
-            <li class="row-arrive" :data-current="number === history.length ? '' : undefined">
+            <li
+              v-context-menu="
+                () => historyRowMenu(number, history.length, () => emit('seek', number))
+              "
+              class="row-arrive"
+              :data-current="number === history.length ? '' : undefined"
+            >
               <button
                 type="button"
                 class="grid w-full grid-cols-[var(--number-column)_3.5rem_minmax(0,1fr)] content-center items-baseline px-3 py-0.5 text-left outline-none min-h-6 pointer-coarse:min-h-11 hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
