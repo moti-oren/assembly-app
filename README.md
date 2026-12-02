@@ -187,7 +187,13 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
   and goes back to the instruction that wrote it; on a value on the stack it copies it and goes back
   to the instruction that put it there; on a program line it also copies the line's machine code.
   On the flags it opens the gates or the numbers behind the last operation, and in the Memory,
-  Stack and Machine code panels it offers what those panels show. Anywhere else it offers
+  Stack and Machine code panels it offers what those panels show. In a topic, on a row of bits it
+  flips or picks the bit clicked, as a click does, and copies the row as binary; on a gate of the
+  drawing of one bit it picks it, draws it as NAND gates, and breaks or repairs it; on a control
+  line it picks, breaks or mends it and opens the topic that shows what it switches; on a register
+  of the register file it shows its flip-flops and copies its value; and anywhere in a section it
+  offers what is pressed there again and again: the clocks, the gate delays, putting back the CPU's
+  values. Anywhere else it offers
   stepping, running, undo, redo and **Commands…**, which opens the palette. **Shift+F10** or the Menu key opens it for what has the focus. Fields you
   type in, links and selected text keep the browser's menu (copy and paste), and a long press on
   a touch screen does what it always did.
@@ -904,7 +910,12 @@ npm run verify:6502 # check the 6502 core against py65
   האחרונה כתבה אותו; על בית בזיכרון הוא מעתיק את הבית או את המילה שמתחילה בו וחוזר להוראה שכתבה
   אותו; על ערך במחסנית הוא מעתיק אותו וחוזר להוראה ששמה אותו שם; על שורת תוכנית הוא גם מעתיק את
   קוד המכונה שלה. על הדגלים הוא פותח את השערים או את המספרים שמאחורי הפעולה האחרונה, ובחלוניות
-  Memory, Stack ו-Machine code הוא מציע את מה שהן מראות. בכל מקום אחר הוא מציע צעד, הרצה, ביטול, החזרה
+  Memory, Stack ו-Machine code הוא מציע את מה שהן מראות. בנושא, על שורת ביטים הוא הופך או בוחר את
+  הביט שנלחץ, כמו לחיצה, ומעתיק את השורה בבינארי; על שער בציור של ביט אחד הוא בוחר אותו, מצייר
+  אותו כשערי NAND, ושובר או מתקן אותו; על קו בקרה הוא בוחר, שובר או מתקן אותו ופותח את הנושא
+  שמראה מה הוא מפעיל; על אוגר בקובץ האוגרים הוא מראה את הפליפ-פלופים שלו ומעתיק את הערך שלו;
+  ובכל מקום בקטע הוא מציע את מה שלוחצים עליו שם שוב ושוב: השעונים, השהיות השערים, החזרת הערכים
+  של המעבד. בכל מקום אחר הוא מציע צעד, הרצה, ביטול, החזרה
   ו-**Commands…**, שפותח את הפלטה. **Shift+F10** או מקש התפריט פותחים אותו עבור מה שבמיקוד. שדות
   שמקלידים בהם, קישורים וטקסט מסומן שומרים על התפריט של הדפדפן (העתקה והדבקה), ולחיצה ארוכה
   במסך מגע עושה מה שעשתה תמיד.
