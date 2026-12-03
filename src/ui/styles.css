@@ -178,12 +178,16 @@
   --changed-glow: #fdba74;
   /* Text on the glow, which is bright in both themes. */
   --changed-glow-foreground: #431407;
-  /* Stacking, lowest first. Dialogs, menus and tooltips (shadcn) sit at 50, above all of these. */
+  /*
+   * Stacking, lowest first. Dialogs, popovers, menus and sheets (shadcn) sit at 50, above all of
+   * these; the shared hover tip is the one layer above them, so it shows over whichever is open.
+   */
   --z-drag: 5;
   --z-strip: 10;
   --z-drawer: 15;
   --z-sticky: 20;
   --z-flight: 40;
+  --z-tip: 60;
   /*
    * Motion: a hover or a state that flips, something that comes in or slides aside, and a value
    * that rolls. ease-out-soft settles without a bounce; ease-spring overshoots a little.
