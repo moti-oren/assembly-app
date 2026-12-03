@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import {
   ArrowRightLeft,
+  BookA,
   Ellipsis,
   MessageSquare,
   PanelsTopLeft,
@@ -13,6 +14,7 @@ import { Kbd } from '@/components/ui/kbd';
 import { isApple } from '@/ui/platform';
 import { TOPIC_CHOICES, type TopicId } from '@/ui/topics';
 import { useFeedback } from '@/ui/useFeedback';
+import { useGlossary } from '@/ui/useGlossary';
 import { useLayoutMode } from '@/ui/useLayoutMode';
 import { useSettings } from '@/ui/useSettings';
 import { useTabs } from '@/ui/useTabs';
@@ -38,6 +40,7 @@ const mode = useLayoutMode();
 const compact = computed(() => mode.value !== 'desktop');
 const { topic, goTo: goToTopic } = useTopic();
 const feedback = useFeedback();
+const glossary = useGlossary();
 const settings = useSettings();
 const { tabs } = useTabs();
 const tabsOpen = ref(false);
@@ -60,6 +63,12 @@ function tabsFromMenu(): void {
   tabsOpen.value = true;
 }
 
+/** From the menu's sheet, which closes first: the glossary is a dialog of its own. */
+function glossaryFromMenu(): void {
+  menuOpen.value = false;
+  glossary.openTop();
+}
+
 /** From the menu's sheet, which closes first: the settings are a dialog of their own. */
 function settingsFromMenu(): void {
   menuOpen.value = false;
@@ -69,7 +78,7 @@ function settingsFromMenu(): void {
 
 <!--
   The shell's bar, one for the whole visit: the mark and the name, and the commands; below a
-  desktop also one menu with the topics, feedback and the settings, which a desktop has in its
+  desktop also one menu with the topics, feedback, the glossary and the settings, which a desktop has in its
   activity bar. App.vue puts the drawer button in `lead`; the page on show fills `actions`, and
   below a desktop the rows of the sheet: what it does in `menu-actions`, and what it lists under
   them in `menu` (ShellParts.vue). The CPU is chosen where work begins and in the settings.
@@ -126,6 +135,7 @@ function settingsFromMenu(): void {
             aria-haspopup="dialog"
             :aria-expanded="menuOpen"
             data-feedback-opener
+            data-glossary-opener
             data-share-opener
             data-settings-opener
             data-tabs-opener
@@ -173,6 +183,10 @@ function settingsFromMenu(): void {
               >
                 <MessageSquare aria-hidden="true" />
                 Send feedback
+              </button>
+              <button type="button" class="sheet-row" @click="glossaryFromMenu">
+                <BookA aria-hidden="true" />
+                Glossary
               </button>
               <button type="button" class="sheet-row" @click="settingsFromMenu">
                 <Settings aria-hidden="true" />

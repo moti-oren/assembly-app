@@ -3,6 +3,7 @@ import { ARCHITECTURE_CHOICES } from './architectures';
 import type { PaletteCommand } from './paletteCommand';
 import { TOPIC_CHOICES } from './topics';
 import { useFeedback } from './useFeedback';
+import { useGlossary } from './useGlossary';
 import { usePreferences } from './usePreferences';
 import { useSettings } from './useSettings';
 import { useShownArchitecture } from './useShownArchitecture';
@@ -30,6 +31,7 @@ export function useAppCommands(): ComputedRef<PaletteCommand[]> {
     toggleTheme
   } = usePreferences();
   const settings = useSettings();
+  const glossary = useGlossary();
   const tabs = useTabs();
   const architecture = useShownArchitecture();
   const tabCommands = useTabCommands();
@@ -158,6 +160,14 @@ export function useAppCommands(): ComputedRef<PaletteCommand[]> {
       run: () => {
         settings.open.value = true;
       }
+    },
+    {
+      group: 'Preferences',
+      label: 'Open the glossary…',
+      keywords: 'terms words meaning dictionary definitions explain what is',
+      // The dialog takes focus; the palette must not take it back as it closes.
+      moves: 'focus' as const,
+      run: glossary.openTop
     },
     ...(feedback.available
       ? [

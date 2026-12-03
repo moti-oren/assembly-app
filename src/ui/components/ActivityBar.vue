@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { MessageSquare, Settings } from '@lucide/vue';
+import { BookA, MessageSquare, Settings } from '@lucide/vue';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { TOPIC_CHOICES } from '@/ui/topics';
 import { useFeedback } from '@/ui/useFeedback';
+import { useGlossary } from '@/ui/useGlossary';
 import { useSettings } from '@/ui/useSettings';
 import { useTopic } from '@/ui/useTopic';
 import TopicIcon from './TopicIcon.vue';
 
 const { topic, goTo } = useTopic();
 const feedback = useFeedback();
+const glossary = useGlossary();
 const settings = useSettings();
 </script>
 
@@ -53,6 +55,16 @@ const settings = useSettings();
         </TooltipTrigger>
         <TooltipContent side="right">Send feedback</TooltipContent>
       </Tooltip>
+      <button
+        type="button"
+        class="activity-item"
+        aria-haspopup="dialog"
+        data-glossary-opener
+        @click="glossary.openTop()"
+      >
+        <BookA aria-hidden="true" />
+        <span>Glossary</span>
+      </button>
       <button
         type="button"
         class="activity-item"

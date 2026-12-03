@@ -18,6 +18,7 @@ import { describeDecode, describeExecute, describeFetch } from '@/ui/rv32Explain
 import type { PendingInstruction } from '@/ui/usePhaseStepping';
 import { useRv32Pipeline } from '@/ui/useRv32Pipeline';
 import { useScrollEnd } from '@/ui/useScrollEnd';
+import GlossaryText from './GlossaryText.vue';
 import InfoTip from './InfoTip.vue';
 import Rv32CycleToggle from './Rv32CycleToggle.vue';
 import Rv32PipelineOptions from './Rv32PipelineOptions.vue';
@@ -73,14 +74,14 @@ const detail = computed(() => {
         <span class="text-sm font-medium">Pipeline</span>
         <InfoTip label="About the pipeline">
           <p>
-            A pipelined CPU works on five instructions at once, each in a different stage. Step or
-            run the program: every instruction shows up here, cycle by cycle, with the stalls and
-            flushes the overlap costs.
+            <GlossaryText
+              text="A pipelined CPU works on five instructions at once, each in a different stage. Step or run the program: every instruction shows up here, cycle by cycle, with the stalls and flushes the overlap costs."
+            />
           </p>
           <p class="mt-2">
-            A branch decides in EX, two cycles after it was fetched. What is fetched behind it until
-            then is a guess: a ✓ on its EX is a guess that was right, a ✗ one that flushed two
-            instructions.
+            <GlossaryText
+              text="A branch decides in EX, two cycles after it was fetched. What is fetched behind it until then is a guess: a ✓ on its EX is a guess that was right, a ✗ one that flushed two instructions."
+            />
           </p>
           <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-2 gap-y-1">
             <template v-for="stage in PIPELINE_STAGES" :key="stage">
@@ -185,9 +186,11 @@ const detail = computed(() => {
         Forwarded: a result handed straight to the EX below it, before it is written back.
       </p>
       <ul v-if="notes.length" class="mt-2 space-y-1 text-xs leading-4 text-muted-foreground">
-        <li v-for="note in notes" :key="note">{{ note }}</li>
+        <li v-for="note in notes" :key="note"><GlossaryText :text="note" /></li>
       </ul>
-      <p class="mt-2 text-xs text-foreground">{{ summary }}</p>
+      <p v-if="summary" class="mt-2 text-xs text-foreground">
+        <GlossaryText :text="summary" />
+      </p>
     </template>
     <!-- The chart says when; this says what the last instruction did, as the other view does. -->
     <p
