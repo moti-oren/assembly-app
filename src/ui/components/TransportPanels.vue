@@ -3,6 +3,9 @@ import { computed } from 'vue';
 import { Binary, Cable, CircleHelp, Layers, ListOrdered } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { spoken } from '@/ui/hebrewText';
+import { useLanguage } from '@/ui/useLanguage';
+import { useLanguageAttrs } from '@/ui/useLanguageAttrs';
 import { useStackShown } from '@/ui/usePanels';
 import { usePreferences } from '@/ui/usePreferences';
 
@@ -22,30 +25,34 @@ const emit = defineEmits<{
   'update:bytesShown': [shown: boolean];
 }>();
 
+const { messages } = useLanguage();
+const m = computed(() => messages.value.transport.panels);
+const { rtl } = useLanguageAttrs();
+
 const { prediction } = usePreferences();
 const stackShown = useStackShown();
 
 const toggles = computed(() => [
   {
-    label: 'History',
+    label: m.value.history,
     icon: ListOrdered,
     shown: props.historyShown,
     flip: () => emit('update:historyShown', !props.historyShown)
   },
   {
-    label: 'I/O',
+    label: m.value.io,
     icon: Cable,
     shown: props.devicesShown,
     flip: () => emit('update:devicesShown', !props.devicesShown)
   },
   {
-    label: 'Machine code',
+    label: m.value.machineCode,
     icon: Binary,
     shown: props.bytesShown,
     flip: () => emit('update:bytesShown', !props.bytesShown)
   },
   {
-    label: 'Stack',
+    label: m.value.stack,
     icon: Layers,
     shown: stackShown.value,
     flip: () => {
@@ -53,7 +60,7 @@ const toggles = computed(() => [
     }
   },
   {
-    label: 'Guess',
+    label: m.value.guess,
     icon: CircleHelp,
     shown: prediction.value,
     flip: () => {
@@ -69,7 +76,7 @@ const toggles = computed(() => [
     class="toggle-group"
     :class="stacked ? 'grid w-full grid-cols-2' : { 'flex w-full': named }"
     role="group"
-    aria-label="Panels and guessing"
+    :aria-label="spoken(m.group)"
   >
     <!-- Icons only where there is no room, so the name moves into the label and a tooltip. -->
     <Tooltip v-for="toggle in toggles" :key="toggle.label">
@@ -83,7 +90,8 @@ const toggles = computed(() => [
               ? 'h-14 min-w-0 flex-col gap-1 border-input px-1 text-xs last:odd:col-span-2 pointer-coarse:h-14'
               : { 'flex-1': named }
           "
-          :aria-label="toggle.label"
+          :aria-label="spoken(toggle.label)"
+          v-bind="rtl"
           :aria-pressed="toggle.shown"
           @click="toggle.flip"
         >
@@ -91,7 +99,9 @@ const toggles = computed(() => [
           <span :class="{ 'hidden xl:inline': !named }">{{ toggle.label }}</span>
         </Button>
       </TooltipTrigger>
-      <TooltipContent v-if="!named" class="xl:hidden">{{ toggle.label }}</TooltipContent>
+      <TooltipContent v-if="!named" v-bind="rtl" class="xl:hidden">{{
+        toggle.label
+      }}</TooltipContent>
     </Tooltip>
   </div>
 </template>

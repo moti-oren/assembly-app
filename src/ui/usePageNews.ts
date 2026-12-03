@@ -2,6 +2,7 @@ import { computed, ref, watch, type Ref } from 'vue';
 import { useTimeoutFn } from '@vueuse/core';
 import { topicHasFocus } from './pageFocus';
 import { pageSaid, type TopicPlace } from './pageNews';
+import { useLanguage } from './useLanguage';
 import { useShownArchitecture } from './useShownArchitecture';
 import { useStartPage } from './useStartPage';
 import { useTopic } from './useTopic';
@@ -19,6 +20,7 @@ const AFTER_FOCUS_MS = 500;
 export function usePageNews(): Readonly<Ref<string>> {
   const { topic, inPage } = useTopic();
   const architecture = useShownArchitecture();
+  const { messages } = useLanguage();
   const startPage = useStartPage();
   const place = computed<TopicPlace>(() => {
     if (!inPage.value) return 'page';
@@ -31,7 +33,7 @@ export function usePageNews(): Readonly<Ref<string>> {
       const { value: id } = topic;
       // Its header took the focus, which says it.
       if (inPage.value && id !== 'cpu' && topicHasFocus(id)) return;
-      said.value = pageSaid(id, architecture.value, place.value);
+      said.value = pageSaid(id, architecture.value, place.value, messages.value.topics);
     },
     AFTER_FOCUS_MS,
     { immediate: false }

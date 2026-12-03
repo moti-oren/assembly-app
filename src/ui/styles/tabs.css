@@ -48,10 +48,10 @@
     align-items: baseline;
     align-self: stretch;
     min-width: 0;
-    padding-left: 0.75rem;
+    padding-inline-start: 0.75rem;
     font-size: 0.8125rem;
     line-height: 2.25rem;
-    text-align: left;
+    text-align: start;
     outline: none;
   }
   .tab-cpu {
@@ -63,7 +63,7 @@
   .tab-name-field {
     flex: 1;
     min-width: 0;
-    margin-left: 0.5rem;
+    margin-inline-start: 0.5rem;
     border-radius: var(--radius-sm);
     padding: 0.125rem 0.25rem;
     background: var(--card);
@@ -71,6 +71,12 @@
     color: var(--foreground);
     font-size: 0.8125rem;
     outline: none;
+  }
+
+  /* The field's own direction follows the name typed, so the tab's decides which side is its start. */
+  .tab-item[dir='rtl'] .tab-name-field {
+    margin-inline: 0;
+    margin-right: 0.5rem;
   }
 
   .tab-close,

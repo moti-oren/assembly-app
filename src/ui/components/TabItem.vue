@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { nextTick, ref, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { X } from '@lucide/vue';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { spoken } from '@/ui/hebrewText';
+import { useLanguage } from '@/ui/useLanguage';
+import { useLanguageAttrs } from '@/ui/useLanguageAttrs';
 
 const props = defineProps<{
   name: string;
@@ -21,6 +24,11 @@ const emit = defineEmits<{
   /** The name typed, or null when it was given up. */
   renamed: [name: string | null];
 }>();
+
+const { messages } = useLanguage();
+const m = computed(() => messages.value.tabs.item);
+/** A tab reads right to left as one control; the name in it is the user's own. */
+const { rtl, ltr, auto } = useLanguageAttrs();
 
 const button = useTemplateRef('button');
 const field = useTemplateRef('field');
@@ -51,6 +59,7 @@ function endRename(keep: boolean, refocus: boolean): void {
 <!-- One tab of the strip: its CPU and its name, and the button that closes it. -->
 <template>
   <li
+    v-bind="rtl"
     class="tab-item"
     :data-active="active ? '' : undefined"
     @auxclick.middle.prevent="emit('close')"
@@ -59,8 +68,9 @@ function endRename(keep: boolean, refocus: boolean): void {
       v-if="typed !== null"
       ref="field"
       v-model="typed"
+      v-bind="auto"
       class="tab-name-field"
-      aria-label="Name of the tab"
+      :aria-label="spoken(m.field)"
       spellcheck="false"
       autocomplete="off"
       maxlength="60"
@@ -82,12 +92,12 @@ function endRename(keep: boolean, refocus: boolean): void {
           @click="emit('select')"
           @dblclick="emit('rename')"
         >
-          <span v-if="cpu !== null" class="tab-cpu">{{ cpu }}</span>
-          <span class="truncate">{{ name }}</span>
+          <span v-if="cpu !== null" v-bind="ltr" class="tab-cpu">{{ cpu }}</span>
+          <span v-bind="auto" class="truncate">{{ name }}</span>
         </button>
       </TooltipTrigger>
-      <TooltipContent v-if="cpu !== null" side="bottom">
-        {{ name }} ({{ cpu }}): double-click to rename
+      <TooltipContent v-if="cpu !== null" v-bind="rtl" side="bottom">
+        {{ m.rename(name, cpu) }}
       </TooltipContent>
     </Tooltip>
     <!-- A tab's Delete key does the same, so only the tab on show has a second stop for Tab. -->
@@ -95,7 +105,7 @@ function endRename(keep: boolean, refocus: boolean): void {
       type="button"
       class="tab-close"
       :tabindex="active ? 0 : -1"
-      :aria-label="`Close ${name}`"
+      :aria-label="spoken(m.close(name))"
       @click="emit('close')"
     >
       <X aria-hidden="true" />

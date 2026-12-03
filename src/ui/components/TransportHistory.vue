@@ -4,8 +4,11 @@ import { Redo2, Undo2 } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Kbd, KbdGroup } from '@/components/ui/kbd';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { spoken } from '@/ui/hebrewText';
 import { isApple } from '@/ui/platform';
 import { TRANSPORT_ARIA_KEYS, transportKeys } from '@/ui/transportKeys';
+import { useLanguage } from '@/ui/useLanguage';
+import { useLanguageAttrs } from '@/ui/useLanguageAttrs';
 import DisabledReason from './DisabledReason.vue';
 
 const props = defineProps<{
@@ -27,31 +30,38 @@ const keys = transportKeys(isApple);
 
 const total = computed(() => props.executed + props.undone);
 
-/** Why each control is off, while it is: a disabled button cannot say so itself. */
-const NOTHING_RUN = 'Nothing has run yet';
-const NOTHING_UNDONE = 'Nothing has been undone: there is nothing to run again';
+const { messages, isHebrew } = useLanguage();
+const m = computed(() => messages.value.transport);
+const { rtl, ltr } = useLanguageAttrs();
+
+const undoName = computed(() => spoken(m.value.history.undo));
+const redoName = computed(() => spoken(m.value.history.redo));
 
 /**
  * Undo and Redo are one element while on and another, which says why, while off: a press that
  * turns one off (or on) would drop the focus with the element it was on, so it moves across.
  */
-function keepFocus(off: () => boolean, label: string): void {
-  const offLabel = `${label}, unavailable`;
+function keepFocus(off: () => boolean, control: 'undo' | 'redo'): void {
+  const selector = `[data-history-control="${control}"]`;
   watch(
     off,
     (isOff) => {
-      const focused = document.activeElement?.getAttribute('aria-label');
-      if (focused !== label && focused !== offLabel) return;
-      const wanted = isOff ? offLabel : label;
-      void nextTick(() => document.querySelector<HTMLElement>(`[aria-label="${wanted}"]`)?.focus());
+      // Off, the focus is on the wrapper that says why, which holds the disabled button.
+      const active = document.activeElement;
+      if (!active || !(active.matches(selector) || active.querySelector(selector))) return;
+      void nextTick(() => {
+        const button = document.querySelector<HTMLElement>(selector);
+        (isOff ? button?.closest<HTMLElement>('[tabindex]') : button)?.focus();
+      });
     },
     { flush: 'pre' }
   );
 }
-keepFocus(() => props.executed === 0, 'Undo the last instruction');
-keepFocus(() => props.undone === 0, 'Redo the undone instruction');
+keepFocus(() => props.executed === 0, 'undo');
+keepFocus(() => props.undone === 0, 'redo');
 
-const positionText = computed(() => `${props.executed} of ${total.value} instructions run`);
+const positionText = computed(() => m.value.history.position(props.executed, total.value));
+const positionSpoken = computed(() => spoken(positionText.value));
 
 /** How far along the history the slider is, for the filled part of its track. */
 const progress = computed(() =>
@@ -63,15 +73,18 @@ const progress = computed(() =>
 <template>
   <DisabledReason
     v-if="parts !== 'rest' && executed === 0"
-    :reason="`${NOTHING_RUN}: there is nothing to undo`"
-    label="Undo the last instruction"
+    :reason="m.history.nothingToUndo"
+    :label="undoName"
+    translated
   >
     <Button
       :variant="framed ? 'outline' : 'ghost'"
       size="icon-sm"
       class="pointer-coarse:size-11"
       :class="{ 'size-11': framed }"
-      aria-label="Undo the last instruction"
+      v-bind="rtl"
+      :aria-label="undoName"
+      data-history-control="undo"
       disabled
     >
       <Undo2 />
@@ -84,16 +97,18 @@ const progress = computed(() =>
         size="icon-sm"
         class="pointer-coarse:size-11"
         :class="{ 'size-11': framed }"
-        aria-label="Undo the last instruction"
+        v-bind="rtl"
+        :aria-label="undoName"
+        data-history-control="undo"
         :aria-keyshortcuts="TRANSPORT_ARIA_KEYS.undo"
         @click="emit('undo')"
       >
         <Undo2 />
       </Button>
     </TooltipTrigger>
-    <TooltipContent>
-      Undo the last instruction
-      <KbdGroup
+    <TooltipContent v-bind="rtl">
+      {{ m.history.undo }}
+      <KbdGroup v-bind="ltr"
         ><Kbd v-for="key in keys.undo" :key="key">{{ key }}</Kbd></KbdGroup
       >
     </TooltipContent>
@@ -101,14 +116,17 @@ const progress = computed(() =>
   <template v-if="parts !== 'undo'">
     <DisabledReason
       v-if="undone === 0"
-      :reason="NOTHING_UNDONE"
-      label="Redo the undone instruction"
+      :reason="m.history.nothingToRedo"
+      :label="redoName"
+      translated
     >
       <Button
         variant="ghost"
         size="icon-sm"
         class="pointer-coarse:size-11"
-        aria-label="Redo the undone instruction"
+        v-bind="rtl"
+        :aria-label="redoName"
+        data-history-control="redo"
         disabled
       >
         <Redo2 />
@@ -120,25 +138,28 @@ const progress = computed(() =>
           variant="ghost"
           size="icon-sm"
           class="pointer-coarse:size-11"
-          aria-label="Redo the undone instruction"
+          v-bind="rtl"
+          :aria-label="redoName"
+          data-history-control="redo"
           :aria-keyshortcuts="TRANSPORT_ARIA_KEYS.redo"
           @click="emit('redo')"
         >
           <Redo2 />
         </Button>
       </TooltipTrigger>
-      <TooltipContent>
-        Redo the undone instruction
-        <KbdGroup
+      <TooltipContent v-bind="rtl">
+        {{ m.history.redo }}
+        <KbdGroup v-bind="ltr"
           ><Kbd v-for="key in keys.redo" :key="key">{{ key }}</Kbd></KbdGroup
         >
       </TooltipContent>
     </Tooltip>
     <!-- The timeline has nothing to move through before an instruction runs, and says so. -->
     <DisabledReason
-      :reason="total === 0 ? `${NOTHING_RUN}: there is nothing to move through` : null"
-      label="Move through the executed instructions"
+      :reason="total === 0 ? m.history.nothingToMove : null"
+      :label="spoken(m.history.timeline)"
       fill
+      translated
     >
       <input
         type="range"
@@ -148,12 +169,14 @@ const progress = computed(() =>
         :max="Math.max(total, 1)"
         :value="executed"
         :disabled="total === 0"
-        aria-label="Move through the executed instructions"
-        :aria-valuetext="positionText"
+        :dir="isHebrew ? 'ltr' : undefined"
+        :aria-label="spoken(m.history.timeline)"
+        :aria-valuetext="positionSpoken"
         @input="emit('seek', Number(($event.target as HTMLInputElement).value))"
       />
     </DisabledReason>
     <span
+      v-bind="ltr"
       class="min-w-14 shrink-0 text-right font-mono text-xs whitespace-nowrap text-muted-foreground"
       :data-tip="positionText"
       aria-hidden="true"

@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { CircleAlert, RotateCcw } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { spoken } from '@/ui/hebrewText';
 import type { RunSpeed } from '@/ui/runSpeeds';
+import { useLanguage } from '@/ui/useLanguage';
+import { useLanguageAttrs } from '@/ui/useLanguageAttrs';
 import { useLayoutMode } from '@/ui/useLayoutMode';
 import type { PendingInstruction } from '@/ui/usePhaseStepping';
 import TransportHistory from './TransportHistory.vue';
@@ -50,6 +53,10 @@ const emit = defineEmits<{
 }>();
 
 const mode = useLayoutMode();
+const { messages } = useLanguage();
+const m = computed(() => messages.value.transport);
+/** The direction goes on each button, never on a group: that would reverse their order. */
+const { rtl, ltr } = useLanguageAttrs();
 const moreOpen = ref(false);
 
 /** From the More controls: they close first, since a reset may open a dialog to confirm. */
@@ -64,6 +71,7 @@ function resetFromMore(): void {
   <!-- Next to the buttons that ran the program, so a stop is seen where it was caused. -->
   <p
     v-if="error"
+    v-bind="ltr"
     role="alert"
     class="notice-arrive flex items-start gap-2 px-4 pt-2.5 text-sm text-destructive"
   >
@@ -77,14 +85,14 @@ function resetFromMore(): void {
   <div
     class="flex items-center gap-x-5 px-4 py-2 max-md:gap-x-1.5 lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto]"
     role="toolbar"
-    aria-label="Program and history controls"
+    :aria-label="spoken(m.toolbar)"
   >
     <!-- TransportRun finds this group by `data-transport-run`, to keep the focus inside it. -->
     <div
       class="flex items-center gap-1.5"
       :class="{ 'min-w-0 flex-1': mode === 'phone' }"
       role="group"
-      aria-label="Run"
+      :aria-label="spoken(m.run.group)"
       data-transport-run
     >
       <TransportRun
@@ -110,16 +118,15 @@ function resetFromMore(): void {
             variant="ghost"
             size="sm"
             class="text-muted-foreground pointer-coarse:h-11"
-            aria-label="Reset the CPU"
+            v-bind="rtl"
+            :aria-label="spoken(m.reset.name)"
             @click="emit('reset')"
           >
             <RotateCcw />
-            <span class="hidden xl:inline">Reset</span>
+            <span class="hidden xl:inline">{{ m.reset.word }}</span>
           </Button>
         </TooltipTrigger>
-        <TooltipContent>
-          Clears registers, flags, memory and the history. The program is kept.
-        </TooltipContent>
+        <TooltipContent v-bind="rtl">{{ m.reset.tip }}</TooltipContent>
       </Tooltip>
     </div>
 
@@ -127,7 +134,7 @@ function resetFromMore(): void {
       class="flex items-center gap-1 lg:border-x lg:px-4"
       :class="{ 'min-w-0 flex-1': mode !== 'phone' }"
       role="group"
-      aria-label="History"
+      :aria-label="spoken(m.history.group)"
     >
       <TransportHistory
         :executed="executed"
@@ -149,12 +156,19 @@ function resetFromMore(): void {
       @update:devices-shown="emit('update:devicesShown', $event)"
       @update:bytes-shown="emit('update:bytesShown', $event)"
     />
-    <TransportMore v-else v-model:open="moreOpen" :sheet="mode === 'phone'">
+    <TransportMore
+      v-else
+      v-model:open="moreOpen"
+      :sheet="mode === 'phone'"
+      :label="m.more.label"
+      :description="m.more.description"
+      translated
+    >
       <div
         v-if="mode === 'phone'"
         class="flex items-center gap-1"
         role="group"
-        aria-label="History"
+        :aria-label="spoken(m.history.group)"
       >
         <TransportHistory
           :executed="executed"
@@ -172,9 +186,15 @@ function resetFromMore(): void {
           named
           @update:speed="emit('update:speed', $event)"
         />
-        <Button variant="outline" size="sm" class="pointer-coarse:h-11" @click="resetFromMore">
+        <Button
+          v-bind="rtl"
+          variant="outline"
+          size="sm"
+          class="pointer-coarse:h-11"
+          @click="resetFromMore"
+        >
           <RotateCcw />
-          Reset the CPU
+          {{ m.reset.name }}
         </Button>
       </div>
       <TransportPanels

@@ -4,7 +4,7 @@ import { RV32 } from '@/core/rv32/architecture';
 import { X86 } from '@/core/x86/architecture';
 import { programKey, serializeProgram } from './programStorage';
 import {
-  linesText,
+  lineCount,
   loadRecent,
   offered,
   onlyOpen,
@@ -172,10 +172,10 @@ describe('onlyOpen', () => {
   });
 });
 
-describe('linesText', () => {
+describe('lineCount', () => {
   it('counts the lines', () => {
-    expect(linesText(entry('a', line(1)))).toBe('1 line');
-    expect(linesText(entry('a', example(0)))).toBe(`${X86.examples[0]!.program.length} lines`);
+    expect(lineCount(entry('a', line(1)))).toBe(1);
+    expect(lineCount(entry('a', example(0)))).toBe(X86.examples[0]!.program.length);
   });
 });
 

@@ -5,7 +5,7 @@ import type { ExecutionRecord } from '@/core/rv32/execute';
 import type { Instruction } from '@/core/rv32/instructions';
 import { PIPELINE_STAGES, type PipelineTiming } from '@/core/rv32/pipeline';
 import type { CpuState } from '@/core/rv32/state';
-import { englishAttrs, hebrewAttrs, spoken } from '@/ui/hebrewText';
+import { spoken } from '@/ui/hebrewText';
 import { tip } from '@/ui/hoverTip';
 import {
   cellTip,
@@ -17,6 +17,7 @@ import {
 import { describeDecode, describeExecute, describeFetch } from '@/ui/rv32Explain';
 import type { PendingInstruction } from '@/ui/usePhaseStepping';
 import { useLanguage } from '@/ui/useLanguage';
+import { useLanguageAttrs } from '@/ui/useLanguageAttrs';
 import { useRv32Pipeline } from '@/ui/useRv32Pipeline';
 import { useScrollEnd } from '@/ui/useScrollEnd';
 import GlossaryText from './GlossaryText.vue';
@@ -50,12 +51,10 @@ const CELL_CLASSES: Record<PipelineCell['kind'], string> = {
 };
 
 const { forwarding } = useRv32Pipeline();
-const { messages, isHebrew } = useLanguage();
+const { messages } = useLanguage();
 const m = computed(() => messages.value.rv32Pipeline);
-/** A translated panel reads right to left; its chart and the English detail line stay left to right. */
-const frame = computed(() => hebrewAttrs(isHebrew.value));
-/** What stays English inside it: a stage, a register, a row's code, the Control button. */
-const english = computed(() => englishAttrs(isHebrew.value));
+/** Right to left for the panel; what stays English inside it (a stage, a register, a row's code, the Control button) left to right. */
+const { rtl: frame, ltr: english } = useLanguageAttrs();
 
 const grid = computed(() => pipelineGrid(props.timing, ROWS, m.value));
 useScrollEnd(useTemplateRef<HTMLElement>('chart'), () => grid.value.cycles.length);

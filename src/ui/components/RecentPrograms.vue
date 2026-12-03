@@ -4,7 +4,10 @@ import { History, X } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { architectureLabel } from '@/ui/architectures';
-import { linesText, RECENT_SHOWN, type RecentProgram } from '@/ui/recentPrograms';
+import { spoken } from '@/ui/hebrewText';
+import { lineCount, RECENT_SHOWN, type RecentProgram } from '@/ui/recentPrograms';
+import { useLanguage } from '@/ui/useLanguage';
+import { useLanguageAttrs } from '@/ui/useLanguageAttrs';
 import { useOpenProgram } from '@/ui/useOpenProgram';
 import { focusStage } from '@/ui/pageFocus';
 import { useTabs } from '@/ui/useTabs';
@@ -29,7 +32,15 @@ const emit = defineEmits<{
 
 const { recentPrograms } = useTabs();
 const { openRecent } = useOpenProgram();
+const { messages } = useLanguage();
+const m = computed(() => messages.value.startPage);
+/** The list reads right to left in Hebrew, and so do its tooltips, portals; a program's name is its own. */
+const { rtl, auto } = useLanguageAttrs();
 const listed = computed(() => recentPrograms.value.slice(0, props.limit));
+
+const linesOf = (entry: RecentProgram): string => m.value.lines(lineCount(entry));
+const summaryOf = (entry: RecentProgram): string =>
+  m.value.recent.summary(architectureLabel(entry.architecture), linesOf(entry));
 
 /** The row pressed goes with its list: the focus goes on to what it opened, if nothing took it. */
 function open(entry: RecentProgram): void {
@@ -43,24 +54,24 @@ function open(entry: RecentProgram): void {
 
 <!-- The programs worked on before that are not open now, the latest first. -->
 <template>
-  <section v-if="listed.length > 0" aria-label="Recent programs">
+  <section v-if="listed.length > 0" v-bind="rtl" :aria-label="spoken(m.recent.name)">
     <!-- The list's X heads the column of the rows' own, also in a finger's larger buttons. -->
-    <div class="flex items-center justify-between gap-2 pr-1 pointer-coarse:pr-0">
-      <h3 class="sheet-heading px-2">Recent</h3>
+    <div class="flex items-center justify-between gap-2 pe-1 pointer-coarse:pe-0">
+      <h3 class="sheet-heading px-2">{{ m.recent.heading }}</h3>
       <PageTooltip>
         <TooltipTrigger as-child>
           <Button
             variant="ghost"
             size="icon-sm"
             class="text-muted-foreground pointer-coarse:size-11"
-            :class="inset ? '' : 'pointer-coarse:-mr-1.5'"
-            aria-label="Clear the recent programs"
+            :class="inset ? '' : 'pointer-coarse:-me-1.5'"
+            :aria-label="spoken(m.recent.clear)"
             @click="emit('clear', undefined)"
           >
             <X />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>Clear the recent programs</TooltipContent>
+        <TooltipContent v-bind="rtl">{{ m.recent.clear }}</TooltipContent>
       </PageTooltip>
     </div>
     <ul>
@@ -71,15 +82,16 @@ function open(entry: RecentProgram): void {
       <li v-for="entry in listed" :key="entry.id" class="group/recent relative">
         <button
           type="button"
-          class="w-full pr-9 group-hover/recent:bg-muted group-hover/recent:text-foreground pointer-coarse:pr-11"
+          class="w-full pe-9 group-hover/recent:bg-muted group-hover/recent:text-foreground pointer-coarse:pe-11"
           :class="rowClass"
+          :aria-label="spoken(`${entry.name} ${summaryOf(entry)}`)"
           data-recent-row
           @click="open(entry)"
         >
           <History aria-hidden="true" />
-          <span class="min-w-0 truncate">{{ entry.name }}</span>
-          <span class="ml-auto shrink-0 pl-2 text-xs text-muted-foreground">
-            {{ architectureLabel(entry.architecture) }} · {{ linesText(entry) }}
+          <span class="min-w-0 truncate" v-bind="auto">{{ entry.name }}</span>
+          <span class="ms-auto shrink-0 ps-2 text-xs text-muted-foreground">
+            {{ summaryOf(entry) }}
           </span>
         </button>
         <PageTooltip>
@@ -87,15 +99,19 @@ function open(entry: RecentProgram): void {
             <Button
               variant="ghost"
               size="icon-sm"
-              class="absolute inset-y-0 right-1 my-auto text-muted-foreground opacity-0 group-hover/recent:opacity-100 group-has-focus-visible/recent:opacity-100 hover:bg-background dark:hover:bg-background pointer-coarse:size-11 pointer-coarse:opacity-100 calm:transition-none"
-              :class="inset ? 'pointer-coarse:right-0' : 'pointer-coarse:-right-1.5'"
-              :aria-label="`Remove ${entry.name}, ${architectureLabel(entry.architecture)}, ${linesText(entry)}, from the recent programs`"
+              class="absolute inset-y-0 end-1 my-auto text-muted-foreground opacity-0 group-hover/recent:opacity-100 group-has-focus-visible/recent:opacity-100 hover:bg-background dark:hover:bg-background pointer-coarse:size-11 pointer-coarse:opacity-100 calm:transition-none"
+              :class="inset ? 'pointer-coarse:end-0' : 'pointer-coarse:-end-1.5'"
+              :aria-label="
+                spoken(
+                  m.recent.remove(entry.name, architectureLabel(entry.architecture), linesOf(entry))
+                )
+              "
               @click="emit('clear', entry)"
             >
               <X />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Remove from the list</TooltipContent>
+          <TooltipContent v-bind="rtl">{{ m.recent.removeTip }}</TooltipContent>
         </PageTooltip>
       </li>
     </ul>
