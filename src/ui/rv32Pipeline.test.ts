@@ -231,7 +231,7 @@ describe('in Hebrew', () => {
   it('has the Latin of a text isolated and the single forms of a count', () => {
     expect(pipelineSummary(timing([li(T0, 1)]), H)).toContain('הוראה אחת');
     expect(H.stages.EX).toBe(`חישוב ב-${A}ALU${B}; כאן מוכרעת הסתעפות`);
-    expect(predictorLabel('two-bit', H)).toBe('שתי סיביות');
+    expect(predictorLabel('two-bit', H)).toBe('כמו ברוב הפעמים');
   });
 
   it('gives a tip with no marks and the forwarded text in code', () => {
