@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { glossaryGroups } from '@/ui/glossaryView';
 import { useGlossary } from '@/ui/useGlossary';
 
-const { open, termId, origin } = useGlossary();
+const { open, termId, origin, popoverId } = useGlossary();
 
 const query = ref('');
 const groups = computed(() => glossaryGroups(query.value));
@@ -37,15 +37,22 @@ function placeFocus(event: Event): void {
   }
 }
 
+function popoverTrigger(): HTMLElement | null {
+  if (!popoverId.value) return null;
+  return document.querySelector<HTMLElement>(`[aria-controls="${CSS.escape(popoverId.value)}"]`);
+}
+
 /**
- * Back to the word that opened it if it is still there (a popover's may be gone with it), else
- * to the button that opens the glossary, as what opened it may be gone (the palette, a sheet).
+ * Back to the word that opened it if it is still there, else to the button of the popover it
+ * stood in, else to the button that opens the glossary, as what opened it may be gone (the
+ * palette, a sheet).
  */
 function returnFocus(event: Event): void {
   const back = origin.value?.isConnected
     ? origin.value
-    : document.querySelector<HTMLElement>('[data-glossary-opener]');
+    : (popoverTrigger() ?? document.querySelector<HTMLElement>('[data-glossary-opener]'));
   origin.value = null;
+  popoverId.value = null;
   if (!back) return;
   event.preventDefault();
   back.focus();

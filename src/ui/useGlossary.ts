@@ -10,12 +10,15 @@ export const useGlossary = createGlobalState(() => {
   const termId = ref<string | null>(null);
   /** What opened it from a text, which the focus goes back to when it closes. */
   const origin = ref<HTMLElement | null>(null);
+  /** The id of the popover that word stood in, whose button the focus goes back to if the popover closed. */
+  const popoverId = ref<string | null>(null);
 
   /** Opens at a term; an id the glossary does not have is ignored. */
   function openAt(id: string, from: HTMLElement | null = null): void {
     if (!termById(id)) return;
     termId.value = id;
     origin.value = from;
+    popoverId.value = from?.closest('[role="dialog"][id]')?.id ?? null;
     lazy.open.value = true;
   }
 
@@ -23,8 +26,9 @@ export const useGlossary = createGlobalState(() => {
   function openTop(): void {
     termId.value = null;
     origin.value = null;
+    popoverId.value = null;
     lazy.open.value = true;
   }
 
-  return { ...lazy, termId, origin, openAt, openTop };
+  return { ...lazy, termId, origin, popoverId, openAt, openTop };
 });

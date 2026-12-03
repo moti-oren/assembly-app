@@ -33,6 +33,18 @@ describe('useGlossary', () => {
     expect(glossary.open.value).toBe(false);
   });
 
+  it('records the popover a word stood in, and none for a word outside one', () => {
+    const glossary = useGlossary();
+    const inside = { closest: () => ({ id: 'popover-1' }) } as unknown as HTMLElement;
+    const outside = { closest: () => null } as unknown as HTMLElement;
+    glossary.openAt('stall', inside);
+    expect(glossary.popoverId.value).toBe('popover-1');
+    glossary.openAt('stall', outside);
+    expect(glossary.popoverId.value).toBeNull();
+    glossary.openAt('stall');
+    expect(glossary.popoverId.value).toBeNull();
+  });
+
   it('opens at the top once a term was opened', () => {
     const glossary = useGlossary();
     glossary.openAt('stall');
