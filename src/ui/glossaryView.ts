@@ -1,24 +1,68 @@
 import { GLOSSARY, GLOSSARY_AREAS, type GlossaryTerm } from './glossary';
+import type { GlossaryAreaId, GlossaryHeTerm } from './glossaryTypes';
+import type { Messages } from './messages';
+
+/** A term as the dialog shows it; it only binds these. */
+export interface GlossaryEntry {
+  id: string;
+  /** The name to show: the Hebrew word in Hebrew, the English term otherwise. */
+  name: string;
+  /** The English term shown beside a Hebrew word; null when the name is the English term. */
+  english: string | null;
+  /** The line of other names, ready to show; null when there are none. */
+  also: string | null;
+  text: string;
+}
 
 export interface GlossaryGroup {
-  id: string;
+  id: GlossaryAreaId;
   name: string;
-  terms: readonly GlossaryTerm[];
+  terms: readonly GlossaryEntry[];
 }
 
-function matches(term: GlossaryTerm, needle: string): boolean {
-  return [term.term, ...(term.forms ?? []), term.text].some((each) =>
-    each.toLowerCase().includes(needle)
-  );
+type GlossaryMessages = Messages['glossary'];
+type HebrewTable = Readonly<Record<string, GlossaryHeTerm>>;
+
+function entryOf(
+  term: GlossaryTerm,
+  m: GlossaryMessages,
+  hebrew: HebrewTable | null
+): GlossaryEntry {
+  const he = hebrew?.[term.id];
+  if (!he) return { id: term.id, name: term.term, english: null, also: null, text: term.text };
+  const label = he.he === null ? m.inHebrew : m.alsoCalled;
+  return {
+    id: term.id,
+    name: he.he ?? term.term,
+    english: he.he === null ? null : term.term,
+    also: he.also ? `${label}: ${he.also}` : null,
+    text: he.text
+  };
 }
 
-/** The terms the query finds, by area in the order of the glossary; an area with none is left out. */
-export function glossaryGroups(query: string): GlossaryGroup[] {
+function matches(term: GlossaryTerm, needle: string, he: GlossaryHeTerm | undefined): boolean {
+  const words = [term.term, ...(term.forms ?? []), he?.text ?? term.text];
+  if (he) words.push(...(he.he ? [he.he] : []), ...(he.also ? [he.also] : []));
+  return words.some((each) => each.toLowerCase().includes(needle));
+}
+
+/**
+ * The terms the query finds, by area in the order of the glossary; an area with none is left out.
+ * In Hebrew the search reads the Hebrew word, the English term and its forms, the other names and
+ * the Hebrew text; in English, the term, its forms and the text.
+ */
+export function glossaryGroups(
+  query: string,
+  m: GlossaryMessages,
+  hebrew: HebrewTable | null
+): GlossaryGroup[] {
   const needle = query.trim().toLowerCase();
-  const found = needle ? GLOSSARY.filter((each) => matches(each, needle)) : GLOSSARY;
-  return GLOSSARY_AREAS.map(({ id, name }) => ({
+  const found = needle
+    ? GLOSSARY.filter((each) => matches(each, needle, hebrew?.[each.id]))
+    : GLOSSARY;
+  return GLOSSARY_AREAS.map(({ id }) => ({
     id,
-    name,
-    terms: found.filter((each) => each.area === id)
+    name: m.areas[id],
+    terms: found.filter((each) => each.area === id).map((each) => entryOf(each, m, hebrew))
   })).filter((group) => group.terms.length > 0);
 }
