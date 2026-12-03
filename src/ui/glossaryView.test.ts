@@ -1,39 +1,111 @@
 import { describe, expect, it } from 'vitest';
 import { GLOSSARY, GLOSSARY_AREAS } from './glossary';
+import { GLOSSARY_HE } from './glossaryHe';
 import { glossaryGroups } from './glossaryView';
+import { MESSAGES } from './messages';
+
+const en = MESSAGES.en.glossary;
+const he = MESSAGES.he.glossary;
+
+function ids(query: string, hebrew: typeof GLOSSARY_HE | null = null): string[] {
+  const m = hebrew ? he : en;
+  return glossaryGroups(query, m, hebrew).flatMap((each) => each.terms.map((term) => term.id));
+}
+
+function entry(id: string) {
+  const found = glossaryGroups('', he, GLOSSARY_HE)
+    .flatMap((each) => each.terms)
+    .find((each) => each.id === id);
+  if (!found) throw new Error(id);
+  return found;
+}
 
 describe('glossaryGroups', () => {
   it('returns everything for an empty query, by area in order', () => {
-    const groups = glossaryGroups('');
+    const groups = glossaryGroups('', en, null);
     expect(groups.map((each) => each.id)).toEqual(GLOSSARY_AREAS.map((each) => each.id));
     expect(groups.flatMap((each) => each.terms)).toHaveLength(GLOSSARY.length);
-    expect(glossaryGroups('   ')).toEqual(groups);
+    expect(glossaryGroups('   ', en, null)).toEqual(groups);
+  });
+
+  it('shows an English term as its own name, with nothing beside it', () => {
+    const cpu = glossaryGroups('', en, null)
+      .flatMap((each) => each.terms)
+      .find((each) => each.id === 'cpu');
+    expect(cpu).toEqual({
+      id: 'cpu',
+      name: 'CPU',
+      english: null,
+      also: null,
+      text: GLOSSARY.find((each) => each.id === 'cpu')?.text
+    });
   });
 
   it('finds a term by its name, in any case', () => {
-    const found = glossaryGroups('STALL').flatMap((each) => each.terms.map((term) => term.id));
-    expect(found).toContain('stall');
+    expect(ids('STALL')).toContain('stall');
   });
 
   it('finds a term by one of its forms', () => {
-    const found = glossaryGroups('flushed').flatMap((each) => each.terms.map((term) => term.id));
-    expect(found).toContain('flush');
+    expect(ids('flushed')).toContain('flush');
   });
 
   it('finds a term by its text', () => {
-    const found = glossaryGroups('assembly line').flatMap((each) =>
-      each.terms.map((term) => term.id)
-    );
-    expect(found).toContain('pipeline');
+    expect(ids('assembly line')).toContain('pipeline');
   });
 
   it('drops the areas with nothing found', () => {
-    const groups = glossaryGroups('barrel shifter');
+    const groups = glossaryGroups('barrel shifter', en, null);
     expect(groups.every((each) => each.terms.length > 0)).toBe(true);
     expect(groups.map((each) => each.id)).not.toContain('mos6502');
   });
 
   it('finds nothing for a query that matches nothing', () => {
-    expect(glossaryGroups('zzzqqq')).toEqual([]);
+    expect(glossaryGroups('zzzqqq', en, null)).toEqual([]);
+  });
+});
+
+describe('glossaryGroups in Hebrew', () => {
+  it('returns every term by area, with the Hebrew names of the areas', () => {
+    const groups = glossaryGroups('', he, GLOSSARY_HE);
+    expect(groups.map((each) => each.name)).toEqual(Object.values(he.areas));
+    expect(groups.flatMap((each) => each.terms)).toHaveLength(GLOSSARY.length);
+  });
+
+  it('finds a term by its Hebrew word', () => {
+    expect(ids('אוגר', GLOSSARY_HE)).toContain('register');
+  });
+
+  it('finds a term by its English term', () => {
+    expect(ids('pipeline', GLOSSARY_HE)).toContain('pipeline');
+  });
+
+  it('finds a term by another name', () => {
+    expect(ids('רגיסטר', GLOSSARY_HE)).toContain('register');
+  });
+
+  it('finds a term by a word of its Hebrew text', () => {
+    expect(ids('קו ייצור', GLOSSARY_HE)).toContain('pipeline');
+  });
+
+  it('does not search the English text', () => {
+    expect(ids('assembly line', GLOSSARY_HE)).not.toContain('pipeline');
+  });
+
+  it('shows a translated term with its English term beside it and its other names', () => {
+    expect(entry('register')).toMatchObject({
+      name: 'אוגר',
+      english: 'register',
+      also: 'נקרא גם: רגיסטר'
+    });
+    expect(entry('cpu')).toMatchObject({ name: 'מעבד', english: 'CPU', also: null });
+  });
+
+  it('shows a term that stays English as its own name, with the Hebrew as a line', () => {
+    expect(entry('opcode')).toMatchObject({
+      name: 'opcode',
+      english: null,
+      also: 'בעברית: קוד הפעולה'
+    });
+    expect(entry('mnemonic')).toMatchObject({ name: 'mnemonic', english: null, also: null });
   });
 });
