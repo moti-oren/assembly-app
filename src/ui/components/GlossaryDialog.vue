@@ -99,7 +99,7 @@ function returnFocus(event: Event): void {
 
       <div
         ref="list"
-        class="min-h-0 overflow-y-auto pb-4 outline-none md:pb-6"
+        class="glossary-list min-h-0 overflow-y-auto pb-4 outline-none md:pb-6"
         tabindex="-1"
         role="region"
         :aria-label="m.list"
