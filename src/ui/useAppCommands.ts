@@ -4,6 +4,7 @@ import type { PaletteCommand } from './paletteCommand';
 import { TOPIC_CHOICES } from './topics';
 import { useFeedback } from './useFeedback';
 import { useGlossary } from './useGlossary';
+import { useLanguage } from './useLanguage';
 import { usePreferences } from './usePreferences';
 import { useSettings } from './useSettings';
 import { useShownArchitecture } from './useShownArchitecture';
@@ -32,6 +33,7 @@ export function useAppCommands(): ComputedRef<PaletteCommand[]> {
   } = usePreferences();
   const settings = useSettings();
   const glossary = useGlossary();
+  const { isHebrew, setLanguage } = useLanguage();
   const tabs = useTabs();
   const architecture = useShownArchitecture();
   const tabCommands = useTabCommands();
@@ -161,6 +163,20 @@ export function useAppCommands(): ComputedRef<PaletteCommand[]> {
         settings.open.value = true;
       }
     },
+    // A command with no control, and only in a development build: the language is hidden until the
+    // whole interface is translated. A deployed build is switched with `?lang=he` in the address.
+    ...(import.meta.env.DEV
+      ? [
+          {
+            group: 'Preferences',
+            label: isHebrew.value
+              ? 'Switch the interface to English'
+              : 'Switch the interface to Hebrew',
+            keywords: 'language hebrew english translate',
+            run: () => setLanguage(isHebrew.value ? 'en' : 'he')
+          }
+        ]
+      : []),
     {
       group: 'Preferences',
       label: 'Open the glossary…',

@@ -89,7 +89,8 @@
 
 @theme inline {
   --font-sans:
-    'Inter', 'Sans Fallback Segoe', 'Sans Fallback Arial', ui-sans-serif, system-ui, sans-serif;
+    'Inter', 'Heebo', 'Sans Fallback Segoe', 'Sans Fallback Arial', ui-sans-serif, system-ui,
+    sans-serif;
   --font-mono:
     'JetBrains Mono', 'Mono Fallback Consolas', 'Mono Fallback Menlo', ui-monospace, monospace;
   --color-changed: var(--changed);
