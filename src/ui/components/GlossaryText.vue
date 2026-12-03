@@ -1,16 +1,24 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { termById } from '@/ui/glossary';
-import { markTerms } from '@/ui/glossaryText';
+import { markedParts, markTerms } from '@/ui/glossaryText';
+import { glossaryTip } from '@/ui/glossaryView';
 import { tip } from '@/ui/hoverTip';
 import { useGlossary } from '@/ui/useGlossary';
+import { useLanguage } from '@/ui/useLanguage';
 
 const props = defineProps<{
   /** One block of text: each of its terms is marked the first time it stands. */
   text: string;
+  /** The text's terms are only the ones marked by hand: in English it is not searched for terms. */
+  markedOnly?: boolean;
 }>();
 
-const parts = computed(() => markTerms(props.text));
+const { isHebrew, glossaryHe } = useLanguage();
+/** In Hebrew the terms are marked in the text by hand; in English they are found in it. */
+const parts = computed(() => {
+  if (isHebrew.value) return markedParts(props.text);
+  return props.markedOnly ? [{ text: props.text }] : markTerms(props.text);
+});
 const { openAt } = useGlossary();
 
 function open(id: string, event: MouseEvent): void {
@@ -30,7 +38,7 @@ function open(id: string, event: MouseEvent): void {
       type="button"
       class="glossary-mark"
       aria-haspopup="dialog"
-      v-bind="tip(termById(part.id)?.text)"
+      v-bind="tip(glossaryTip(part.id, glossaryHe))"
       @click="open(part.id, $event)"
     >
       {{ part.text }}

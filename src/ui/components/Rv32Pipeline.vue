@@ -5,17 +5,18 @@ import type { ExecutionRecord } from '@/core/rv32/execute';
 import type { Instruction } from '@/core/rv32/instructions';
 import { PIPELINE_STAGES, type PipelineTiming } from '@/core/rv32/pipeline';
 import type { CpuState } from '@/core/rv32/state';
+import { englishAttrs, hebrewAttrs, spoken } from '@/ui/hebrewText';
 import { tip } from '@/ui/hoverTip';
 import {
   cellTip,
   pipelineGrid,
   pipelineNotes,
   pipelineSummary,
-  STAGE_INFO,
   type PipelineCell
 } from '@/ui/rv32Pipeline';
 import { describeDecode, describeExecute, describeFetch } from '@/ui/rv32Explain';
 import type { PendingInstruction } from '@/ui/usePhaseStepping';
+import { useLanguage } from '@/ui/useLanguage';
 import { useRv32Pipeline } from '@/ui/useRv32Pipeline';
 import { useScrollEnd } from '@/ui/useScrollEnd';
 import GlossaryText from './GlossaryText.vue';
@@ -49,13 +50,19 @@ const CELL_CLASSES: Record<PipelineCell['kind'], string> = {
 };
 
 const { forwarding } = useRv32Pipeline();
+const { messages, isHebrew } = useLanguage();
+const m = computed(() => messages.value.rv32Pipeline);
+/** A translated panel reads right to left; its chart and the English detail line stay left to right. */
+const frame = computed(() => hebrewAttrs(isHebrew.value));
+/** What stays English inside it: a stage, a register, a row's code, the Control button. */
+const english = computed(() => englishAttrs(isHebrew.value));
 
-const grid = computed(() => pipelineGrid(props.timing, ROWS));
+const grid = computed(() => pipelineGrid(props.timing, ROWS, m.value));
 useScrollEnd(useTemplateRef<HTMLElement>('chart'), () => grid.value.cycles.length);
 const notes = computed(() =>
-  pipelineNotes(props.timing, grid.value.from, { forwarding: forwarding.value })
+  pipelineNotes(props.timing, grid.value.from, { forwarding: forwarding.value }, m.value)
 );
-const summary = computed(() => pipelineSummary(props.timing));
+const summary = computed(() => pipelineSummary(props.timing, m.value));
 
 /** What the line on show is doing, in the words the one-by-one view gives it. */
 const detail = computed(() => {
@@ -68,32 +75,28 @@ const detail = computed(() => {
 </script>
 
 <template>
-  <div>
+  <div v-bind="frame">
     <div class="flex min-h-6 flex-wrap items-center gap-x-3 gap-y-1.5">
       <span class="flex items-center gap-1">
-        <span class="text-sm font-medium">Pipeline</span>
-        <InfoTip label="About the pipeline">
+        <span class="text-sm font-medium">{{ m.title }}</span>
+        <InfoTip :label="spoken(m.about)" :dir="frame.dir" :lang="frame.lang">
           <p>
-            <GlossaryText
-              text="A pipelined CPU works on five instructions at once, each in a different stage. Step or run the program: every instruction shows up here, cycle by cycle, with the stalls and flushes the overlap costs."
-            />
+            <GlossaryText :text="m.intro" />
           </p>
           <p class="mt-2">
-            <GlossaryText
-              text="A branch decides in EX, two cycles after it was fetched. What is fetched behind it until then is a guess: a ✓ on its EX is a guess that was right, a ✗ one that flushed two instructions."
-            />
+            <GlossaryText :text="m.branchIntro" />
           </p>
           <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-2 gap-y-1">
             <template v-for="stage in PIPELINE_STAGES" :key="stage">
-              <dt class="stage-chip font-mono">{{ stage }}</dt>
-              <dd class="text-muted-foreground">{{ STAGE_INFO[stage] }}</dd>
+              <dt class="stage-chip font-mono" v-bind="english">{{ stage }}</dt>
+              <dd class="text-muted-foreground">{{ m.stages[stage] }}</dd>
             </template>
           </dl>
         </InfoTip>
       </span>
       <Rv32PipelineOptions />
-      <span class="ml-auto flex items-center gap-3">
-        <span v-if="controlUnavailable !== undefined" class="max-sm:hidden">
+      <span class="ms-auto flex items-center gap-3">
+        <span v-if="controlUnavailable !== undefined" class="max-sm:hidden" v-bind="english">
           <TopicLinkButton topic="control" :unavailable="controlUnavailable" />
         </span>
         <Rv32CycleToggle />
@@ -104,11 +107,11 @@ const detail = computed(() => {
       v-if="grid.rows.length === 0 && !detail"
       class="mt-2.5 text-code leading-5 text-muted-foreground max-sm:mt-1.5"
     >
-      Nothing has run yet.
+      {{ m.nothingYet }}
     </p>
     <template v-else-if="grid.rows.length > 0">
       <!-- The newest cycles are at the right: a narrow chart opens there, where it is going on. -->
-      <div ref="chart" class="mt-2 overflow-x-auto">
+      <div ref="chart" dir="ltr" class="mt-2 overflow-x-auto">
         <table class="border-separate border-spacing-0.5 font-mono text-2xs">
           <thead>
             <tr class="text-muted-foreground">
@@ -116,7 +119,7 @@ const detail = computed(() => {
                 scope="col"
                 class="sticky left-0 z-10 bg-card pr-2 text-left font-sans font-normal"
               >
-                Cycle
+                {{ m.cycleHeading }}
               </th>
               <th
                 v-for="cycle in grid.cycles"
@@ -135,16 +138,13 @@ const detail = computed(() => {
                 class="sticky left-0 z-10 max-w-48 truncate bg-card pr-2 text-left font-normal"
                 :class="row.flushed ? 'text-muted-foreground line-through' : 'text-foreground'"
               >
-                <span class="text-muted-foreground">{{ row.label }}</span>
-                {{ row.text }}
-                <span v-if="row.flushed" class="sr-only">(flushed)</span>
-                <span
-                  v-if="row.newest"
-                  class="text-pointer"
-                  v-bind="tip('The last instruction run')"
-                >
-                  ◂
-                </span>
+                <span class="text-muted-foreground" v-bind="row.labelIsCode ? english : {}">{{
+                  row.label
+                }}</span>
+                {{ ' ' }}
+                <span v-bind="row.textIsCode ? english : {}">{{ row.text }}</span>
+                <span v-if="row.flushed" class="sr-only">{{ spoken(m.flushedRow) }}</span>
+                <span v-if="row.newest" class="text-pointer" v-bind="tip(m.newestRow)"> ◂ </span>
               </th>
               <td
                 v-for="(cell, index) in row.cells"
@@ -157,15 +157,17 @@ const detail = computed(() => {
                   // Room for EX and its mark inside the ring a forwarded EX also gets.
                   { 'min-w-11': cell?.guess }
                 ]"
-                v-bind="tip(cellTip(cell))"
+                v-bind="tip(cellTip(cell, m))"
               >
-                {{ cell?.stage }}
+                <span v-if="cell" v-bind="english">{{ cell.stage }}</span>
                 <!-- Where a branch decides: whether its predictor had guessed it. -->
                 <template v-if="cell?.guess">
                   <span aria-hidden="true">{{ cell.guess === 'right' ? '✓' : '✗' }}</span>
-                  <span class="sr-only">(guessed {{ cell.guess }})</span>
+                  <span class="sr-only">{{
+                    spoken(cell.guess === 'right' ? m.guessedRight : m.guessedWrong)
+                  }}</span>
                 </template>
-                <span v-if="cell?.kind === 'stall'" class="sr-only">(waiting)</span>
+                <span v-if="cell?.kind === 'stall'" class="sr-only">{{ spoken(m.waiting) }}</span>
                 <!-- The line a forwarded result takes: down the column, into this EX. -->
                 <template v-for="link in cell?.forwarded" :key="link.text">
                   <span
@@ -174,7 +176,7 @@ const detail = computed(() => {
                     :style="{ '--rows': link.rows }"
                     aria-hidden="true"
                   />
-                  <span class="sr-only">({{ link.text }})</span>
+                  <span class="sr-only">({{ spoken(link.text) }})</span>
                 </template>
               </td>
             </tr>
@@ -183,7 +185,8 @@ const detail = computed(() => {
       </div>
       <p v-if="grid.forwards" class="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
         <span class="h-0.5 w-4 rounded-full bg-pointer" aria-hidden="true" />
-        Forwarded: a result handed straight to the EX below it, before it is written back.
+        <!-- English keeps its plain sentence: its "forwarded" is not a term to mark here. -->
+        <span><GlossaryText :text="m.legend" marked-only /></span>
       </p>
       <ul v-if="notes.length" class="mt-2 space-y-1 text-xs leading-4 text-muted-foreground">
         <li v-for="note in notes" :key="note"><GlossaryText :text="note" /></li>
@@ -196,6 +199,7 @@ const detail = computed(() => {
     <p
       v-if="detail"
       class="mt-2 text-code leading-5 text-muted-foreground"
+      v-bind="english"
       aria-live="polite"
       :aria-busy="running"
     >

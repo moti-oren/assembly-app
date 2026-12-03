@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue';
+import { spoken, textDirection, textLanguage } from '@/ui/hebrewText';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useHoverTip } from '@/ui/useHoverTip';
+import { useLanguage } from '@/ui/useLanguage';
 
 const content = useTemplateRef<HTMLElement>('content');
 const { open, anchor, text, dismiss } = useHoverTip(content);
+const { isHebrew } = useLanguage();
 </script>
 
 <!--
@@ -17,7 +20,9 @@ const { open, anchor, text, dismiss } = useHoverTip(content);
     <TooltipTrigger as-child :reference="anchor"><span hidden /></TooltipTrigger>
     <TooltipContent
       data-hover-tip
-      :aria-label="text"
+      :dir="textDirection(text)"
+      :lang="isHebrew ? textLanguage(text) : undefined"
+      :aria-label="spoken(text)"
       class="pointer-events-none"
       :collision-padding="8"
       hide-when-detached

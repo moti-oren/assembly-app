@@ -125,7 +125,7 @@
     z-index: -1;
     top: 2px;
     bottom: 2px;
-    left: 2px;
+    inset-inline-start: 2px;
     width: calc((100% - 4px) / var(--segments));
     border-radius: calc(var(--radius-lg) - 2px);
     background: var(--raised);
@@ -135,6 +135,10 @@
       0 0 0 1px var(--muted-foreground);
     translate: calc(var(--active) * 100%) 0;
     transition: translate 240ms var(--ease-out-soft);
+  }
+  /* The thumb starts at the start side: a group that reads right to left moves it the other way. */
+  .segmented:dir(rtl)::before {
+    translate: calc(var(--active) * -100%) 0;
   }
 
   /*

@@ -2,6 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { cutTip, shownTip, tip } from './hoverTip';
 
 describe('tip', () => {
+  it('draws the text as it is and speaks it without isolates', () => {
+    expect(tip('\u2066t0\u2069 הועבר')).toEqual({
+      'data-tip': '\u2066t0\u2069 הועבר',
+      'aria-description': 't0 הועבר'
+    });
+  });
+
   it('is said to a screen reader as well', () => {
     expect(tip('5 unsigned')).toEqual({
       'data-tip': '5 unsigned',
