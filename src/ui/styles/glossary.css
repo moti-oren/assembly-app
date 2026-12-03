@@ -22,6 +22,19 @@
     outline-offset: 1px;
   }
 
+  /* A finger needs more than a line of text: an invisible area around the word takes the press, out of the flow, so the lines stay and the ring hugs the word. */
+  @media (pointer: coarse) {
+    .glossary-mark {
+      position: relative;
+    }
+    .glossary-mark::after {
+      content: '';
+      position: absolute;
+      inset-block: -0.5rem;
+      inset-inline: -0.25rem;
+    }
+  }
+
   /* The term the glossary was opened at: shown by a line beside it, since colour is for reads and writes. */
   .glossary-term[data-target] {
     box-shadow: inset 2px 0 0 var(--foreground);
