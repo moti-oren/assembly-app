@@ -126,7 +126,6 @@ export function flatGridRows(
   writes: ReadonlyMap<number, ByteChange>
 ): GridRow<ShownByte>[] {
   return rows.map((row) => ({
-    key: row[0].address,
     heading: formatAddress({ ...format, prefix: '' }, row[0].address),
     cells: row.map((byte) => ({
       byte,
