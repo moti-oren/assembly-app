@@ -18,6 +18,27 @@ describe('isolate', () => {
     expect(isolate('13 מחזורים')).toBe(`${A}13${B} מחזורים`);
   });
 
+  it('sets a phrase joined by a space, hyphen or slash in one isolate', () => {
+    expect(isolate('branch predictor: החלק')).toBe(`${A}branch predictor${B}: החלק`);
+    expect(isolate('ב-RISC-V וב-6502 הוא PC')).toBe(
+      `ב-${A}RISC-V${B} וב-${A}6502${B} הוא ${A}PC${B}`
+    );
+    expect(isolate('Instruction Fetch, השלב הראשון')).toBe(
+      `${A}Instruction Fetch${B}, השלב הראשון`
+    );
+    expect(isolate('little-endian ו-I/O')).toBe(`${A}little-endian${B} ו-${A}I/O${B}`);
+  });
+
+  it('ends a run at a plus, a comma or a Hebrew letter, and never on a joiner', () => {
+    expect(isolate('4 למילוי ה-pipeline + 2 שאבדו')).toBe(
+      `${A}4${B} למילוי ה-${A}pipeline${B} + ${A}2${B} שאבדו`
+    );
+    expect(isolate('L0, L1 וכן הלאה')).toBe(`${A}L0${B}, ${A}L1${B} וכן הלאה`);
+    expect(isolate('MOV, addi או LDA')).toBe(`${A}MOV${B}, ${A}addi${B} או ${A}LDA${B}`);
+    expect(isolate('pipeline של')).toBe(`${A}pipeline${B} של`);
+    expect(isolate('1.86 מחזורים')).toBe(`${A}1.86${B} מחזורים`);
+  });
+
   it('leaves a text with no Hebrew letter as it is', () => {
     expect(isolate('Pipeline')).toBe('Pipeline');
     expect(isolate('t0 + 1')).toBe('t0 + 1');
