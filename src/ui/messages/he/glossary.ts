@@ -8,6 +8,7 @@ export const glossary: Messages['glossary'] = {
   list: 'מונחים',
   close: 'סגירה',
   noMatch: (query: string) => `אין מונח שמתאים לחיפוש “${query}”.`,
+  terms: (n: number) => (n === 1 ? 'מונח אחד' : `${n} מונחים`),
   alsoCalled: 'נקרא גם',
   inHebrew: 'בעברית',
   areas: {

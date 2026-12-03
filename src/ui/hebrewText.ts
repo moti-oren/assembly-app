@@ -3,13 +3,22 @@ const PDI = '\u2069';
 
 const HEBREW_LETTER = /[\u0590-\u05FF]/;
 
-/** An isolate already written, a mark's id (`[[id|`, which is read as it stands) or a Latin run. */
-const TOKEN = /\u2066[^\u2069]*\u2069|\[\[[^\]|]*\||[A-Za-z0-9]+(?:\.[0-9]+)*/g;
+const WORD = '[A-Za-z0-9]+(?:\\.[0-9]+)*';
 
 /**
- * A Hebrew text with every run of Latin letters and digits set in its own isolate, so that a word
- * such as `ALU` or `t0` keeps its order and does not pull the punctuation beside it into it. A text
- * with no Hebrew letter is left as it is, and so is a piece already isolated.
+ * An isolate already written, a mark's id (`[[id|`, which is read as it stands) or a Latin run:
+ * words and numbers joined by a single space, hyphen or slash, never ending on a joiner.
+ */
+const TOKEN = new RegExp(
+  `\\u2066[^\\u2069]*\\u2069|\\[\\[[^\\]|]*\\||${WORD}(?:[ /-]${WORD})*`,
+  'g'
+);
+
+/**
+ * A Hebrew text with every run of Latin words and digits set in its own isolate, so that a word
+ * such as `ALU` or `t0` keeps its order and does not pull the punctuation beside it into it, and a
+ * phrase such as `branch predictor` or `RISC-V` keeps its own order. A text with no Hebrew letter
+ * is left as it is, and so is a piece already isolated.
  */
 export function isolate(text: string): string {
   if (!HEBREW_LETTER.test(text)) return text;

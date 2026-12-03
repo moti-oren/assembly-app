@@ -6,6 +6,7 @@ export const glossary = {
   list: 'Terms',
   close: 'Close',
   noMatch: (query: string) => `No term matches “${query}”.`,
+  terms: (n: number) => (n === 1 ? '1 term' : `${n} terms`),
   alsoCalled: 'Also called',
   inHebrew: 'In Hebrew',
   areas: {
