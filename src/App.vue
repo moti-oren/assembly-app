@@ -33,9 +33,11 @@ import { useChallenges } from '@/ui/useChallenges';
 import { useComparison } from '@/ui/useComparison';
 import type { CpuSession } from '@/ui/useCpuSession';
 import { TIP_DELAY } from '@/ui/hoverTip';
+import { spoken } from '@/ui/hebrewText';
 import { sound } from '@/ui/soundEngine';
 import { useFeedback } from '@/ui/useFeedback';
 import { useKeyboardInset } from '@/ui/useKeyboardInset';
+import { useLanguageAttrs } from '@/ui/useLanguageAttrs';
 import { useLayoutMode } from '@/ui/useLayoutMode';
 import { challengesOf, useOpenProgram } from '@/ui/useOpenProgram';
 import { usePageLoad } from '@/ui/usePageLoad';
@@ -96,6 +98,7 @@ const shell = useShellParts();
 const { frame, view } = useShellFrame();
 const pageNews = usePageNews();
 const { drawerOpen } = workbenchView;
+const { rtl } = useLanguageAttrs();
 
 const { openSolution, openShared, openChallenge } = useOpenProgram();
 
@@ -179,7 +182,9 @@ watch([() => shown.value.id, pageTopic], () => {
     -->
     <div class="app-surface">
       <!-- `aria-live` rather than a role alone: an open dialog hides everything else of the page. -->
-      <p class="sr-only" aria-live="polite" data-page-news>{{ pageNews }}</p>
+      <p class="sr-only" aria-live="polite" data-page-news :lang="rtl.lang">
+        {{ spoken(pageNews) }}
+      </p>
       <HeaderShell
         v-model:menu-open="shell.menuOpen.value"
         :badge="frame.badge"
@@ -190,13 +195,14 @@ watch([() => shown.value.id, pageTopic], () => {
           <!-- On a tablet the sidebar is a drawer over the stage; this opens and closes it. -->
           <Button
             v-if="mode === 'tablet'"
+            v-bind="rtl"
             variant="outline"
             size="sm"
             class="pointer-coarse:h-11"
             :class="drawerOpen ? 'border-foreground/60 bg-muted text-foreground' : ''"
             :aria-pressed="drawerOpen"
             data-drawer-toggle
-            :aria-label="frame.drawer.label"
+            :aria-label="spoken(frame.drawer.label)"
             @click="drawerOpen = !drawerOpen"
           >
             <PanelLeft />

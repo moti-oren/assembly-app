@@ -1,5 +1,6 @@
 import { computed } from 'vue';
 import { shellFrame } from './shellFrame';
+import { useLanguage } from './useLanguage';
 import { useShownArchitecture } from './useShownArchitecture';
 import { useTopic } from './useTopic';
 import { useTopicView } from './useTopicView';
@@ -11,11 +12,12 @@ import { useWorkbenchView } from './useWorkbenchView';
  */
 export function useShellFrame() {
   const { page: topic } = useTopic();
+  const { messages } = useLanguage();
   const architecture = useShownArchitecture();
   const cpuView = useWorkbenchView().view;
   const topicView = useTopicView().view;
 
-  const frame = computed(() => shellFrame(topic.value, architecture.value));
+  const frame = computed(() => shellFrame(topic.value, architecture.value, messages.value));
 
   const view = computed<string>({
     get: () => (topic.value === 'cpu' ? cpuView.value : topicView.value),

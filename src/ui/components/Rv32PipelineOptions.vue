@@ -7,16 +7,17 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select';
-import { hebrewAttrs, spoken } from '@/ui/hebrewText';
+import { spoken } from '@/ui/hebrewText';
 import { isPredictor, predictorLabel, PREDICTOR_OPTIONS } from '@/ui/rv32Pipeline';
 import { useLanguage } from '@/ui/useLanguage';
+import { useLanguageAttrs } from '@/ui/useLanguageAttrs';
 import { useRv32Pipeline } from '@/ui/useRv32Pipeline';
 
 const { forwarding, predictor } = useRv32Pipeline();
-const { messages, isHebrew } = useLanguage();
+const { messages } = useLanguage();
 const m = computed(() => messages.value.rv32Pipeline);
 /** The menu's list is a portal: it gets the direction and language the panel has. */
-const attrs = computed(() => hebrewAttrs(isHebrew.value));
+const { rtl: attrs } = useLanguageAttrs();
 
 /** The select hands back whatever value its item had; only a known predictor gets through. */
 function setPredictor(value: unknown): void {

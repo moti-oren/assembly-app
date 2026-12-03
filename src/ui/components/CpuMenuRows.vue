@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { Columns3, Puzzle, Share2 } from '@lucide/vue';
 import { useChallenges } from '@/ui/useChallenges';
 import { useComparison } from '@/ui/useComparison';
+import { useLanguage } from '@/ui/useLanguage';
 import { useShare } from '@/ui/useShare';
 
 defineProps<{
@@ -10,6 +12,9 @@ defineProps<{
 }>();
 /** The header's menu, which closes first: each row opens a dialog of its own. */
 const menuOpen = defineModel<boolean>('menuOpen', { required: true });
+
+const { messages } = useLanguage();
+const m = computed(() => messages.value.header);
 
 const dialogs = {
   share: useShare().open,
@@ -32,15 +37,15 @@ function openFromMenu(dialog: keyof typeof dialogs): void {
     @click="openFromMenu('share')"
   >
     <Share2 aria-hidden="true" />
-    Share this program
-    <span v-if="programLength === 0" class="ml-auto text-xs">The program is empty</span>
+    {{ m.share }}
+    <span v-if="programLength === 0" class="ms-auto text-xs">{{ m.shareEmpty }}</span>
   </button>
   <button type="button" class="sheet-row" @click="openFromMenu('compare')">
     <Columns3 aria-hidden="true" />
-    Compare the CPUs
+    {{ m.compare }}
   </button>
   <button type="button" class="sheet-row" @click="openFromMenu('challenges')">
     <Puzzle aria-hidden="true" />
-    Challenges
+    {{ m.challenges }}
   </button>
 </template>

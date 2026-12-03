@@ -1,16 +1,23 @@
 <script setup lang="ts">
-import { nextTick, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, useTemplateRef, watch } from 'vue';
 import { Plus, X } from '@lucide/vue';
 import { architectureLabel } from '@/ui/architectures';
+import { spoken } from '@/ui/hebrewText';
 import { focusShownTab } from '@/ui/pageFocus';
 import { RECENT_LIMIT, type RecentProgram } from '@/ui/recentPrograms';
 import { useClearRecent } from '@/ui/useClearRecent';
+import { useLanguage } from '@/ui/useLanguage';
+import { useLanguageAttrs } from '@/ui/useLanguageAttrs';
 import { useTabs } from '@/ui/useTabs';
 import { useTopic } from '@/ui/useTopic';
 import BottomSheet from './BottomSheet.vue';
 import RecentPrograms from './RecentPrograms.vue';
 
 const open = defineModel<boolean>('open', { required: true });
+
+const { messages } = useLanguage();
+const m = computed(() => messages.value.tabs);
+const { rtl, ltr, auto } = useLanguageAttrs();
 
 const { tabs, activeId, onStart, show, close } = useTabs();
 const { topic } = useTopic();
@@ -74,8 +81,9 @@ function go(id: string | null): void {
 <template>
   <BottomSheet
     v-model:open="open"
-    title="Tabs"
-    description="The open tabs, a new one, and the programs worked on before"
+    :title="m.sheet.title"
+    :description="spoken(m.sheet.description)"
+    translated
     @close-auto-focus="onCloseAutoFocus"
   >
     <div
@@ -83,24 +91,29 @@ function go(id: string | null): void {
       class="scroll-fade -mx-2.5 -mt-1 flex min-h-0 flex-col gap-2 px-2.5 pt-1"
       data-sheet-scroll
     >
-      <ul v-if="tabs.length > 0" aria-label="Open tabs">
+      <ul v-if="tabs.length > 0" :aria-label="spoken(m.sheet.open)">
         <li v-for="(tab, index) in tabs" :key="tab.id" class="flex items-center">
           <button
             type="button"
+            v-bind="rtl"
             class="sheet-row min-w-0"
             :class="{ 'font-semibold': tab.id === activeId }"
             :aria-current="tab.id === activeId ? 'page' : undefined"
             @click="go(tab.id)"
           >
-            <span class="min-w-0 truncate">{{ tab.name.value }}</span>
-            <span class="ml-auto shrink-0 pl-2 text-xs font-normal text-muted-foreground">
+            <span v-bind="auto" class="min-w-0 truncate">{{ tab.name.value }}</span>
+            <span
+              v-bind="ltr"
+              class="ms-auto shrink-0 ps-2 text-xs font-normal text-muted-foreground"
+            >
               {{ architectureLabel(tab.architecture) }}
             </span>
           </button>
           <button
             type="button"
+            v-bind="rtl"
             class="sheet-row w-11 shrink-0 justify-center"
-            :aria-label="`Close ${tab.name.value}`"
+            :aria-label="spoken(m.item.close(tab.name.value))"
             data-close-tab
             @click="closeTab(tab.id, index)"
           >
@@ -108,9 +121,9 @@ function go(id: string | null): void {
           </button>
         </li>
       </ul>
-      <button v-if="!onStart" type="button" class="sheet-row" @click="go(null)">
+      <button v-if="!onStart" v-bind="rtl" type="button" class="sheet-row" @click="go(null)">
         <Plus aria-hidden="true" />
-        New tab
+        {{ m.newTab }}
       </button>
       <RecentPrograms
         row-class="sheet-row"

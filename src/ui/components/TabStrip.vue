@@ -1,17 +1,26 @@
 <script setup lang="ts">
-import { nextTick, ref, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { useResizeObserver } from '@vueuse/core';
 import { Plus } from '@lucide/vue';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { architectureLabel } from '@/ui/architectures';
+import { spoken } from '@/ui/hebrewText';
 import { vContextMenu } from '@/ui/contextMenu';
 import { movedTo, tabKeyAction } from '@/ui/tabKeys';
 import { focusShownTab } from '@/ui/pageFocus';
+import { tabSaid } from '@/ui/pageNews';
 import { useTabMenus } from '@/ui/useTabMenus';
+import { useLanguage } from '@/ui/useLanguage';
+import { useLanguageAttrs } from '@/ui/useLanguageAttrs';
 import { useTabs } from '@/ui/useTabs';
 import TabItem from './TabItem.vue';
 
 const { tabs, activeId, onStart, renamingId, show, close, rename, leaveStart } = useTabs();
+
+const { messages } = useLanguage();
+const m = computed(() => messages.value.tabs);
+
+const { rtl } = useLanguageAttrs();
 
 const { tabMenu, stripMenu } = useTabMenus();
 
@@ -73,9 +82,7 @@ const said = ref('');
 watch(activeId, (id) => {
   void nextTick(showActive);
   const tab = tabs.value.find((each) => each.id === id);
-  said.value = tab
-    ? `${tab.name.value}, ${architectureLabel(tab.architecture)}, is on show`
-    : 'New tab is on show';
+  said.value = tabSaid(tab && { name: tab.name.value, architecture: tab.architecture }, m.value);
 });
 </script>
 
@@ -84,7 +91,7 @@ watch(activeId, (id) => {
   The sidebar beside it belongs to the tab on show too, and names it in its Program panel.
 -->
 <template>
-  <nav v-context-menu="stripMenu" class="tab-strip" aria-label="Open tabs">
+  <nav v-context-menu="stripMenu" class="tab-strip" :aria-label="spoken(m.strip.name)">
     <p class="sr-only" role="status">{{ said }}</p>
     <ul ref="list" class="tab-list" @keydown="onKeydown" @wheel.passive="onWheel">
       <TabItem
@@ -104,7 +111,7 @@ watch(activeId, (id) => {
       <!-- The start page while there are tabs to go back to. -->
       <TabItem
         v-if="onStart"
-        name="New tab"
+        :name="m.newTab"
         :cpu="null"
         active
         stop
@@ -114,11 +121,11 @@ watch(activeId, (id) => {
     </ul>
     <Tooltip>
       <TooltipTrigger as-child>
-        <button type="button" class="tab-new" aria-label="New tab" @click="show(null)">
+        <button type="button" class="tab-new" :aria-label="spoken(m.newTab)" @click="show(null)">
           <Plus aria-hidden="true" />
         </button>
       </TooltipTrigger>
-      <TooltipContent>New tab</TooltipContent>
+      <TooltipContent v-bind="rtl">{{ m.newTab }}</TooltipContent>
     </Tooltip>
   </nav>
 </template>

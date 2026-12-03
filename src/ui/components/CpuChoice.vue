@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick } from 'vue';
+import { computed, nextTick } from 'vue';
 import { ChevronDown, Cpu } from '@lucide/vue';
 import {
   DropdownMenu,
@@ -10,7 +10,10 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import { ARCHITECTURE_CHOICES, architectureLabel } from '@/ui/architectures';
+import { spoken } from '@/ui/hebrewText';
 import { focusCpuChoice, focusOncePageShown } from '@/ui/pageFocus';
+import { useLanguage } from '@/ui/useLanguage';
+import { useLanguageAttrs } from '@/ui/useLanguageAttrs';
 import { useShownArchitecture } from '@/ui/useShownArchitecture';
 import { useTabs } from '@/ui/useTabs';
 
@@ -19,6 +22,10 @@ withDefaults(defineProps<{ rowClass?: string }>(), { rowClass: 'start-row' });
 
 const architecture = useShownArchitecture();
 const { chooseCpu } = useTabs();
+const { messages } = useLanguage();
+const m = computed(() => messages.value.startPage.cpuChoice);
+/** The row and the menu, a portal, read right to left in Hebrew; a CPU's name stays English. */
+const { rtl, ltr } = useLanguageAttrs();
 
 /**
  * The CPU picked, chosen once the menu has closed: another CPU is another page, and a menu taken
@@ -44,27 +51,33 @@ function onCloseAutoFocus(event: Event): void {
   empty program), so that the others are out of sight the rest of the time.
 -->
 <template>
-  <DropdownMenu :modal="false">
+  <DropdownMenu :modal="false" :dir="rtl.dir">
     <DropdownMenuTrigger as-child>
       <button
         type="button"
+        v-bind="rtl"
         class="w-full"
         :class="rowClass"
-        :aria-label="`CPU: ${architectureLabel(architecture)}. Change the CPU`"
+        :aria-label="spoken(m.label(architectureLabel(architecture)))"
         data-cpu-choice
       >
         <Cpu aria-hidden="true" />
-        <span>CPU: {{ architectureLabel(architecture) }}</span>
-        <ChevronDown class="ml-auto text-muted-foreground" aria-hidden="true" />
+        <span>{{ m.row(architectureLabel(architecture)) }}</span>
+        <ChevronDown class="ms-auto text-muted-foreground" aria-hidden="true" />
       </button>
     </DropdownMenuTrigger>
-    <DropdownMenuContent align="start" class="w-48" @close-auto-focus="onCloseAutoFocus">
+    <DropdownMenuContent
+      v-bind="rtl"
+      align="start"
+      class="w-48"
+      @close-auto-focus="onCloseAutoFocus"
+    >
       <DropdownMenuLabel class="text-xs font-normal text-muted-foreground">
-        New tabs open with it
+        {{ m.newTabs }}
       </DropdownMenuLabel>
       <DropdownMenuRadioGroup
         :model-value="architecture"
-        aria-label="CPU: new tabs open with it"
+        :aria-label="spoken(m.group)"
         @update:model-value="pick"
       >
         <DropdownMenuRadioItem
@@ -73,7 +86,7 @@ function onCloseAutoFocus(event: Event): void {
           :value="choice.id"
           class="pointer-coarse:min-h-11"
         >
-          {{ choice.label }}
+          <span v-bind="ltr">{{ choice.label }}</span>
         </DropdownMenuRadioItem>
       </DropdownMenuRadioGroup>
     </DropdownMenuContent>

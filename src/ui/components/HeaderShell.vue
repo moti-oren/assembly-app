@@ -11,10 +11,13 @@ import {
 } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/ui/kbd';
+import { spoken } from '@/ui/hebrewText';
 import { isApple } from '@/ui/platform';
 import { TOPIC_CHOICES, type TopicId } from '@/ui/topics';
 import { useFeedback } from '@/ui/useFeedback';
 import { useGlossary } from '@/ui/useGlossary';
+import { useLanguage } from '@/ui/useLanguage';
+import { useLanguageAttrs } from '@/ui/useLanguageAttrs';
 import { useLayoutMode } from '@/ui/useLayoutMode';
 import { useSettings } from '@/ui/useSettings';
 import { useTabs } from '@/ui/useTabs';
@@ -33,6 +36,9 @@ defineEmits<{ commands: [] }>();
 const menuOpen = defineModel<boolean>('menuOpen', { default: false });
 
 const mode = useLayoutMode();
+const { messages } = useLanguage();
+const m = computed(() => messages.value.header);
+const { rtl, ltr } = useLanguageAttrs();
 /**
  * Below a desktop the bar has no room for every button beside the topics and the topic's own
  * switch: the commands become an icon, and the rest goes into one menu.
@@ -44,6 +50,13 @@ const glossary = useGlossary();
 const settings = useSettings();
 const { tabs } = useTabs();
 const tabsOpen = ref(false);
+/** The words of the tabs row of the menu, said as they are shown. */
+const tabsTitle = computed(() => messages.value.tabs.sheet.title);
+const tabsNote = computed(() =>
+  tabs.value.length > 0 ? m.value.tabsOpen(tabs.value.length) : m.value.tabsNone
+);
+/** There is no activity bar below a desktop: the topics other than the one on show are in the menu. */
+const otherTopics = computed(() => TOPIC_CHOICES.filter((each) => each.id !== topic.value));
 
 /** The palette opens with Cmd+K on Apple keyboards, Ctrl+K elsewhere. */
 const shortcut = isApple ? '⌘K' : 'Ctrl K';
@@ -97,7 +110,9 @@ function settingsFromMenu(): void {
         <div class="die-mark grid shrink-0" aria-hidden="true" data-splash-target="header">
           {{ badge }}
         </div>
-        <h1 class="truncate text-sm font-semibold tracking-tight max-lg:sr-only">CPU Playground</h1>
+        <h1 class="truncate text-sm font-semibold tracking-tight max-lg:sr-only" v-bind="ltr">
+          CPU Playground
+        </h1>
       </div>
       <slot name="lead" />
 
@@ -108,17 +123,18 @@ function settingsFromMenu(): void {
         <Button
           :variant="compact ? 'ghost' : 'outline'"
           :size="compact ? 'icon-sm' : 'sm'"
+          v-bind="rtl"
           class="md:text-muted-foreground pointer-coarse:h-11 pointer-coarse:min-w-11"
           :class="compact ? 'mr-1 max-sm:mr-0' : 'ml-1'"
-          aria-label="Commands"
+          :aria-label="spoken(m.commands)"
           aria-keyshortcuts="Control+K Meta+K"
           @click="$emit('commands')"
         >
           <Search />
           <template v-if="!compact">
-            Commands
+            {{ m.commands }}
             <!-- A screen worked by touch has no keyboard to press it on. -->
-            <Kbd class="touch:hidden">{{ shortcut }}</Kbd>
+            <Kbd class="touch:hidden" v-bind="ltr">{{ shortcut }}</Kbd>
           </template>
         </Button>
 
@@ -131,7 +147,7 @@ function settingsFromMenu(): void {
             variant="ghost"
             size="icon-sm"
             class="pointer-coarse:size-11"
-            :aria-label="menuLabel"
+            :aria-label="spoken(menuLabel)"
             aria-haspopup="dialog"
             :aria-expanded="menuOpen"
             data-feedback-opener
@@ -143,7 +159,12 @@ function settingsFromMenu(): void {
           >
             <Ellipsis aria-hidden="true" />
           </Button>
-          <BottomSheet v-model:open="menuOpen" title="Menu" :description="menuLabel">
+          <BottomSheet
+            v-model:open="menuOpen"
+            translated
+            :title="m.menu"
+            :description="spoken(menuLabel)"
+          >
             <div>
               <!-- A phone has no strip of tabs: they are a sheet of their own. -->
               <button
@@ -151,28 +172,26 @@ function settingsFromMenu(): void {
                 type="button"
                 class="sheet-row"
                 aria-haspopup="dialog"
+                :aria-label="spoken(`${tabsTitle} ${tabsNote}`)"
                 @click="tabsFromMenu"
               >
                 <PanelsTopLeft aria-hidden="true" />
-                Tabs
-                <span class="text-muted-foreground">{{
-                  tabs.length > 0 ? `· ${tabs.length} open` : '· new and recent'
-                }}</span>
+                {{ tabsTitle }}
+                <span class="text-muted-foreground">{{ tabsNote }}</span>
               </button>
-              <!-- There is no activity bar below a desktop: the topics are here. -->
               <button
-                v-for="choice in TOPIC_CHOICES.filter((each) => each.id !== topic)"
+                v-for="choice in otherTopics"
                 :key="choice.id"
                 type="button"
                 class="sheet-row"
                 @click="goTo(choice.id)"
               >
                 <ArrowRightLeft aria-hidden="true" />
-                Go to {{ choice.label }}
+                {{ m.goTo(messages.topics.of[choice.id].label) }}
                 <!-- The long name says more than the tab's word, except for the CPU's own. -->
-                <span v-if="choice.id !== 'cpu'" class="text-muted-foreground"
-                  >· {{ choice.name }}</span
-                >
+                <span v-if="choice.id !== 'cpu'" class="text-muted-foreground">{{
+                  m.topicName(messages.topics.of[choice.id].name)
+                }}</span>
               </button>
               <slot name="menu-actions" />
               <button
@@ -182,15 +201,15 @@ function settingsFromMenu(): void {
                 @click="feedbackFromMenu"
               >
                 <MessageSquare aria-hidden="true" />
-                Send feedback
+                {{ messages.topics.sendFeedback }}
               </button>
               <button type="button" class="sheet-row" @click="glossaryFromMenu">
                 <BookA aria-hidden="true" />
-                Glossary
+                {{ messages.topics.glossary }}
               </button>
               <button type="button" class="sheet-row" @click="settingsFromMenu">
                 <Settings aria-hidden="true" />
-                Settings
+                {{ messages.topics.settings }}
               </button>
             </div>
             <slot name="menu" />

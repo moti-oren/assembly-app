@@ -152,10 +152,9 @@ export function offered(
   return closed.filter((entry, at) => closed.findIndex((other) => sameWork(other, entry)) === at);
 }
 
-/** How long a program is, in words: `4 lines`. */
-export function linesText({ program }: RecentProgram): string {
-  const lines = (JSON.parse(program) as unknown[]).length;
-  return lines === 1 ? '1 line' : `${lines} lines`;
+/** How many lines a program has. */
+export function lineCount({ program }: RecentProgram): number {
+  return (JSON.parse(program) as unknown[]).length;
 }
 
 /** The programs an older version kept, one for each architecture, with its challenge. */

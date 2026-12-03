@@ -83,7 +83,7 @@
     padding-inline: 0.625rem;
     color: var(--muted-foreground);
     font-size: 0.875rem;
-    text-align: left;
+    text-align: start;
     outline: none;
   }
   .start-row svg {
@@ -345,7 +345,7 @@
     min-height: 2.75rem;
     border-radius: var(--radius-md);
     padding: 0.375rem 0.5rem;
-    text-align: left;
+    text-align: start;
     outline: none;
   }
   .sheet-row > svg {
@@ -369,7 +369,7 @@
     flex: none;
     width: 2.25rem;
     height: 1.25rem;
-    margin-left: auto;
+    margin-inline-start: auto;
     border-radius: 1rem;
     background: var(--muted);
     box-shadow: inset 0 0 0 1px var(--wire);
