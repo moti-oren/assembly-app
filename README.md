@@ -732,7 +732,7 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
   a build without it load nothing.
 - Your programs and settings stay in the browser's local storage. A share link holds its program
   in the address's fragment, which is not sent to the server or to Umami. The fonts are loaded from
-  Google Fonts.
+  Google Fonts; the Hebrew letters (Heebo) only when the page is opened in Hebrew.
 
 ---
 
@@ -1402,6 +1402,6 @@ npm run verify:6502 # check the 6502 core against py65
 - הספירה פועלת רק בבניית production שמציינת אתר (`VITE_UMAMI_WEBSITE_ID` ב-`.env.production`,
   עם `VITE_UMAMI_DOMAINS` לשמות המארחים שנספרים). `npm run dev` ובנייה בלעדיו אינם טוענים דבר.
 - התוכניות וההגדרות שלך נשארות באחסון המקומי של הדפדפן. קישור שיתוף מחזיק את התוכנית שלו בחלק
-  ה-`#` של הכתובת, שאינו נשלח לשרת או ל-Umami. הגופנים נטענים מ-Google Fonts.
+  ה-`#` של הכתובת, שאינו נשלח לשרת או ל-Umami. הגופנים נטענים מ-Google Fonts; האותיות העבריות (Heebo) רק כשהדף נפתח בעברית.
 
 </div>
