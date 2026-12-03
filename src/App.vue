@@ -41,6 +41,7 @@ import { challengesOf, useOpenProgram } from '@/ui/useOpenProgram';
 import { usePageLoad } from '@/ui/usePageLoad';
 import { usePageNews } from '@/ui/usePageNews';
 import { useShownArchitecture } from '@/ui/useShownArchitecture';
+import { useGlossary } from '@/ui/useGlossary';
 import { useSettings } from '@/ui/useSettings';
 import { useSidebarLayout } from '@/ui/useSidebarLayout';
 import { useWorkbenchView } from '@/ui/useWorkbenchView';
@@ -71,6 +72,7 @@ const TopicPage = page(() => import('@/ui/components/TopicPage.vue'));
 const ChallengesDialog = defineAsyncComponent(() => import('@/ui/components/ChallengesDialog.vue'));
 const CompareDialog = defineAsyncComponent(() => import('@/ui/components/CompareDialog.vue'));
 const FeedbackDialog = defineAsyncComponent(() => import('@/ui/components/FeedbackDialog.vue'));
+const GlossaryDialog = defineAsyncComponent(() => import('@/ui/components/GlossaryDialog.vue'));
 const SettingsDialog = defineAsyncComponent(() => import('@/ui/components/SettingsDialog.vue'));
 const ShareDialog = defineAsyncComponent(() => import('@/ui/components/ShareDialog.vue'));
 
@@ -87,6 +89,7 @@ const workbenchView = useWorkbenchView();
 const sidebar = useSidebarLayout();
 const { wanted: feedbackWanted } = useFeedback();
 const { wanted: settingsWanted } = useSettings();
+const { wanted: glossaryWanted } = useGlossary();
 const { wanted: shareWanted } = useShare();
 const mode = useLayoutMode();
 const shell = useShellParts();
@@ -251,6 +254,7 @@ watch([() => shown.value.id, pageTopic], () => {
     />
     <CompareDialog v-if="comparisonWanted" v-model:open="comparisonOpen" @load="loadSolution" />
     <FeedbackDialog v-if="feedbackWanted" />
+    <GlossaryDialog v-if="glossaryWanted" />
     <SettingsDialog v-if="settingsWanted" />
     <ShareDialog
       v-if="shareWanted"

@@ -13,6 +13,7 @@
 @import './styles/numbers.css';
 @import './styles/control.css';
 @import './styles/splash.css';
+@import './styles/glossary.css';
 
 @custom-variant dark (&:is(.dark *));
 /*

@@ -1,0 +1,33 @@
+/* A word of a text that the glossary explains, and the term the glossary opens at. */
+
+@layer components {
+  /* A button that reads as its text, marked by a dotted underline: it is no colour of its own. */
+  .glossary-mark {
+    display: inline;
+    border-radius: var(--radius-sm);
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    text-decoration: underline dotted;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  .glossary-mark:hover {
+    text-decoration-style: solid;
+  }
+  .glossary-mark:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+
+  /* The term the glossary was opened at: shown by a line beside it, since colour is for reads and writes. */
+  .glossary-term[data-target] {
+    box-shadow: inset 2px 0 0 var(--foreground);
+  }
+  .glossary-term:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
