@@ -74,7 +74,7 @@ const toggles = computed(() => [
 <template>
   <div
     class="toggle-group"
-    :class="stacked ? 'grid w-full grid-cols-2' : { 'flex w-full': named }"
+    :class="stacked ? 'grid w-full grid-cols-2' : { 'flex w-full flex-wrap': named }"
     role="group"
     :aria-label="spoken(m.group)"
   >
