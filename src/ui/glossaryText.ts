@@ -92,3 +92,34 @@ export function markTerms(text: string): GlossaryPart[] {
   if (at < text.length) parts.push({ text: text.slice(at) });
   return parts;
 }
+
+const MARK = /\[\[([^\][|]+)\|([^\][]+)\]\]/g;
+
+/**
+ * Cuts a text in which the terms are marked by hand, `[[id|words]]`, into plain parts and the
+ * words of terms, as `markTerms` does for a text in which they are found: a term already marked in
+ * the text stands as its plain words, and a mark that is not well formed stays as written.
+ */
+export function markedParts(text: string): GlossaryPart[] {
+  const parts: GlossaryPart[] = [];
+  const seen = new Set<string>();
+  const plain = (value: string) => {
+    if (!value) return;
+    const last = parts.at(-1);
+    if (last && !last.id) last.text += value;
+    else parts.push({ text: value });
+  };
+  let at = 0;
+  for (const match of text.matchAll(MARK)) {
+    plain(text.slice(at, match.index));
+    const [whole, id, words] = match;
+    if (seen.has(id)) plain(words);
+    else {
+      seen.add(id);
+      parts.push({ text: words, id });
+    }
+    at = match.index + whole.length;
+  }
+  plain(text.slice(at));
+  return parts;
+}

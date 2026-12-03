@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { markTerms } from './glossaryText';
+import { markedParts, markTerms } from './glossaryText';
 
 /** The ids marked in a text, in order. */
 function ids(text: string): (string | undefined)[] {
@@ -88,5 +88,31 @@ describe('markTerms', () => {
   it('never marks inside a backtick span', () => {
     expect(ids('Run `stall` here')).toEqual([]);
     expect(ids('`a stall` then a stall')).toEqual(['stall']);
+  });
+});
+
+describe('markedParts', () => {
+  it('cuts a text at its marks', () => {
+    expect(markedParts('א [[stall|stall]] ב [[flush|flush]].')).toEqual([
+      { text: 'א ' },
+      { text: 'stall', id: 'stall' },
+      { text: ' ב ' },
+      { text: 'flush', id: 'flush' },
+      { text: '.' }
+    ]);
+  });
+
+  it('keeps the words of a term marked a second time as plain text', () => {
+    expect(markedParts('[[stall|a]] ו-[[stall|b]] ג')).toEqual([
+      { text: 'a', id: 'stall' },
+      { text: ' ו-b ג' }
+    ]);
+  });
+
+  it('leaves a malformed mark as written', () => {
+    expect(markedParts('א [[stall|b ו-[[ג]] [[|x]]')).toEqual([
+      { text: 'א [[stall|b ו-[[ג]] [[|x]]' }
+    ]);
+    expect(markedParts('')).toEqual([]);
   });
 });

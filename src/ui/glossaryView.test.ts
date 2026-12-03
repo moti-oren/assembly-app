@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { GLOSSARY, GLOSSARY_AREAS } from './glossary';
 import { GLOSSARY_HE } from './glossaryHe';
-import { glossaryGroups } from './glossaryView';
-import { MESSAGES } from './messages';
+import { isolate } from './hebrewText';
+import { glossaryGroups, glossaryTip } from './glossaryView';
+import { ENGLISH } from './messages';
+import { he as HEBREW } from './messages/he';
 
-const en = MESSAGES.en.glossary;
-const he = MESSAGES.he.glossary;
+const en = ENGLISH.glossary;
+const he = HEBREW.glossary;
 
 function ids(query: string, hebrew: typeof GLOSSARY_HE | null = null): string[] {
   const m = hebrew ? he : en;
@@ -107,5 +109,28 @@ describe('glossaryGroups in Hebrew', () => {
       also: 'בעברית: קוד הפעולה'
     });
     expect(entry('mnemonic')).toMatchObject({ name: 'mnemonic', english: null, also: null });
+  });
+});
+
+describe('glossaryTip', () => {
+  it('is the English text in English', () => {
+    expect(glossaryTip('stall', null)).toBe(GLOSSARY.find((each) => each.id === 'stall')?.text);
+  });
+
+  it('leads a translated term with its English name', () => {
+    expect(glossaryTip('branch', GLOSSARY_HE)).toBe(isolate(`branch: ${GLOSSARY_HE.branch.text}`));
+  });
+
+  it('leads a term that stays English with its Hebrew name, or has the text alone', () => {
+    const withAlso = GLOSSARY_HE.stall;
+    expect(withAlso.he).toBeNull();
+    expect(glossaryTip('stall', GLOSSARY_HE)).toBe(isolate(`${withAlso.also}: ${withAlso.text}`));
+    const bare = Object.entries(GLOSSARY_HE).find(([, each]) => each.he === null && !each.also);
+    if (bare) expect(glossaryTip(bare[0], GLOSSARY_HE)).toBe(isolate(bare[1].text));
+  });
+
+  it('is undefined for an id that is not a term', () => {
+    expect(glossaryTip('nope', GLOSSARY_HE)).toBeUndefined();
+    expect(glossaryTip('nope', null)).toBeUndefined();
   });
 });

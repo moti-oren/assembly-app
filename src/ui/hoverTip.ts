@@ -3,16 +3,17 @@
  * than a tooltip of its own: for a value, a cell or a text, which there are many of. It stands in
  * the element's `data-tip`, as a native tooltip's would in its `title`.
  */
+import { spoken } from './hebrewText';
 
 /** How long the pointer rests before any tooltip opens. */
 export const TIP_DELAY = 250;
 
-/** The tip of an element, said to a screen reader too, as a `title` would be. */
+/** The tip of an element, said to a screen reader too, as a `title` would be (without isolates). */
 export function tip(text: string | null | undefined): {
   'data-tip'?: string;
   'aria-description'?: string;
 } {
-  return text ? { 'data-tip': text, 'aria-description': text } : {};
+  return text ? { 'data-tip': text, 'aria-description': spoken(text) } : {};
 }
 
 /** The whole of a text its element may cut short: shown only while it is cut. */

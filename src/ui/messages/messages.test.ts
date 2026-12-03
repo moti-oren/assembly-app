@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { MESSAGES } from '.';
+import { ENGLISH } from '.';
+import { he } from './he';
+
+const MESSAGES = { en: ENGLISH, he };
 
 type Tree = { [key: string]: Tree | string | ((...args: string[]) => string) };
 

@@ -12,19 +12,16 @@ import {
   DialogTitle
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { GLOSSARY_HE } from '@/ui/glossaryHe';
 import { glossaryGroups } from '@/ui/glossaryView';
 import { useGlossary } from '@/ui/useGlossary';
 import { useLanguage } from '@/ui/useLanguage';
 
 const { open, termId, origin, popoverId } = useGlossary();
-const { messages, isHebrew } = useLanguage();
+const { messages, isHebrew, glossaryHe } = useLanguage();
 const m = computed(() => messages.value.glossary);
 
 const query = ref('');
-const groups = computed(() =>
-  glossaryGroups(query.value, m.value, isHebrew.value ? GLOSSARY_HE : null)
-);
+const groups = computed(() => glossaryGroups(query.value, m.value, glossaryHe.value));
 const list = useTemplateRef<HTMLElement>('list');
 /** A screen worked by touch: a search field in focus would raise the keyboard over the list. */
 const touchOnly = useMediaQuery('(hover: none) and (pointer: coarse)');

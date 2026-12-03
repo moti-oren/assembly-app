@@ -6,6 +6,9 @@ import { Button } from '@/components/ui/button';
 defineProps<{
   /** What the explanation is about, for the button's accessible name. */
   label: string;
+  /** The direction and language of the explanation: the popover is a portal and inherits neither. */
+  dir?: 'ltr' | 'rtl';
+  lang?: string;
 }>();
 </script>
 
@@ -32,6 +35,8 @@ defineProps<{
         align="start"
         :side-offset="6"
         :collision-padding="16"
+        :dir="dir"
+        :lang="lang"
         class="z-50 w-80 max-w-[calc(100vw-2rem)] rounded-lg border bg-popover p-3 text-xs leading-relaxed text-popover-foreground shadow-md outline-hidden data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0"
       >
         <slot />

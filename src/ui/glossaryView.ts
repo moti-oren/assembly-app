@@ -1,5 +1,6 @@
-import { GLOSSARY, GLOSSARY_AREAS, type GlossaryTerm } from './glossary';
+import { GLOSSARY, GLOSSARY_AREAS, termById, type GlossaryTerm } from './glossary';
 import type { GlossaryAreaId, GlossaryHeTerm } from './glossaryTypes';
+import { isolate } from './hebrewText';
 import type { Messages } from './messages';
 
 /** A term as the dialog shows it; it only binds these. */
@@ -65,4 +66,18 @@ export function glossaryGroups(
     name: m.areas[id],
     terms: found.filter((each) => each.area === id).map((each) => entryOf(each, m, hebrew))
   })).filter((group) => group.terms.length > 0);
+}
+
+/**
+ * What a marked term says when pointed at. In English its text; in Hebrew its Hebrew text, led by
+ * the English term of a translated one or by the Hebrew name of one that stays English. Undefined
+ * for an id that is not a term.
+ */
+export function glossaryTip(id: string, hebrew: HebrewTable | null): string | undefined {
+  const term = termById(id);
+  if (!term) return undefined;
+  const he = hebrew?.[id];
+  if (!he) return term.text;
+  const lead = he.he === null ? he.also : term.term;
+  return isolate(lead ? `${lead}: ${he.text}` : he.text);
 }

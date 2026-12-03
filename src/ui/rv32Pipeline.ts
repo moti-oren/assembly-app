@@ -7,36 +7,22 @@ import type {
   PipelineStage,
   PipelineTiming
 } from '@/core/rv32/pipeline';
+import type { Messages } from './messages';
 
-/** What each stage does, for the legend. */
-export const STAGE_INFO: Record<PipelineStage, string> = {
-  IF: 'fetch the instruction',
-  ID: 'decode it and read its registers',
-  EX: 'compute in the ALU; branches decide',
-  MEM: 'load or store',
-  WB: 'write the result to a register'
-};
+/** The panel's texts in the language on show. */
+export type PipelineMessages = Messages['rv32Pipeline'];
 
-/** The branch predictors, as the chart's menu and the settings name them. */
-export const PREDICTOR_OPTIONS: readonly { value: PredictorKind; label: string }[] = [
-  { value: 'not-taken', label: 'Not taken' },
-  { value: 'taken', label: 'Taken' },
-  { value: 'one-bit', label: '1 bit' },
-  { value: 'two-bit', label: '2 bits' }
+/** The branch predictors the chart's menu offers; their names and sentences are the messages'. */
+export const PREDICTOR_OPTIONS: readonly { value: PredictorKind }[] = [
+  { value: 'not-taken' },
+  { value: 'taken' },
+  { value: 'one-bit' },
+  { value: 'two-bit' }
 ];
 
-/** What each one guesses, in a sentence. */
-export const PREDICTOR_INFO: Record<PredictorKind, string> = {
-  'not-taken': 'Every branch is guessed not taken: the CPU keeps fetching the next lines.',
-  taken: 'Every branch is guessed taken: the CPU fetches from its target.',
-  'one-bit': 'A branch is guessed to do what it did the last time it ran.',
-  'two-bit':
-    'A branch is guessed to do what it mostly did: once the guess is sure, one wrong guess does not change it.'
-};
-
 /** A predictor's name, as the chart's menu shows the one chosen. */
-export function predictorLabel(kind: PredictorKind): string {
-  return PREDICTOR_OPTIONS.find((option) => option.value === kind)?.label ?? kind;
+export function predictorLabel(kind: PredictorKind, m: PipelineMessages): string {
+  return m.predictors[kind].label;
 }
 
 /** Only a predictor the chart knows gets through from its menu. */
@@ -64,10 +50,10 @@ export interface PipelineCell {
 }
 
 /** What a cell says when pointed at: the results it took, and how its branch was guessed. */
-export function cellTip(cell: PipelineCell | null): string | undefined {
+export function cellTip(cell: PipelineCell | null, m: PipelineMessages): string | undefined {
   if (!cell) return undefined;
   const parts = (cell.forwarded ?? []).map((link) => link.text);
-  if (cell.guess) parts.push(`the branch was guessed ${cell.guess}`);
+  if (cell.guess) parts.push(m.guessTip[cell.guess]);
   return parts.length > 0 ? parts.join('; ') : undefined;
 }
 
@@ -84,6 +70,9 @@ export interface PipelineGridRow {
   key: number;
   label: string;
   text: string;
+  /** Whether the label and the text are the program's own code, not a word of the panel's. */
+  labelIsCode: boolean;
+  textIsCode: boolean;
   flushed: boolean;
   /** The instruction that ran last. */
   newest: boolean;
@@ -102,16 +91,20 @@ export interface PipelineGrid {
 }
 
 /** A row's line; one run from the builder came from no line, as the history says. */
-function labelOf(row: PipelineRow): string {
+function labelOf(row: PipelineRow, m: PipelineMessages): string {
   if (row.line !== null) return formatLabel(row.line);
-  return row.step === null ? '' : 'direct';
+  return row.step === null ? '' : m.direct;
 }
 
 /**
  * The last `size` rows, as a grid with a column per cycle. A window that would open on rows a
  * jump flushed reaches back to the jump, so they are not shown without what struck them out.
  */
-export function pipelineGrid(timing: PipelineTiming, size: number): PipelineGrid {
+export function pipelineGrid(
+  timing: PipelineTiming,
+  size: number,
+  m: PipelineMessages
+): PipelineGrid {
   let start = Math.max(0, timing.rows.length - size);
   while (start > 0 && timing.rows[start].flushedBy !== null) start--;
   const shown = timing.rows.slice(start);
@@ -130,14 +123,16 @@ export function pipelineGrid(timing: PipelineTiming, size: number): PipelineGrid
     }
     return {
       key: start + index,
-      label: labelOf(row),
-      text: row.text || 'past the end',
+      label: labelOf(row, m),
+      text: row.text || m.pastEnd,
+      labelIsCode: row.line !== null,
+      textIsCode: row.text !== '',
       flushed,
       newest: row.step === newest,
       cells
     };
   });
-  const forwards = markForwards(timing, shown, start, rows);
+  const forwards = markForwards(timing, shown, start, rows, m);
   return { from: start, cycles, rows, forwards };
 }
 
@@ -149,7 +144,8 @@ function markForwards(
   timing: PipelineTiming,
   shown: readonly PipelineRow[],
   start: number,
-  rows: PipelineGridRow[]
+  rows: PipelineGridRow[],
+  m: PipelineMessages
 ): boolean {
   let any = false;
   shown.forEach((row, index) => {
@@ -163,7 +159,7 @@ function markForwards(
       if (source) source.source = true;
       return {
         rows: source ? index - above : 0,
-        text: `${formatRegister(register)} forwarded from ${named(timing.rows[producer])}, in ${from}`
+        text: m.forwarded(formatRegister(register), named(timing.rows[producer], m), from)
       };
     });
     any = true;
@@ -171,11 +167,8 @@ function markForwards(
   return any;
 }
 
-const plural = (count: number, word: string) =>
-  `${count} ${word}${count === 1 ? '' : word.endsWith('ch') ? 'es' : 's'}`;
-
-function named(row: PipelineRow): string {
-  const label = labelOf(row);
+function named(row: PipelineRow, m: PipelineMessages): string {
+  const label = labelOf(row, m);
   return label ? `${label} (${row.text})` : row.text;
 }
 
@@ -183,59 +176,54 @@ function named(row: PipelineRow): string {
 export function pipelineNotes(
   timing: PipelineTiming,
   from: number,
-  { forwarding }: Pick<PipelineOptions, 'forwarding'>
+  { forwarding }: Pick<PipelineOptions, 'forwarding'>,
+  m: PipelineMessages
 ): string[] {
   const notes: string[] = [];
   timing.rows.slice(from).forEach((row) => {
     if (row.hazard) {
       const { register, producer, load, cycles } = row.hazard;
-      const source = timing.rows[producer];
+      const source = named(timing.rows[producer], m);
       // Without forwarding a load waits for WB like everything else, not only for MEM.
-      const why =
-        load && forwarding
-          ? `the load on ${named(source)} has it only after MEM`
-          : `forwarding is off, so ${named(source)} must write it back first`;
-      notes.push(
-        `${named(row)} waits ${plural(cycles, 'cycle')} in ID for ${formatRegister(register)}: ${why}.`
-      );
+      const why = load && forwarding ? m.notes.waitLoad(source) : m.notes.waitOff(source);
+      notes.push(m.notes.wait(named(row, m), cycles, formatRegister(register), why));
     }
-    const flush = flushNote(row);
+    const flush = flushNote(row, m);
     if (flush) notes.push(flush);
   });
   // Two rows can come to the same sentence: it is said once.
   return [...new Set(notes)];
 }
 
-const did = (taken: boolean) => (taken ? 'taken' : 'not taken');
-
 /** What a jump or a branch cost, or what a branch guessed taken saved; nothing for the rest. */
-function flushNote(row: PipelineRow): string | null {
+function flushNote(row: PipelineRow, m: PipelineMessages): string | null {
   const { prediction, flushes } = row;
-  if (!prediction) {
-    if (!flushes) return null;
-    return `${named(row)} changes PC in EX: the two instructions fetched behind it are flushed.`;
+  const name = named(row, m);
+  if (!prediction) return flushes ? m.notes.jump(name) : null;
+  if (flushes) return m.notes.wrongGuess(name, prediction.guess, prediction.taken);
+  return prediction.taken ? m.notes.rightGuess(name) : null;
+}
+
+/** The last row that was not flushed, found from the end without copying the rows. */
+function lastKept(rows: readonly PipelineRow[]): PipelineRow | undefined {
+  for (let index = rows.length - 1; index >= 0; index--) {
+    if (rows[index].flushedBy === null) return rows[index];
   }
-  if (flushes) {
-    return `${named(row)} was guessed ${did(prediction.guess)} and is ${did(prediction.taken)}: the two instructions fetched behind it are flushed.`;
-  }
-  if (!prediction.taken) return null;
-  return `${named(row)} was guessed taken, and is: its target was fetched behind it, and nothing is flushed.`;
+  return undefined;
 }
 
 /** Where the cycles went: one per instruction, four to fill the pipeline, and the rest lost. */
-export function pipelineSummary(timing: PipelineTiming): string | null {
+export function pipelineSummary(timing: PipelineTiming, m: PipelineMessages): string | null {
   const { instructions, cycles, stallCycles, flushCycles, branches, mispredicted } = timing;
   if (instructions === 0) return null;
-  const parts = [plural(instructions, 'instruction'), '4 to fill the pipeline'];
-  if (stallCycles > 0) parts.push(`${stallCycles} stalled`);
-  if (flushCycles > 0) parts.push(`${flushCycles} lost to flushes`);
+  const s = m.summary;
+  const parts = [s.instructions(instructions), s.fill];
+  if (stallCycles > 0) parts.push(s.stalled(stallCycles));
+  if (flushCycles > 0) parts.push(s.flushes(flushCycles));
   const cpi = (cycles / instructions).toFixed(2);
-  const guessed =
-    branches > 0
-      ? ` · ${branches - mispredicted} of ${plural(branches, 'branch')} guessed right`
-      : '';
+  const guessed = branches > 0 ? s.guessed(branches - mispredicted, branches) : '';
   // A jump or a wrong guess at the very end costs nothing yet: no instruction waits behind it.
-  const last = [...timing.rows].reverse().find((row) => row.flushedBy === null);
-  const pending = last?.flushes ? ' · +2 more for the next instruction, if there were one' : '';
-  return `${plural(cycles, 'cycle')} = ${parts.join(' + ')} · ${cpi} cycles per instruction${guessed}${pending}`;
+  const last = lastKept(timing.rows);
+  const pending = last?.flushes ? s.pending : '';
+  return s.line(s.cycles(cycles), parts.join(' + '), cpi, guessed, pending);
 }
