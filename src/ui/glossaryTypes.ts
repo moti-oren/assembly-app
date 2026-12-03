@@ -15,3 +15,12 @@ export interface GlossaryTerm {
   /** Other spellings that count as the same term in a text. */
   forms?: readonly string[];
 }
+
+/** What the Hebrew glossary says of one term, keyed by its id. */
+export interface GlossaryHeTerm {
+  /** The Hebrew word; null for a term that stays English in Hebrew. */
+  he: string | null;
+  /** Other names, as one string. */
+  also?: string;
+  text: string;
+}
