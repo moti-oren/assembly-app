@@ -24,7 +24,7 @@ function open(id: string, event: MouseEvent): void {
   of the element that holds the text, not an element of its own.
 -->
 <template>
-  <template v-for="(part, index) in parts" :key="index">
+  <template v-for="(part, index) in parts" :key="part.id ?? `text-${index}`">
     <button
       v-if="part.id"
       type="button"
