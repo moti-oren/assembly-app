@@ -46,4 +46,30 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+
+  /* A category's heading row, which folds it: the chevron points down while it is open. */
+  .glossary-fold {
+    outline: none;
+  }
+  .glossary-fold:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--ring);
+  }
+  .glossary-fold > svg {
+    transition: rotate var(--motion-quick) ease-out;
+  }
+  [dir='rtl'] .glossary-fold > svg {
+    rotate: 180deg;
+  }
+  .glossary-fold[aria-expanded='true'] > svg {
+    rotate: 90deg;
+  }
+  :root[data-motion='reduced'] .glossary-fold > svg {
+    transition: none;
+  }
+}
+
+/* The glossary is one opaque surface, so a stuck heading is the colour of the list under it; outside the layer to win over the glass of every floating layer. */
+[data-slot='dialog-content'].glossary-dialog {
+  background: var(--popover);
+  backdrop-filter: none;
 }

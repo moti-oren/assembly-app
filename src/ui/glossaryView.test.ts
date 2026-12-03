@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { GLOSSARY, GLOSSARY_AREAS } from './glossary';
 import { GLOSSARY_HE } from './glossaryHe';
 import { isolate } from './hebrewText';
-import { glossaryGroups, glossaryTip } from './glossaryView';
+import {
+  foldedAfterPress,
+  glossaryGroups,
+  glossaryTip,
+  isSearching,
+  openAreas,
+  unfoldedFor
+} from './glossaryView';
+import type { GlossaryAreaId } from './glossaryTypes';
 import { ENGLISH } from './messages';
 import { he as HEBREW } from './messages/he';
 
@@ -132,5 +140,64 @@ describe('glossaryTip', () => {
   it('is undefined for an id that is not a term', () => {
     expect(glossaryTip('nope', GLOSSARY_HE)).toBeUndefined();
     expect(glossaryTip('nope', null)).toBeUndefined();
+  });
+});
+
+describe('openAreas', () => {
+  const groups = glossaryGroups('', en, null);
+  const folded = new Set<GlossaryAreaId>(['general', 'rv32']);
+
+  it('lists every area but the folded ones when nothing is searched', () => {
+    const open = openAreas(groups, '', folded);
+    expect(open.has('general')).toBe(false);
+    expect(open.has('rv32')).toBe(false);
+    expect(open.has('x86')).toBe(true);
+  });
+
+  it('opens a folded area that has a match while a query is typed', () => {
+    const found = glossaryGroups('pipeline', en, null);
+    expect(openAreas(found, 'pipeline', new Set(found.map((each) => each.id)))).toEqual(
+      new Set(found.map((each) => each.id))
+    );
+  });
+
+  it('folds again once the query is cleared', () => {
+    expect(openAreas(groups, '  ', folded).has('general')).toBe(false);
+  });
+});
+
+describe('isSearching', () => {
+  it('is false for an empty or blank query', () => {
+    expect(isSearching('')).toBe(false);
+    expect(isSearching('  ')).toBe(false);
+    expect(isSearching('a')).toBe(true);
+  });
+});
+
+describe('foldedAfterPress', () => {
+  const folded = new Set<GlossaryAreaId>(['general']);
+
+  it('folds and unfolds an area when nothing is searched', () => {
+    expect(foldedAfterPress(folded, 'rv32', '').has('rv32')).toBe(true);
+    expect(foldedAfterPress(folded, 'general', ' ').has('general')).toBe(false);
+  });
+
+  it('leaves the folds as they were while the search holds a query', () => {
+    expect(foldedAfterPress(folded, 'rv32', 'pipe')).toBe(folded);
+    expect(foldedAfterPress(folded, 'general', 'pipe')).toBe(folded);
+  });
+});
+
+describe('unfoldedFor', () => {
+  it('opens the area of the term it is opened at', () => {
+    const next = unfoldedFor(new Set<GlossaryAreaId>(['general', 'rv32']), 'cpu');
+    expect(next.has('general')).toBe(false);
+    expect(next.has('rv32')).toBe(true);
+  });
+
+  it('leaves the folds alone for no term or a term in an open area', () => {
+    const folded = new Set<GlossaryAreaId>(['rv32']);
+    expect(unfoldedFor(folded, null)).toBe(folded);
+    expect(unfoldedFor(folded, 'cpu')).toBe(folded);
   });
 });
