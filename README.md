@@ -310,8 +310,13 @@ the NMOS chip's N, V and Z, so BCD sums are compared on A and the carry only.
   Control) is the first to give its room up on a short screen; it also has a ✕, and **Flags** or
   **Fields**, in the topic's header on the right (in the bottom bar below a desktop), brings it back.
 - On a desktop a narrow column runs down the left edge, as in an editor: the five topics, each an
-  icon over its name, with a bar beside the one on show, and at its foot **Feedback** and
-  **Settings**. Below a desktop it is not shown, and all of them are in the header's **⋯** menu.
+  icon over its name, with a bar beside the one on show, and at its foot **Feedback**, **Glossary**
+  and **Settings**. Below a desktop it is not shown, and all of them are in the header's **⋯** menu.
+- **Glossary**, in that column (or **Open the glossary…** in the command palette), opens a window
+  with about 130 terms in English, by area (the basics, running a program, numbers, the 8086 and the
+  6502, RISC-V, circuits), with a search. In the RISC-V pipeline panel the words it explains are
+  underlined with dots: pointing at one, or focusing it with the keyboard, shows its explanation, and
+  pressing it opens the glossary at that term.
 - **Settings**, at the foot of that column, opens a window over the app (on a phone it is in the
   **⋯** menu and takes the whole screen). Its sections: **General** (the CPU, sound, anonymous usage),
   **Appearance** (the theme: Light, Dark or System, which follows your device; **One section at
@@ -1021,8 +1026,12 @@ npm run verify:6502 # check the 6502 core against py65
   (הדגלים של Logic ושל Numbers, השדות של Control) היא הראשונה שמוותרת על מקום במסך נמוך; יש לה גם
   ✕, והכפתור **Flags** או **Fields**, בכותרת הנושא מימין (מתחת לדסקטופ: בסרגל שבתחתית), מחזיר אותה.
 - בדסקטופ עמודה צרה יורדת לאורך הקצה השמאלי, כמו בעורך קוד: חמשת הנושאים, כל אחד אייקון מעל שמו,
-  עם פס ליד זה שמוצג, ובתחתיתה **Feedback** ו-**Settings**. מתחת לדסקטופ היא לא מוצגת, וכולם נמצאים
-  בתפריט **⋯** של הכותרת.
+  עם פס ליד זה שמוצג, ובתחתיתה **Feedback**, **Glossary** ו-**Settings**. מתחת לדסקטופ היא לא מוצגת,
+  וכולם נמצאים בתפריט **⋯** של הכותרת.
+- **Glossary**, בעמודה הזו (או **Open the glossary…** בפלטת הפקודות), פותח חלון עם כ-130 מונחים באנגלית,
+  לפי תחום (היסודות, הרצת תוכנית, מספרים, 8086 ו-6502, RISC-V, מעגלים), עם חיפוש. בחלונית ה-pipeline
+  של RISC-V המילים שהוא מסביר מסומנות בקו מנוקד: מצביעים על מילה, או ממקדים אותה במקלדת, ומוצג
+  ההסבר שלה, ולחיצה עליה פותחת את המילון באותו מונח.
 - **Settings**, בתחתית העמודה הזו, פותח חלון מעל האפליקציה (בטלפון הוא בתפריט **⋯** ותופס את כל
   המסך). המקטעים שלו: **General** (המעבד, צליל, שימוש אנונימי), **Appearance** (**One section at a time**; ערכת הנושא:
   Light, Dark או System, שעוקבת אחרי המכשיר; **Reduce animations**), **Running** (האם לוח ה-I/O
