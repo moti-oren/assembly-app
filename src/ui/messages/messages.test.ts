@@ -40,3 +40,21 @@ describe('messages', () => {
     expect(MESSAGES.he.glossary.noMatch('zz')).toContain('zz');
   });
 });
+
+describe('the shell messages', () => {
+  it('count lines and open tabs, one being a word of its own in Hebrew', () => {
+    expect(MESSAGES.en.startPage.lines(1)).toBe('1 line');
+    expect(MESSAGES.en.startPage.lines(3)).toBe('3 lines');
+    expect(MESSAGES.he.startPage.lines(1)).toBe('שורה אחת');
+    expect(MESSAGES.he.startPage.lines(3)).toContain('שורות');
+    expect(MESSAGES.en.header.tabsOpen(2)).toBe('· 2 open');
+    expect(MESSAGES.he.header.tabsOpen(1)).toBe('· אחת פתוחה');
+    expect(MESSAGES.he.header.tabsOpen(4)).toContain('פתוחות');
+  });
+
+  it('keeps the topics and the phone views in English as the constants have them', () => {
+    expect(MESSAGES.en.topics.of.logic.label).toBe('Logic');
+    expect(MESSAGES.en.topics.stages.storage).toBe('Flip-flops');
+    expect(MESSAGES.en.tabs.views.memory).toBe('Memory & I/O');
+  });
+});
