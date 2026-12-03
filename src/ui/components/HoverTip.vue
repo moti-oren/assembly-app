@@ -23,7 +23,7 @@ const { isHebrew } = useLanguage();
       :dir="textDirection(text)"
       :lang="isHebrew ? textLanguage(text) : undefined"
       :aria-label="spoken(text)"
-      class="pointer-events-none z-(--z-tip)"
+      class="pointer-events-none"
       :collision-padding="8"
       hide-when-detached
     >

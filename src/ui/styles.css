@@ -180,7 +180,7 @@
   --changed-glow-foreground: #431407;
   /*
    * Stacking, lowest first. Dialogs, popovers, menus and sheets (shadcn) sit at 50, above all of
-   * these; the shared hover tip is the one layer above them, so it shows over whichever is open.
+   * these; the tooltips, all of them, are the one layer above, so a tip shows over whichever is open.
    */
   --z-drag: 5;
   --z-strip: 10;
