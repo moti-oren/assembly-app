@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { END_OF_PROGRAM } from './builderGrammar';
+import { ENGLISH } from './messages';
+import { he } from './messages/he';
 import { X86 } from '@/core/x86/architecture';
 import {
   builderOptions,
@@ -16,7 +17,8 @@ const empty: BuilderDraft = {
   operands: [],
   pendingMemory: null,
   typed: null,
-  programLines: []
+  programLines: [],
+  messages: ENGLISH.grammar
 };
 
 const labels = (draft: Partial<BuilderDraft>) =>
@@ -51,7 +53,7 @@ describe('builderOptions', () => {
   it('offers every program line as a jump target, and the end of the program', () => {
     const options = builderOptions({ ...empty, mnemonic: 'jmp', programLines: ['nop', 'nop'] });
     expect(options.map((option) => option.label)).toEqual(['L0', 'L1', 'L2']);
-    expect(options[2].hint).toBe(END_OF_PROGRAM);
+    expect(options[2].hint).toBe(ENGLISH.grammar.endOfProgram);
     expect(options[0].group).toBe('Jump to program line');
   });
 
@@ -111,7 +113,7 @@ describe('typingHint', () => {
 });
 
 describe('X86_GRAMMAR', () => {
-  const context = { typed: null, programLines: [] };
+  const context = { typed: null, programLines: [], messages: ENGLISH.grammar };
   const mov: OptionAction = { kind: 'mnemonic', mnemonic: 'mov' };
   const ax: OptionAction = { kind: 'operand', operand: { type: 'reg', name: 'ax' } };
 
@@ -146,8 +148,11 @@ describe('X86_GRAMMAR', () => {
   });
 
   it('describes the chosen mnemonic', () => {
-    expect(X86_GRAMMAR.describe([])).toBeNull();
-    expect(X86_GRAMMAR.describe([mov])).toEqual({ label: 'mov', text: 'dst = src' });
+    expect(X86_GRAMMAR.describe([], ENGLISH.grammar)).toBeNull();
+    expect(X86_GRAMMAR.describe([mov], ENGLISH.grammar)).toEqual({
+      label: 'mov',
+      text: 'dst = src'
+    });
   });
 });
 
@@ -170,5 +175,51 @@ describe('operand order', () => {
     expect(after[0]).not.toMatch(/^L\d/);
     expect(after.at(-1)).toMatch(/^L\d/);
     expect(labels({ mnemonic: 'jmp', programLines: ['nop'] })[0]).toBe('L0');
+  });
+});
+
+describe('the 8086 builder in Hebrew', () => {
+  const hebrew = { ...empty, messages: he.grammar };
+
+  it('names the groups in Hebrew and still puts the prefixes right after the string group', () => {
+    for (const messages of [ENGLISH.grammar, he.grammar]) {
+      const options = builderOptions({ ...empty, messages });
+      const at = options.findIndex((option) => option.label === 'rep');
+      expect(options.slice(at, at + 3).map((option) => option.label)).toEqual([
+        'rep',
+        'repe',
+        'repne'
+      ]);
+      expect(options[at - 1].group).toBe(messages.x86.categories.string);
+      expect(options[at].group).toBe(messages.x86.repeatPrefix);
+      expect(options[at + 3].group).not.toBe(messages.x86.categories.string);
+    }
+    const movGroup = builderOptions(hebrew).find((option) => option.label === 'mov')?.group;
+    expect(movGroup).toBe(he.grammar.x86.categories.transfer);
+    expect(movGroup).not.toBe(ENGLISH.grammar.x86.categories.transfer);
+  });
+
+  it('keeps the core sentence of a prefix apart from the note that follows it', () => {
+    const prefix = builderOptions(hebrew).find((option) => option.label === 'rep');
+    expect(prefix?.hint).toBe('Repeat CX times.');
+    expect(prefix?.note).toBe(he.grammar.x86.stringNext);
+    const english = builderOptions(empty).find((option) => option.label === 'rep');
+    expect(`${english?.hint} ${english?.note}`).toBe(
+      'Repeat CX times. Pick the string instruction next.'
+    );
+  });
+
+  it('says in Hebrew what to type, and quotes a number that does not fit', () => {
+    expect(typingHint(hebrew, '', false)).toBe(he.grammar.filterInstructions);
+    const tooBig = {
+      ...hebrew,
+      mnemonic: 'mov',
+      operands: [{ type: 'reg', name: 'al' }],
+      typed: 300
+    };
+    expect(typingHint(tooBig as BuilderDraft, '300', false)).toContain('300');
+    expect(typingHint(tooBig as BuilderDraft, '300', false)).not.toBe(
+      typingHint({ ...tooBig, messages: ENGLISH.grammar } as BuilderDraft, '300', false)
+    );
   });
 });

@@ -55,8 +55,11 @@ export function englishAttrs(hebrew: boolean): { dir?: 'ltr'; lang?: 'en' } {
 export function isolated<T>(tree: T): T {
   if (typeof tree === 'string') return isolate(tree) as T;
   if (typeof tree === 'function') {
-    const fn = tree as (...args: unknown[]) => string;
-    return ((...args: unknown[]) => isolate(fn(...args))) as T;
+    const fn = tree as (...args: unknown[]) => string | Record<string, string>;
+    return ((...args: unknown[]) => {
+      const made = fn(...args);
+      return typeof made === 'string' ? isolate(made) : isolated(made);
+    }) as T;
   }
   return Object.fromEntries(
     Object.entries(tree as Record<string, unknown>).map(([key, value]) => [key, isolated(value)])
@@ -75,4 +78,12 @@ export function textDirection(text: string): 'ltr' | 'rtl' {
 /** The language a text is read in: Hebrew when it reads right to left, English otherwise. */
 export function textLanguage(text: string): 'he' | 'en' {
   return textDirection(text) === 'rtl' ? 'he' : 'en';
+}
+
+/** The direction and language of a text that is the UI's in one language and the core's in another: the one it reads in; nothing in English. */
+export function textAttrs(
+  hebrew: boolean,
+  text: string
+): { dir?: 'ltr' | 'rtl'; lang?: 'he' | 'en' } {
+  return hebrew ? { dir: textDirection(text), lang: textLanguage(text) } : {};
 }

@@ -6,7 +6,7 @@ import type { CpuState } from '@/core/shared/state';
 import type { InstructionGrammar } from './builderGrammar';
 import type { DeviceAccess } from './deviceAccess';
 import type { Predictor } from './prediction';
-import type { CodePlace, LineCode } from './programCode';
+import type { CodePlace, LineAddress, LineCode } from './programCode';
 import { useChallenge } from './useChallenge';
 import type { CpuOf } from './useCpu';
 import { usePrediction } from './usePrediction';
@@ -29,7 +29,7 @@ export interface WorkbenchKit<
   lineCode: (line: Line) => LineCode;
   codePlace: CodePlace;
   /** A line's address, where the CPU names lines by address. */
-  lineAddress?: CodePlace;
+  lineAddress?: LineAddress;
   /** What the words of an instruction can be. */
   grammar: InstructionGrammar<Action, Instruction>;
   predictor: Predictor<Instruction, State, Record>;

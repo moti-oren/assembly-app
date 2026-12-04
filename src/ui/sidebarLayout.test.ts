@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { ENGLISH } from './messages';
+import { he } from './messages/he';
 import {
   defaultLayout,
   isDefaultLayout,
   isSidebarKey,
   readLayout,
-  leastHeight
+  leastHeight,
+  translatedPanelNames
 } from './sidebarLayout';
 
 describe('readLayout', () => {
@@ -75,5 +78,17 @@ describe('leastHeight', () => {
   it('gives the other panels their fixed least height', () => {
     expect(leastHeight('history', 40)).toBe(96);
     expect(leastHeight('builder', 40)).toBe(296);
+  });
+});
+
+describe('translatedPanelNames', () => {
+  it('names each translated panel as its own title, in English as the labels read', () => {
+    expect(translatedPanelNames(ENGLISH)).toEqual({
+      builder: 'Instruction',
+      program: 'Program',
+      history: 'History'
+    });
+    expect(Object.keys(translatedPanelNames(he)).sort()).toEqual(['builder', 'history', 'program']);
+    expect(translatedPanelNames(he).history).toBe(he.history.title);
   });
 });

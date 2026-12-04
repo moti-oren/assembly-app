@@ -1,18 +1,22 @@
 <script setup lang="ts" generic="Action, Instruction">
-import { computed, onMounted, ref, useTemplateRef, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 import { formatLabel } from '@/core/shared/program';
 import { ChevronDown, CircleAlert } from '@lucide/vue';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import type { BuilderOption, InstructionGrammar } from '@/ui/builderGrammar';
+import { describedText, type BuilderOption, type InstructionGrammar } from '@/ui/builderGrammar';
 import { keyHints } from '@/ui/builderKeys';
-import { cutTip } from '@/ui/hoverTip';
+import { textAttrs } from '@/ui/hebrewText';
+import { partCutTip } from '@/ui/hoverTip';
 import { sound } from '@/ui/soundEngine';
 import { isApple } from '@/ui/platform';
 import { useOptionArrows } from '@/ui/useBuilderArrows';
 import { useBuilderError } from '@/ui/useBuilderError';
+import { useBuilderFocus } from '@/ui/useBuilderFocus';
 import { useBuilderOptions } from '@/ui/useBuilderOptions';
 import { useInstructionDraft } from '@/ui/useInstructionDraft';
+import { useLanguage } from '@/ui/useLanguage';
+import { useLanguageAttrs } from '@/ui/useLanguageAttrs';
 import BuilderActions from './BuilderActions.vue';
 import BuilderOptions from './BuilderOptions.vue';
 import BuilderTokenBox from './BuilderTokenBox.vue';
@@ -49,6 +53,26 @@ const { complete, built, tokens } = draft;
 const filter = ref('');
 const card = ref<{ $el: HTMLElement } | null>(null);
 const box = useTemplateRef('box');
+const { messages, isHebrew } = useLanguage();
+const m = computed(() => messages.value.builder);
+/** Its own words go right to left; code, the core's text and the user's typing stay left to right. */
+const { rtl, ltr } = useLanguageAttrs();
+const { focusInput, focusBuilder, refocus } = useBuilderFocus(
+  () => card.value?.$el,
+  () => box.value
+);
+
+/**
+ * The preview is cut as a line in English; in Hebrew it is a row (`rtl:flex`) whose description
+ * and note are cut at their own ends, so the tip of the cut sits on them.
+ */
+function previewTip(onPart: boolean) {
+  const text =
+    doesNotFit.value || !preview.value
+      ? null
+      : `${preview.value.label} ${describedText(preview.value)}`;
+  return partCutTip(isHebrew.value, onPart, text);
+}
 
 const options = useBuilderOptions(props.grammar, draft, filter, () => props.programLines);
 const { hovered, groups, doesNotFit, hint, moreToChoose, orderedOptions, enterOption, preview } =
@@ -96,58 +120,23 @@ function onKeydown(event: KeyboardEvent): void {
 
 /** What the box says once the instruction is whole: what Enter will do with it. */
 const readyHint = computed(() =>
-  props.editing ? `Ready to replace ${formatLabel(props.editing.line)}` : 'Ready to run'
+  props.editing ? m.value.readyReplace(formatLabel(props.editing.line)) : m.value.ready
 );
 
 /** The keys that do something right now, for the row under the builder. */
 const hints = computed(() =>
-  keyHints({
-    boxBusy: tokens.value.length > 0 || filter.value !== '',
-    enterRuns: complete.value && filter.value.trim() === '',
-    canPick: enterOption.value !== null,
-    canMove: enterOption.value !== null && orderedOptions.value.length > 1,
-    altKey: isApple ? '⌥' : 'Alt',
-    editing: !!props.editing
-  })
-);
-
-const focusInput = (): void => box.value?.focus();
-
-const onTouchScreen = (): boolean => window.matchMedia('(pointer: coarse)').matches;
-
-/**
- * The page opens ready to type. Not on a touch screen: focusing there opens the on-screen
- * keyboard over half the page.
- */
-function focusInputOnLoad(): void {
-  // A dialog that opened first (a shared link asking) keeps the focus: this workbench loads late.
-  const dialogOpen = document.querySelector('[role="dialog"], [role="alertdialog"]') !== null;
-  if (!onTouchScreen() && !dialogOpen) focusInput();
-}
-
-/**
- * Brings the focus to the builder when an edit starts or ends. On a touch screen that is the
- * card itself, not its input: a screen reader lands on the builder and no keyboard opens.
- */
-function focusBuilder(): void {
-  if (onTouchScreen()) card.value?.$el.focus();
-  else focusInput();
-}
-
-/**
- * After a pick, the button that was pressed or the word that was removed is gone: the focus goes
- * back to the builder. Typing goes on where it was; a tap on a touch screen opens no keyboard.
- */
-function refocus(): void {
-  if (
-    card.value?.$el.contains(document.activeElement) &&
-    document.activeElement?.tagName === 'INPUT'
+  keyHints(
+    {
+      boxBusy: tokens.value.length > 0 || filter.value !== '',
+      enterRuns: complete.value && filter.value.trim() === '',
+      canPick: enterOption.value !== null,
+      canMove: enterOption.value !== null && orderedOptions.value.length > 1,
+      altKey: isApple ? '⌥' : 'Alt',
+      editing: !!props.editing
+    },
+    m.value.keys
   )
-    return;
-  focusBuilder();
-}
-
-onMounted(focusInputOnLoad);
+);
 
 defineExpose({
   focus: () => {
@@ -249,19 +238,20 @@ function onEnter(event: KeyboardEvent): void {
     ref="card"
     tabindex="-1"
     class="outline-none"
+    v-bind="rtl"
     :data-builder-folded="folded ? '' : undefined"
     @pointerdown="unfold"
     @keydown="onKeydown"
   >
     <CardHeader>
-      <CardTitle role="heading" aria-level="2">Instruction</CardTitle>
+      <CardTitle role="heading" aria-level="2">{{ m.title }}</CardTitle>
     </CardHeader>
 
     <CardContent class="flex flex-col gap-3">
       <!-- What Enter will do is not what it usually does: say so before the box, not after. -->
       <p v-if="editing" class="flex items-baseline gap-2 text-sm" role="status">
-        <span class="font-medium">Editing {{ formatLabel(editing.line) }}</span>
-        <span class="min-w-0 truncate font-mono text-xs text-muted-foreground">{{
+        <span class="font-medium">{{ m.editing(formatLabel(editing.line)) }}</span>
+        <span class="min-w-0 truncate font-mono text-xs text-muted-foreground" v-bind="ltr">{{
           programLines[editing.line]
         }}</span>
       </p>
@@ -281,16 +271,36 @@ function onEnter(event: KeyboardEvent): void {
       <!-- With the choices folded away their button shares this line, so the fold leaves no gap. -->
       <div class="flex items-baseline gap-3">
         <p
-          class="min-h-5 min-w-0 flex-1 truncate text-sm text-muted-foreground"
+          class="min-h-5 min-w-0 flex-1 truncate text-sm text-muted-foreground rtl:flex rtl:gap-1.5"
           aria-live="polite"
-          v-bind="cutTip(doesNotFit || !preview ? null : `${preview.label} ${preview.text}`)"
+          v-bind="previewTip(false)"
         >
           <template v-if="doesNotFit">
-            <span class="text-destructive">{{ hint }}</span>
+            <span class="text-destructive rtl:min-w-0 rtl:truncate">{{ hint }}</span>
           </template>
           <template v-else-if="preview">
-            <span class="mr-2 font-mono font-semibold text-foreground">{{ preview.label }}</span>
-            {{ preview.text }}
+            <span class="me-2 font-mono font-semibold text-foreground rtl:shrink-0" v-bind="ltr">{{
+              preview.label
+            }}</span>{{ ' '
+            }}<span
+              class="rtl:min-w-[5ch] rtl:shrink-[0.001] rtl:truncate"
+              v-bind="{ ...textAttrs(isHebrew, preview.text), ...previewTip(true) }"
+              >{{ preview.text }}</span
+            ><template v-if="preview.note"
+              >{{ ' '
+              }}<span
+                v-if="!preview.tail"
+                class="rtl:min-w-0 rtl:shrink-100 rtl:truncate"
+                v-bind="{ ...rtl, ...previewTip(true) }"
+                >{{ preview.note }}</span
+              ><span v-else class="rtl:flex rtl:min-w-0 rtl:shrink-100 rtl:gap-1.5" v-bind="rtl"
+                ><span class="rtl:shrink-0">{{ preview.note }}</span
+                >{{ ' '
+                }}<span class="rtl:min-w-0 rtl:truncate" v-bind="{ ...ltr, ...previewTip(true) }">{{
+                  preview.tail
+                }}</span></span
+              ></template
+            >
           </template>
         </p>
         <button
@@ -299,14 +309,14 @@ function onEnter(event: KeyboardEvent): void {
           class="flex shrink-0 items-center gap-1 rounded-sm text-xs font-medium text-foreground outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
           @click="unfold"
         >
-          Show the choices
+          {{ m.showChoices }}
           <ChevronDown class="size-3.5" aria-hidden="true" />
         </button>
       </div>
 
       <Alert v-if="shownError" variant="destructive" role="alert" class="notice-arrive">
         <CircleAlert />
-        <AlertDescription class="text-destructive">{{ shownError }}</AlertDescription>
+        <AlertDescription class="text-destructive" v-bind="ltr">{{ shownError }}</AlertDescription>
       </Alert>
 
       <BuilderOptions
@@ -321,13 +331,16 @@ function onEnter(event: KeyboardEvent): void {
       />
       <div v-else-if="!moreToChoose" class="text-sm text-muted-foreground">
         <p v-if="editing">
-          Complete. Replace line
-          <span class="font-mono text-foreground">{{ formatLabel(editing.line) }}</span> with it, or
-          cancel to leave the line as it was.
+          {{ m.complete.replace.before }}
+          <span class="font-mono text-foreground" v-bind="ltr">{{
+            formatLabel(editing.line)
+          }}</span>{{ m.complete.replace.after }}
         </p>
         <p v-else>
-          Complete. Run it now, or add it to the program at line
-          <span class="font-mono text-foreground">{{ formatLabel(insertLine) }}</span>.
+          {{ m.complete.run.before }}
+          <span class="font-mono text-foreground" v-bind="ltr">{{
+            formatLabel(insertLine)
+          }}</span>{{ m.complete.run.after }}
         </p>
       </div>
     </CardContent>

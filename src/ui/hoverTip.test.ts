@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { cutTip, shownTip, tip } from './hoverTip';
+import { cutTip, partCutTip, shownTip, tip } from './hoverTip';
+
+describe('partCutTip', () => {
+  it('is on the line, or on its part when the line is a row', () => {
+    expect(partCutTip(false, false, 'text')).toEqual(cutTip('text'));
+    expect(partCutTip(false, true, 'text')).toEqual({});
+    expect(partCutTip(true, true, 'text')).toEqual(cutTip('text'));
+    expect(partCutTip(true, false, 'text')).toEqual({});
+  });
+});
 
 describe('tip', () => {
   it('draws the text as it is and speaks it without isolates', () => {

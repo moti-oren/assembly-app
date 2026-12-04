@@ -5,6 +5,10 @@ import { formatLabel } from '@/core/shared/program';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { vContextMenu } from '@/ui/contextMenu';
 import { historyRowMenu } from '@/ui/historyRowMenu';
+import { spoken } from '@/ui/hebrewText';
+import { useLanguage } from '@/ui/useLanguage';
+import { useLanguageAttrs } from '@/ui/useLanguageAttrs';
+import GlossaryText from './GlossaryText.vue';
 import InfoTip from './InfoTip.vue';
 
 const props = defineProps<{
@@ -37,6 +41,11 @@ const numberColumn = computed(() => `max(3rem, calc(${String(total.value).length
 
 const list = ref<HTMLElement | null>(null);
 
+const { messages } = useLanguage();
+const m = computed(() => messages.value.history);
+/** The card reads right to left in Hebrew; the list is a table of code and numbers, left to right. */
+const { rtl, ltr } = useLanguageAttrs();
+
 // Keep the instruction the CPU is at in view.
 function showCurrent(): void {
   const lines = list.value;
@@ -56,19 +65,19 @@ watch(
 </script>
 
 <template>
-  <Card>
+  <Card v-bind="rtl">
     <CardHeader>
       <!-- On a phone the title row is as tall as the other panels' titles, on the chevron's line. -->
       <CardTitle role="heading" aria-level="2" class="flex items-center gap-1 max-md:h-5">
-        History
-        <InfoTip label="About the history">
-          Every instruction you run appears here. Pick one to go back to the moment after it ran.
+        {{ m.title }}
+        <InfoTip :label="spoken(m.about)" :dir="rtl.dir" :lang="rtl.lang">
+          <GlossaryText :text="m.intro" marked-only />
         </InfoTip>
       </CardTitle>
       <CardDescription>
-        <template v-if="total === 0">Nothing executed yet</template>
-        <template v-else-if="future.length === 0">{{ history.length }} executed</template>
-        <template v-else>At {{ history.length }} of {{ total }}</template>
+        <template v-if="total === 0">{{ m.empty }}</template>
+        <template v-else-if="future.length === 0">{{ m.executed(history.length) }}</template>
+        <template v-else>{{ m.position(history.length, total) }}</template>
       </CardDescription>
     </CardHeader>
     <CardContent v-if="total > 0" v-context-menu="'history'">
@@ -79,16 +88,17 @@ watch(
         class="relative max-h-56 well overflow-y-auto rounded-lg py-1 lg:max-h-80"
       >
         <p v-if="history.length > SHOWN" class="px-3 py-1 text-xs text-muted-foreground">
-          {{ history.length - SHOWN }} earlier instructions are not shown.
+          {{ m.hidden(history.length - SHOWN) }}
         </p>
-        <ol class="font-mono text-code" :data-running="running ? '' : undefined">
+        <ol v-bind="ltr" class="font-mono text-code" :data-running="running ? '' : undefined">
           <template v-for="{ record, number } in shown" :key="number">
             <!-- Where the undone part begins: its rows are greyed, which alone is hard to see. -->
             <li
               v-if="number === history.length + 1"
+              v-bind="rtl"
               class="border-t border-dashed px-3 pt-1 font-sans text-2xs text-muted-foreground"
             >
-              Undone: Redo runs these again
+              {{ m.undone }}
             </li>
             <li
               v-context-menu="
@@ -115,10 +125,9 @@ watch(
                 }}</span>
                 <span
                   class="text-xs text-muted-foreground"
-                  :data-tip="
-                    record.line === null ? 'Run from the builder, not from the program' : undefined
-                  "
-                  >{{ record.line === null ? 'direct' : formatLabel(record.line) }}</span
+                  :data-tip="record.line === null ? m.directTip : undefined"
+                  v-bind="record.line === null ? rtl : {}"
+                  >{{ record.line === null ? m.direct : formatLabel(record.line) }}</span
                 >
                 <span class="truncate">{{ format(record.instruction) }}</span>
               </button>

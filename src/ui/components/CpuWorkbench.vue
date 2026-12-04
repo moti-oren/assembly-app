@@ -16,7 +16,8 @@ import type { CpuState } from '@/core/shared/state';
 import { Card, CardContent } from '@/components/ui/card';
 import { vContextMenu } from '@/ui/contextMenu';
 import type { EncodingShown } from '@/ui/encodingShown';
-import { CLOSE_LABELS } from '@/ui/sidebarLayout';
+import { CLOSE_LABELS, translatedPanelNames } from '@/ui/sidebarLayout';
+import { useLanguage } from '@/ui/useLanguage';
 import { useChallenges } from '@/ui/useChallenges';
 import type { CpuOf } from '@/ui/useCpu';
 import { useCpuWorkbench, type LastRun, type WorkbenchKit } from '@/ui/useCpuWorkbench';
@@ -107,6 +108,8 @@ const topics = useCpuTopics(useTemplateRef<HTMLElement>('topicFolds'));
 const { inPage: topicsHere, sidebar: topicSidebar } = topics;
 const historySwitch = topics.sidebarSwitch(panels.historyShown);
 const bytesSwitch = topics.sidebarSwitch(panels.bytesShown);
+const { messages } = useLanguage();
+const panelNames = computed(() => translatedPanelNames(messages.value));
 const allCommands = computed(() => [...commands.value, ...topics.commands.value]);
 </script>
 
@@ -187,6 +190,7 @@ const allCommands = computed(() => [...commands.value, ...topics.commands.value]
       :labels="PANEL_LABELS"
       :closable="closable"
       :close-labels="CLOSE_LABELS"
+      :names="panelNames"
       @move="move"
       @close="close"
     >

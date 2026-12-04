@@ -4,9 +4,12 @@ import { Lock } from '@lucide/vue';
 import { formatBytes } from '@/core/shared/numbers';
 import { formatLabel } from '@/core/shared/program';
 import { TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { spoken } from '@/ui/hebrewText';
 import { cutTip, tip } from '@/ui/hoverTip';
-import type { CodePlace, LineCode } from '@/ui/programCode';
+import type { CodePlace, LineAddress, LineCode } from '@/ui/programCode';
 import { codeButtonLabel, PROGRAM_ROW } from '@/ui/programRows';
+import { useLanguage } from '@/ui/useLanguage';
+import { useLanguageAttrs } from '@/ui/useLanguageAttrs';
 import PageTooltip from './PageTooltip.vue';
 import ProgramLineActions from './ProgramLineActions.vue';
 
@@ -19,7 +22,7 @@ const props = defineProps<{
   /** Where a line's code sits, as the tooltip says it. */
   codePlace: CodePlace;
   /** Its address, written short beside its label, where the CPU names lines by address. */
-  lineAddress: CodePlace | null;
+  lineAddress: LineAddress | null;
   /** Whether it runs next, which the marker over the list shows. */
   next: boolean;
   /** Whether it ran last. */
@@ -46,6 +49,11 @@ const emit = defineEmits<{
   remove: [];
 }>();
 
+const { messages } = useLanguage();
+const m = computed(() => messages.value.program);
+/** The row is a table of code, left to right; what is said in Hebrew in it, and its portals, read right to left. */
+const { rtl, ltr } = useLanguageAttrs();
+
 const label = computed(() => formatLabel(props.index));
 const bytes = computed(() => (props.code ? formatBytes(props.code.bytes) : ''));
 </script>
@@ -66,7 +74,7 @@ const bytes = computed(() => (props.code ? formatBytes(props.code.bytes) : ''));
       <span
         v-if="ranLast && !next"
         class="size-1.5 rounded-full bg-muted-foreground"
-        data-tip="Ran last"
+        :data-tip="m.row.ranLast"
       />
     </span>
     <span
@@ -86,7 +94,7 @@ const bytes = computed(() => (props.code ? formatBytes(props.code.bytes) : ''));
       class="truncate pointer-coarse:whitespace-normal pointer-coarse:break-words"
       :class="{ 'font-semibold': ranLast }"
       v-bind="cutTip(text)"
-      ><span :data-loc="`line:${index}`">{{ text }}</span></span
+      ><span :data-loc="`line:${index}`" v-bind="ltr">{{ text }}</span></span
     >
     <!-- Whole or not at all: the cell is measured, and bytes it cannot fit are not drawn. -->
     <span v-if="code" class="line-code" :data-bytes="code.bytes.length">
@@ -98,15 +106,18 @@ const bytes = computed(() => (props.code ? formatBytes(props.code.bytes) : ''));
             :tabindex="stop === 'code' ? 0 : -1"
             class="rounded-sm pr-1 pl-3 text-left text-xs whitespace-nowrap pointer-coarse:leading-11 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
             :class="code.problem ? 'text-destructive' : 'text-muted-foreground'"
-            :aria-label="codeButtonLabel(label, bytes, code)"
+            :aria-label="spoken(codeButtonLabel(label, bytes, code, m.row))"
             @click="emit('inspect')"
           >
             {{ bytes }}
           </button>
         </TooltipTrigger>
-        <TooltipContent>
-          <template v-if="code.problem">{{ code.problem }} </template>
-          Machine code at {{ codePlace(code.address) }}. Click to take it apart.
+        <TooltipContent v-bind="rtl">
+          <template v-if="code.problem"
+            ><span v-bind="ltr">{{ code.problem }}</span
+            >{{ ' ' }}</template
+          >
+          {{ m.row.codeTip(codePlace(code.address, m.place)) }}
         </TooltipContent>
       </PageTooltip>
     </span>
@@ -115,10 +126,10 @@ const bytes = computed(() => (props.code ? formatBytes(props.code.bytes) : ''));
     <span
       v-if="locked"
       class="col-start-5 flex size-6 items-center justify-center justify-self-end text-muted-foreground pointer-coarse:size-11"
-      v-bind="tip('Given by the challenge: it stays as it is')"
+      v-bind="tip(m.row.givenTip)"
     >
       <Lock class="size-3.5" aria-hidden="true" />
-      <span class="sr-only">Locked</span>
+      <span class="sr-only">{{ spoken(m.row.locked) }}</span>
     </span>
     <!--
       With a mouse the buttons show only on hover, so they take no column: they sit over

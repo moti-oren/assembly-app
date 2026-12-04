@@ -4,6 +4,9 @@ import { CornerDownLeft } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/ui/kbd';
 import type { BuilderOption } from '@/ui/builderGrammar';
+import { spoken, textAttrs } from '@/ui/hebrewText';
+import { useLanguage } from '@/ui/useLanguage';
+import { useLanguageAttrs } from '@/ui/useLanguageAttrs';
 import { useListKeys } from '@/ui/useListKeys';
 
 /** The choices for the next word, in their families, with the one Enter would pick marked. */
@@ -22,6 +25,11 @@ const emit = defineEmits<{
   hover: [option: BuilderOption<Action> | null];
 }>();
 
+const { messages, isHebrew } = useLanguage();
+const m = computed(() => messages.value.builder.options);
+/** The headings and the asides read right to left; the options, the typing and the keys stay left to right. */
+const { rtl, ltr, named } = useLanguageAttrs();
+
 const places = computed(
   () => new Map(props.groups.flatMap(([, options]) => options).map((option, at) => [option, at]))
 );
@@ -38,7 +46,7 @@ const keys = useListKeys(
   <div
     ref="choices"
     role="toolbar"
-    aria-label="Choices for the next word"
+    :aria-label="spoken(m.name)"
     data-fill
     class="scroll-fade -mx-1 max-h-[min(21rem,40svh)] scroll-pb-7 overflow-y-auto px-1 [--fill-min:5.5rem]"
     @focusin="keys.onFocusin"
@@ -46,10 +54,13 @@ const keys = useListKeys(
   >
     <!-- Families are told apart by their headings and the space between them, not by colour. -->
     <div v-for="[group, options] in groups" :key="group" class="mb-4 last:mb-0">
-      <h3 class="mb-2 text-2xs font-semibold tracking-[0.06em] text-muted-foreground uppercase">
-        {{ group }}
+      <h3
+        v-bind="rtl"
+        class="mb-2 text-2xs font-semibold tracking-[0.06em] text-muted-foreground uppercase"
+      >
+        <span v-bind="textAttrs(isHebrew, group)">{{ group }}</span>
       </h3>
-      <div class="flex flex-wrap gap-1.5">
+      <div class="flex flex-wrap gap-1.5" v-bind="ltr">
         <Button
           v-for="option in options"
           :key="option.key"
@@ -72,22 +83,25 @@ const keys = useListKeys(
           @blur="emit('hover', null)"
         >
           {{ option.label }}
-          <span v-if="option.aside" class="font-sans text-2xs text-muted-foreground">{{
+          <span v-if="option.aside" class="font-sans text-2xs text-muted-foreground" v-bind="rtl">{{
             option.aside
           }}</span>
           <!-- A touch screen has no Enter to press, and the mark would widen the one button. -->
           <CornerDownLeft
             v-if="option === enterOption"
             class="text-foreground touch:hidden"
-            aria-label="Enter picks this"
+            :aria-label="spoken(m.enterPicks)"
+            v-bind="named"
           />
         </Button>
       </div>
     </div>
     <p v-if="groups.length === 0 && !doesNotFit" class="text-sm text-muted-foreground">
       <template v-if="filter.trim()">
-        Nothing matches “<span class="font-mono break-all text-foreground">{{ filter }}</span
-        >”. Press <Kbd>Backspace</Kbd> to edit it or <Kbd>Esc</Kbd> to start over.
+        {{ m.nothing.lead
+        }}<span class="font-mono break-all text-foreground" v-bind="ltr">{{ filter }}</span
+        >{{ m.nothing.press }} <Kbd v-bind="ltr">Backspace</Kbd> {{ m.nothing.toEdit }}
+        <Kbd v-bind="ltr">Esc</Kbd> {{ m.nothing.toStart }}
       </template>
       <template v-else>{{ hint }}</template>
     </p>

@@ -53,7 +53,7 @@
   padding-bottom: 0.75rem;
 }
 .sidebar-section [data-slot='card-header'] {
-  padding-left: 2.25rem;
+  padding-inline-start: 2.25rem;
   cursor: pointer;
   user-select: none;
   /* A touch on a header drags the panel rather than scrolling the page. */
@@ -66,7 +66,7 @@
   }
 }
 .sidebar-section:has(> .sidebar-close) [data-slot='card-header'] {
-  padding-right: 2.75rem;
+  padding-inline-end: 2.75rem;
 }
 /* On the title's line: a card is 1rem from its top to its title, a small one 0.75rem. */
 .sidebar-toggle,
@@ -89,10 +89,10 @@
   top: 0.75rem;
 }
 .sidebar-toggle {
-  left: 0.75rem;
+  inset-inline-start: 0.75rem;
 }
 .sidebar-close {
-  right: 0.875rem;
+  inset-inline-end: 0.875rem;
 }
 .sidebar-toggle svg,
 .sidebar-close svg {
@@ -101,6 +101,10 @@
 }
 .sidebar-toggle svg {
   transition: rotate var(--motion-quick) ease-out;
+}
+/* Right to left, a folded panel's arrow points back along the reading direction: to the left. */
+.sidebar-toggle:dir(rtl) svg {
+  rotate: 180deg;
 }
 .sidebar-section[data-state='open'] > .sidebar-toggle svg {
   rotate: 90deg;

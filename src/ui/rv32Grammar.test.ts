@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { RV32 } from '@/core/rv32/architecture';
 import { formatInstruction } from '@/core/rv32/instructions';
-import { filterOptions, type DraftContext } from './builderGrammar';
+import { describedText, filterOptions, type DraftContext } from './builderGrammar';
+import { ENGLISH } from './messages';
+import { he } from './messages/he';
 import { RV32_GRAMMAR, type Rv32Action } from './rv32Grammar';
 
-const none: DraftContext = { typed: null, programLines: [] };
+const none: DraftContext = { typed: null, programLines: [], messages: ENGLISH.grammar };
 const reg = (index: number): Rv32Action => ({ kind: 'operand', operand: { type: 'reg', index } });
 const imm = (value: number): Rv32Action => ({ kind: 'operand', operand: { type: 'imm', value } });
 const labels = (chosen: Rv32Action[], context = none) =>
@@ -65,10 +67,10 @@ describe('RV32_GRAMMAR', () => {
   it('expands a pseudo-instruction into the real ones it stands for', () => {
     expect(RV32_GRAMMAR.hasMore([li, reg(10)])).toBe(true);
     expect(built([li, reg(10), imm(0x12345)])).toEqual(['lui a0, 0x12', 'addi a0, a0, 0x345']);
-    expect(RV32_GRAMMAR.describe([li, reg(10), imm(0x12345)])?.text).toBe(
+    expect(RV32_GRAMMAR.describe([li, reg(10), imm(0x12345)], ENGLISH.grammar)?.text).toBe(
       'becomes lui a0, 0x12, then addi a0, a0, 0x345'
     );
-    expect(RV32_GRAMMAR.describe([li])?.text).toBe('rd = any 32-bit value');
+    expect(RV32_GRAMMAR.describe([li], ENGLISH.grammar)?.text).toBe('rd = any 32-bit value');
   });
 
   it('accepts any 32-bit value for LI', () => {
@@ -76,10 +78,14 @@ describe('RV32_GRAMMAR', () => {
   });
 
   it('describes a real instruction with its format', () => {
-    expect(RV32_GRAMMAR.describe([addi])).toEqual({
+    expect(RV32_GRAMMAR.describe([addi], ENGLISH.grammar)).toEqual({
       label: 'addi',
-      text: 'rd = rs1 + imm (I-type)'
+      text: 'rd = rs1 + imm',
+      note: '(I-type)'
     });
+    expect(describedText(RV32_GRAMMAR.describe([addi], ENGLISH.grammar)!)).toBe(
+      'rd = rs1 + imm (I-type)'
+    );
   });
 });
 
@@ -92,5 +98,40 @@ describe('parse', () => {
         expect(RV32_GRAMMAR.hasMore(words)).toBe(false);
       }
     }
+  });
+});
+
+describe('RV32_GRAMMAR in Hebrew', () => {
+  const hebrew: DraftContext = { ...none, messages: he.grammar };
+
+  it('names the groups in Hebrew', () => {
+    const options = RV32_GRAMMAR.options([], hebrew);
+    expect(options[0].group).toBe(he.grammar.rv32.categories.arithmetic);
+    expect(options.at(-1)?.group).toBe(he.grammar.rv32.pseudoGroup);
+    const registers = RV32_GRAMMAR.options([addi], hebrew);
+    expect(registers.find((option) => option.label === 'a0')?.group).toBe(
+      he.grammar.rv32.roles.argument
+    );
+  });
+
+  it('keeps the core description apart from the Hebrew note and writes what a pseudo becomes', () => {
+    const real = RV32_GRAMMAR.describe([addi], he.grammar);
+    expect(real?.text).toBe('rd = rs1 + imm');
+    expect(real?.note).toBe(he.grammar.rv32.format('I'));
+    const pseudo = RV32_GRAMMAR.describe([li, reg(10), imm(0x12345)], he.grammar);
+    expect(pseudo?.text).toContain('lui a0, 0x12');
+    expect(pseudo?.text).toContain('addi a0, a0, 0x345');
+    expect(pseudo?.note).toBeUndefined();
+  });
+
+  it('says in Hebrew what does not fit, with the typed number', () => {
+    const hint = RV32_GRAMMAR.hint(
+      [addi, reg(10), reg(10)],
+      { ...hebrew, typed: 2048 },
+      '2048',
+      false
+    );
+    expect(hint).toContain('2048');
+    expect(hint).toContain(he.grammar.rv32.immediates.imm12);
   });
 });

@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { ChevronRight, X } from '@lucide/vue';
+import { spoken } from '@/ui/hebrewText';
 import { tip } from '@/ui/hoverTip';
 import type { SashValue } from '@/ui/sidebarColumn';
+import { useTranslatedParts } from '@/ui/useLanguageAttrs';
 import { TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import PageTooltip from './PageTooltip.vue';
 
@@ -20,7 +23,12 @@ const props = defineProps<{
   sash: SashValue | null;
   /** What its close button says, when closing does more than hide it. */
   closeLabel?: string;
+  /** A panel whose words are translated: its chrome reads in the page's language and direction. */
+  translated?: boolean;
 }>();
+
+const { attrs, messages } = useTranslatedParts(() => props.translated);
+const m = computed(() => messages.value.panel);
 
 const emit = defineEmits<{
   toggle: [];
@@ -50,12 +58,12 @@ function onClick(event: MouseEvent): void {
       role="separator"
       aria-orientation="horizontal"
       tabindex="0"
-      :aria-label="`Resize the ${label} panel`"
+      :aria-label="spoken(m.resize(label))"
       :aria-valuenow="sash?.now"
       :aria-valuemin="sash?.min"
       :aria-valuemax="sash?.max"
-      :aria-valuetext="sash ? `${sash.now}% to the panel above` : undefined"
-      v-bind="tip('Drag to resize')"
+      :aria-valuetext="sash ? spoken(m.resizeValue(sash.now)) : undefined"
+      v-bind="{ ...attrs, ...tip(m.resizeTip) }"
       @pointerdown="emit('resizeStart', $event)"
       @keydown="emit('resizeKey', $event)"
     />
@@ -64,9 +72,9 @@ function onClick(event: MouseEvent): void {
       class="sidebar-toggle"
       data-sortable-handle
       aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
-      v-bind="tip('Alt+Up or Alt+Down moves the panel; so does dragging its header')"
+      v-bind="{ ...attrs, ...tip(m.moveTip) }"
       :aria-expanded="!collapsed"
-      :aria-label="collapsed ? `Expand the ${label} panel` : `Collapse the ${label} panel`"
+      :aria-label="spoken(collapsed ? m.expand(label) : m.collapse(label))"
       @click.stop="emit('toggle')"
     >
       <ChevronRight aria-hidden="true" />
@@ -76,13 +84,14 @@ function onClick(event: MouseEvent): void {
         <button
           type="button"
           class="sidebar-close"
-          :aria-label="closeLabel ?? `Close the ${label} panel`"
+          v-bind="attrs"
+          :aria-label="spoken(closeLabel ?? m.close(label))"
           @click.stop="emit('close')"
         >
           <X aria-hidden="true" />
         </button>
       </TooltipTrigger>
-      <TooltipContent>{{ closeLabel ?? `Close ${label}` }}</TooltipContent>
+      <TooltipContent v-bind="attrs">{{ closeLabel ?? m.closeTip(label) }}</TooltipContent>
     </PageTooltip>
     <slot />
   </div>

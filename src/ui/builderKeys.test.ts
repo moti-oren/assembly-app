@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { boxMove, keyHints, type BuilderKeyState } from './builderKeys';
+import { ENGLISH } from './messages';
+import { he } from './messages/he';
 
 describe('boxMove', () => {
   describe('from the text input', () => {
@@ -58,7 +60,7 @@ describe('keyHints', () => {
     altKey: 'Alt'
   };
   const text = (state: BuilderKeyState) =>
-    keyHints(state).map((hint) => `${hint.keys.join('+')} ${hint.label}`);
+    keyHints(state, ENGLISH.builder.keys).map((hint) => `${hint.keys.join('+')} ${hint.label}`);
 
   it('uses the plain arrows while the box is empty', () => {
     expect(text(base)).toEqual(['←↑↓→ move', 'Enter pick']);
@@ -93,5 +95,21 @@ describe('keyHints', () => {
 
   it('leaves out moving when there is a single choice', () => {
     expect(text({ ...base, canMove: false })).toEqual(['Enter pick']);
+  });
+});
+
+describe('keyHints in Hebrew', () => {
+  it('keeps the keys and translates what they do', () => {
+    const state: BuilderKeyState = {
+      boxBusy: true,
+      enterRuns: true,
+      canPick: false,
+      canMove: true,
+      altKey: 'Alt'
+    };
+    const english = keyHints(state, ENGLISH.builder.keys);
+    const hebrew = keyHints(state, he.builder.keys);
+    expect(hebrew.map((hint) => hint.keys)).toEqual(english.map((hint) => hint.keys));
+    expect(hebrew.map((hint) => hint.label)).toEqual(['תזוזה', 'הרצה עכשיו', 'הוספה', 'ניקוי']);
   });
 });

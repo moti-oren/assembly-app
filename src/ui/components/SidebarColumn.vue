@@ -24,6 +24,8 @@ const props = defineProps<{
   closable: readonly K[];
   /** What closing a panel is called, where it is more than hiding it. */
   closeLabels?: Partial<Record<K, string>>;
+  /** The panels whose words are translated, and what each is called in the page's language. */
+  names?: Partial<Record<K, string>>;
 }>();
 
 const emit = defineEmits<{
@@ -120,7 +122,8 @@ function resizeByKey(event: KeyboardEvent, index: number): void {
     <template v-for="(key, index) in keys" :key="key" #[key]>
       <SidebarSection
         v-context-menu="headerMenu(key, index)"
-        :label="labels[key]"
+        :label="names?.[key] ?? labels[key]"
+        :translated="names?.[key] !== undefined"
         :collapsed="state.isCollapsed(key)"
         :closable="closable.includes(key)"
         :close-label="closeLabels?.[key]"

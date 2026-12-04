@@ -24,6 +24,18 @@ export function cutTip(text: string | null | undefined): {
   return text ? { 'data-tip': text, 'data-tip-cut': '' } : {};
 }
 
+/**
+ * The cut tip of a line that, laid out as a row, cuts one of its parts and not itself: it is on
+ * the part then (`onPart`), and on the line itself otherwise.
+ */
+export function partCutTip(
+  row: boolean,
+  onPart: boolean,
+  text: string | null | undefined
+): ReturnType<typeof cutTip> {
+  return row === onPart ? cutTip(text) : {};
+}
+
 /** What the rule below reads of an element. */
 interface Tipped {
   dataset: DOMStringMap;

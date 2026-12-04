@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { filterOptions, splitWord, typedNumberIn, type BuilderOption } from './builderGrammar';
+import {
+  describedText,
+  noteFields,
+  filterOptions,
+  splitWord,
+  typedNumberIn,
+  type BuilderOption
+} from './builderGrammar';
+import { ENGLISH } from './messages';
 import { builderOptions, type BuilderDraft } from './x86Grammar';
 
 const empty: BuilderDraft = {
@@ -8,7 +16,8 @@ const empty: BuilderDraft = {
   operands: [],
   pendingMemory: null,
   typed: null,
-  programLines: []
+  programLines: [],
+  messages: ENGLISH.grammar
 };
 
 describe('filterOptions', () => {
@@ -68,5 +77,22 @@ describe('splitWord', () => {
 
   it('reads an offset and its register', () => {
     expect(splitWord('8(sp)', goesOn)).toEqual({ word: '8', rest: 'sp' });
+  });
+});
+
+describe('describedText', () => {
+  it('joins the core words and the note with one space, or gives the words alone', () => {
+    expect(describedText({ text: 'rd = rs1 + rs2', note: '(R-type)' })).toBe(
+      'rd = rs1 + rs2 (R-type)'
+    );
+    expect(describedText({ text: 'dst = src' })).toBe('dst = src');
+    expect(describedText({ text: 'a.', note: 'Modes:', tail: 'x, y' })).toBe('a. Modes: x, y');
+  });
+});
+
+describe('noteFields', () => {
+  it('keeps a string as the note and splits a note with a tail', () => {
+    expect(noteFields('Modes: a')).toEqual({ note: 'Modes: a' });
+    expect(noteFields({ note: 'N:', tail: 'a, b' })).toEqual({ note: 'N:', tail: 'a, b' });
   });
 });

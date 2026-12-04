@@ -1,15 +1,17 @@
 <script setup lang="ts" generic="Instruction extends ProgramInstruction">
-import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import { useResizeObserver } from '@vueuse/core';
+import { computed, nextTick, ref } from 'vue';
 import { ChevronRight } from '@lucide/vue';
 import { formatBytes } from '@/core/shared/numbers';
 import { formatLabel, isLabel, type ProgramInstruction } from '@/core/shared/program';
 import { Card, CardContent } from '@/components/ui/card';
 import { vContextMenu, type MenuContent } from '@/ui/contextMenu';
+import { spoken } from '@/ui/hebrewText';
 import { isApple } from '@/ui/platform';
-import type { CodePlace, LineCode } from '@/ui/programCode';
+import type { CodePlace, LineAddress, LineCode } from '@/ui/programCode';
 import { useClipboardCopy } from '@/ui/useClipboardCopy';
-import { usePreferences } from '@/ui/usePreferences';
+import { useLanguage } from '@/ui/useLanguage';
+import { useLanguageAttrs } from '@/ui/useLanguageAttrs';
+import { useProgramMarker } from '@/ui/useProgramMarker';
 import { useProgramKeys } from '@/ui/useProgramKeys';
 import { rowAfterRemove } from '@/ui/programKeys';
 import { programLineMenu } from '@/ui/programLineMenu';
@@ -40,7 +42,7 @@ const props = withDefaults(
      * A line's address, written short beside its label, where the CPU names lines by address (its
      * PC, the stack, its errors). Left out where the instruction pointer is the line itself.
      */
-    lineAddress?: CodePlace | null;
+    lineAddress?: LineAddress | null;
     ip: number;
     /** Line new instructions are inserted before; null = the end. */
     insertAt: number | null;
@@ -91,43 +93,22 @@ const targets = computed(() => {
 });
 
 const list = ref<HTMLElement | null>(null);
-/** Where the IP marker sits inside the list; it slides there instead of jumping. */
-const marker = ref<{ top: number; height: number } | null>(null);
 
+const { messages, isHebrew } = useLanguage();
+const m = computed(() => messages.value.program);
+/** The card reads right to left in Hebrew; its list is a table of code and numbers, left to right. */
+const { rtl, ltr } = useLanguageAttrs();
 const { copy } = useClipboardCopy();
-const { calm } = usePreferences();
 
-function placeMarker(): void {
-  const lines = list.value;
-  const row = lines?.querySelector<HTMLElement>(
-    `[data-row="${props.finished ? 'end' : props.ip}"]`
-  );
-  // A row with no height is a panel out of sight (another view of a phone): no marker to draw.
-  if (!lines || !row || row.offsetHeight === 0) {
-    marker.value = null;
-    return;
-  }
-  marker.value = { top: row.offsetTop, height: row.offsetHeight };
-
-  const bottom = row.offsetTop + row.offsetHeight;
-  // With fewer animations asked for, the list jumps to the line instead of sliding there.
-  const behavior = calm.value ? 'auto' : 'smooth';
-  if (row.offsetTop < lines.scrollTop) {
-    lines.scrollTo({ top: row.offsetTop - 4, behavior });
-  } else if (bottom > lines.scrollTop + lines.clientHeight) {
-    lines.scrollTo({ top: bottom - lines.clientHeight + 4, behavior });
-  }
-}
-
-onMounted(placeMarker);
-// A phone's view coming back into sight gives the rows their height again.
-useResizeObserver(list, placeMarker);
-watch(() => [props.ip, props.finished, props.program, props.insertAt], placeMarker, {
-  flush: 'post'
+const marker = useProgramMarker({
+  list,
+  finished: () => props.finished,
+  ip: () => props.ip,
+  rows: () => [props.program, props.insertAt]
 });
 
 // A refused move changes nothing at all, so why it was refused is said too.
-const { said, announce } = useProgramNews({
+const { said, announce, news } = useProgramNews({
   program: () => props.program,
   insertAt: () => props.insertAt,
   lastChange: () => props.lastChange
@@ -196,7 +177,7 @@ const keys = useProgramKeys({
     // A given line stays where it is, and nothing moves in above it. The program itself would
     // refuse the move too: asking here keeps the focus where it is, and says why.
     if (canMove(from, to, props.locked)) move(from, to, action);
-    else announce(moveRefusal(from, props.locked));
+    else announce(moveRefusal(from, props.locked, news.value));
   }
 });
 
@@ -206,7 +187,7 @@ function machineCode(index: number): string {
 </script>
 
 <template>
-  <Card>
+  <Card v-bind="rtl">
     <ProgramHeader
       :cpu-name="cpuName"
       :tab="tab"
@@ -218,7 +199,7 @@ function machineCode(index: number): string {
 
     <CardContent v-context-menu="'program'">
       <ProgramNotes :source="source" :tab="tab" :stale="stale" @reset="emit('reset')" />
-      <p class="sr-only" aria-live="polite">{{ said }}</p>
+      <p class="sr-only" aria-live="polite" v-bind="rtl">{{ said }}</p>
       <!--
         The instruction's column takes the width of its lines, up to 28 characters: a longer line is
         cut (its title gives it whole), so one long line does not push every line's bytes out. A
@@ -229,7 +210,8 @@ function machineCode(index: number): string {
         tabindex="-1"
         data-fill
         class="well relative grid max-h-80 grid-cols-[1.25rem_minmax(2.75rem,auto)_fit-content(28ch)_minmax(0,1fr)_auto] content-start gap-x-1 overflow-y-auto rounded-lg py-1 font-mono text-code lg:max-h-112"
-        aria-label="Program lines"
+        :dir="ltr.dir"
+        :aria-label="spoken(m.lines)"
         @focusin="keys.onFocusin"
         @focusout="keys.onFocusout"
         @keydown.capture="keys.onKeydown"
@@ -246,12 +228,13 @@ function machineCode(index: number): string {
           <li v-if="insertionPoint === index && insertAt !== null" class="col-span-full px-2">
             <button
               type="button"
+              v-bind="rtl"
               class="flex w-full items-center gap-2 py-0.5 font-sans text-xs pointer-coarse:min-h-11 text-muted-foreground hover:text-foreground"
               @click="emit('update:insertAt', null)"
             >
               <span class="h-px flex-1 border-t border-dashed border-foreground/40" />
-              new lines go here ·
-              <span class="underline underline-offset-2">add at the end instead</span>
+              {{ m.insertHere }}
+              <span class="underline underline-offset-2">{{ m.addAtEnd }}</span>
             </button>
           </li>
           <ProgramLine
@@ -289,7 +272,12 @@ function machineCode(index: number): string {
             ]"
             >{{ formatLabel(program.length) }}{{ targets.has(program.length) ? ':' : '' }}</span
           >
-          <span class="font-sans text-xs text-muted-foreground">end of program</span>
+          <span
+            class="font-sans text-xs text-muted-foreground"
+            :class="{ 'text-left': isHebrew }"
+            v-bind="rtl"
+            >{{ m.endOfProgram }}</span
+          >
         </li>
       </ol>
 

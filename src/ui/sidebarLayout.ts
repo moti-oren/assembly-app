@@ -1,9 +1,24 @@
+import type { Messages } from './messages';
 import { isRecord } from './reorder';
 
 /** The panels of the sidebar, in their default order. */
 export const SIDEBAR_PANELS = ['challenge', 'builder', 'program', 'history', 'encoding'] as const;
 
 export type SidebarKey = (typeof SIDEBAR_PANELS)[number];
+
+/**
+ * The name of each translated panel in the page's language: the title its own header shows. A
+ * panel is translated, chrome included, when it has a name here.
+ */
+export function translatedPanelNames(
+  messages: Pick<Messages, 'builder' | 'program' | 'history'>
+): Partial<Record<SidebarKey, string>> {
+  return {
+    builder: messages.builder.title,
+    program: messages.program.title,
+    history: messages.history.title
+  };
+}
 
 /**
  * What closing a panel does, where it is more than hiding it: the challenge's panel is on show

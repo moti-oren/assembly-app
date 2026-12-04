@@ -1,3 +1,5 @@
+import type { Messages } from './messages';
+
 /**
  * The instruction builder's keys. Once the box holds words or text, the plain arrows move
  * within the box and Alt+arrows move through the choices; while it is empty, the plain arrows
@@ -60,19 +62,19 @@ export interface BuilderKeyState {
 }
 
 /** The keys that do something right now, in the order the row shows them. */
-export function keyHints(state: BuilderKeyState): KeyHint[] {
+export function keyHints(state: BuilderKeyState, m: Messages['builder']['keys']): KeyHint[] {
   const hints: KeyHint[] = [];
   if (state.canMove) {
-    hints.push({ keys: state.boxBusy ? [state.altKey, '←↑↓→'] : ['←↑↓→'], label: 'move' });
+    hints.push({ keys: state.boxBusy ? [state.altKey, '←↑↓→'] : ['←↑↓→'], label: m.move });
   }
   if (state.enterRuns && state.editing) {
-    hints.push({ keys: ['Enter'], label: 'replace' });
+    hints.push({ keys: ['Enter'], label: m.replace });
   } else if (state.enterRuns) {
-    hints.push({ keys: ['Enter'], label: 'run now' }, { keys: ['⇧', 'Enter'], label: 'add' });
+    hints.push({ keys: ['Enter'], label: m.runNow }, { keys: ['⇧', 'Enter'], label: m.add });
   } else if (state.canPick) {
-    hints.push({ keys: ['Enter'], label: 'pick' });
+    hints.push({ keys: ['Enter'], label: m.pick });
   }
-  if (state.editing) hints.push({ keys: ['Esc'], label: 'cancel' });
-  else if (state.boxBusy) hints.push({ keys: ['Esc'], label: 'clear' });
+  if (state.editing) hints.push({ keys: ['Esc'], label: m.cancel });
+  else if (state.boxBusy) hints.push({ keys: ['Esc'], label: m.clear });
   return hints;
 }
