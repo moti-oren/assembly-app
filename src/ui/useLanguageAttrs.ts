@@ -13,7 +13,9 @@ export function useLanguageAttrs() {
   return {
     rtl: computed(() => hebrewAttrs(isHebrew.value)),
     ltr: computed(() => englishAttrs(isHebrew.value)),
-    auto: computed<{ dir?: 'auto' }>(() => (isHebrew.value ? { dir: 'auto' } : {}))
+    auto: computed<{ dir?: 'auto' }>(() => (isHebrew.value ? { dir: 'auto' } : {})),
+    /** Only the language, for a control whose spoken name is Hebrew inside a block that stays left to right. */
+    named: computed<{ lang?: 'he' }>(() => (isHebrew.value ? { lang: 'he' } : {}))
   };
 }
 
