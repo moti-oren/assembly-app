@@ -1,10 +1,9 @@
 import { parseNumber } from '@/core/shared/numbers';
+import { formatLabel } from '@/core/shared/program';
+import type { Messages } from './messages';
 
-/**
- * What the line after the last one is: the end of the program, which moves on as lines are
- * added, so a jump to it lands after the last line whenever it runs.
- */
-export const END_OF_PROGRAM = 'the end of the program, wherever it is when this runs';
+/** What a grammar writes itself, in the language on show. */
+export type GrammarMessages = Messages['grammar'];
 
 /** One choice the builder offers for the next word of an instruction. */
 export interface BuilderOption<Action> {
@@ -12,6 +11,8 @@ export interface BuilderOption<Action> {
   label: string;
   group: string;
   hint?: string;
+  /** What the UI says after `hint`, when `hint` is the core's own text: the two are set apart. */
+  note?: string;
   /**
    * A few words on the button itself, after the label: what a touch screen, which shows no hint,
    * must see to choose. The 6502's modes give their clock cycles.
@@ -39,6 +40,38 @@ export interface DraftContext {
   typed: number | null;
   /** The program, formatted, so jumps can offer its lines as targets. */
   programLines: readonly string[];
+  /** What the grammar writes, in the language on show: read at every call, never kept. */
+  messages: GrammarMessages;
+}
+
+/** An instruction explained: its name, the core's words (or the UI's alone) and the UI's note after them. */
+export interface Described {
+  label: string;
+  text: string;
+  note?: string;
+  /** Names or code that end the note, drawn as a left-to-right run cut at its own end; only a message that needs it gives one. */
+  tail?: string;
+}
+
+/** The parts of an explanation as one sentence, as it is read and spoken. */
+export function describedText({
+  text,
+  note,
+  tail
+}: {
+  text: string;
+  note?: string;
+  tail?: string;
+}): string {
+  return [text, note, tail].filter(Boolean).join(' ');
+}
+
+/** A note as a message gives it: one string, or its words and then the left-to-right tail. */
+export type NoteParts = string | { note: string; tail: string };
+
+/** The note of an explanation from what a message gave. */
+export function noteFields(parts: NoteParts): { note: string; tail?: string } {
+  return typeof parts === 'string' ? { note: parts } : parts;
 }
 
 /**
@@ -65,7 +98,7 @@ export interface InstructionGrammar<Action, Instruction> {
   /** What the input says can be typed next; `filter` is the text as typed. */
   hint(chosen: readonly Action[], context: DraftContext, filter: string, complete: boolean): string;
   /** The chosen instruction explained, once there is one: what it does, or what it becomes. */
-  describe(chosen: readonly Action[]): { label: string; text: string } | null;
+  describe(chosen: readonly Action[], messages: GrammarMessages): Described | null;
 }
 
 /**
@@ -79,6 +112,31 @@ export function typedNumberIn(filter: string): number | null {
     filter.trim()
   );
   return match ? parseNumber(match[1]) : null;
+}
+
+/** For an option a typed number selects whatever its value. */
+export const anyNumber = () => true;
+
+/** The action of choosing a program line as an operand: the same in every architecture. */
+interface LineAction {
+  kind: 'operand';
+  operand: { type: 'label'; target: number };
+}
+
+/** Every program line as a target, plus the line after the last one (the end of the program). */
+export function lineOptions(
+  programLines: readonly string[],
+  group: string,
+  messages: GrammarMessages
+): BuilderOption<LineAction>[] {
+  return Array.from({ length: programLines.length + 1 }, (_, target) => ({
+    key: `label${target}`,
+    label: formatLabel(target),
+    group,
+    hint: programLines[target] ?? messages.endOfProgram,
+    matchesNumber: (value: number) => value === target,
+    action: { kind: 'operand', operand: { type: 'label', target } }
+  }));
 }
 
 const normal = (text: string) => text.replace(/\s+/g, '').toLowerCase();

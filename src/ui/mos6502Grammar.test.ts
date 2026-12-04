@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { MOS6502 } from '@/core/mos6502/architecture';
 import { formatInstruction } from '@/core/mos6502/instructions';
-import type { DraftContext } from './builderGrammar';
+import { describedText, type DraftContext } from './builderGrammar';
+import { ENGLISH } from './messages';
+import { he } from './messages/he';
 import { MOS6502_GRAMMAR, type Mos6502Action } from './mos6502Grammar';
 
-const none: DraftContext = { typed: null, programLines: [] };
+const none: DraftContext = { typed: null, programLines: [], messages: ENGLISH.grammar };
 const typed = (value: number): DraftContext => ({ ...none, typed: value });
 const mnemonic = (name: 'lda' | 'ldx' | 'asl' | 'jmp' | 'bne' | 'clc' | 'sta'): Mos6502Action => ({
   kind: 'mnemonic',
@@ -70,10 +72,10 @@ describe('MOS6502_GRAMMAR', () => {
       mnemonic('lda'),
       { kind: 'operand', operand: { type: 'izy', address: 0x10 } }
     ];
-    expect(MOS6502_GRAMMAR.describe(chosen)?.text).toBe(
+    expect(describedText(MOS6502_GRAMMAR.describe(chosen, ENGLISH.grammar)!)).toBe(
       'A = the operand · (indirect),Y, opcode $B1, 5 cycles, +1 across a page'
     );
-    expect(MOS6502_GRAMMAR.describe([mnemonic('asl')])?.text).toBe(
+    expect(describedText(MOS6502_GRAMMAR.describe([mnemonic('asl')], ENGLISH.grammar)!)).toBe(
       'Shift left; bit 7 goes to C. Modes: accumulator, zero page, zero page,X, absolute, absolute,X'
     );
   });
@@ -88,5 +90,42 @@ describe('parse', () => {
         expect(MOS6502_GRAMMAR.hasMore(words)).toBe(false);
       }
     }
+  });
+});
+
+describe('MOS6502_GRAMMAR in Hebrew', () => {
+  const hebrew: DraftContext = { ...none, messages: he.grammar };
+
+  it('names the groups in Hebrew, and keeps the addressing-mode names in English', () => {
+    expect(MOS6502_GRAMMAR.options([], hebrew)[0].group).toBe(he.grammar.mos6502.categories.load);
+    const [immediate] = MOS6502_GRAMMAR.options([mnemonic('lda')], { ...hebrew, typed: 0x10 });
+    expect(immediate.group).toBe('Immediate');
+    expect(MOS6502_GRAMMAR.options([mnemonic('asl')], hebrew)[0].group).toBe('Accumulator');
+  });
+
+  it('says the cycles and the meaning of a mode in Hebrew', () => {
+    const [, zeroPageX] = MOS6502_GRAMMAR.options([mnemonic('lda')], {
+      ...hebrew,
+      typed: 0x10
+    }).slice(1);
+    expect(zeroPageX.hint).toContain('מחזורים');
+    expect(zeroPageX.hint).toContain('$10');
+    expect(zeroPageX.aside).toContain('מחזורים');
+  });
+
+  it('keeps the core description apart from the Hebrew note', () => {
+    const modes = MOS6502_GRAMMAR.describe([mnemonic('asl')], he.grammar);
+    expect(modes?.text).toBe('Shift left; bit 7 goes to C.');
+    expect(modes?.note).toBe('שיטות מיעון:');
+    expect(modes?.tail).toContain('absolute,X');
+    expect(modes?.tail).toMatch(/^[ -~]+$/);
+    const chosen: Mos6502Action[] = [
+      mnemonic('lda'),
+      { kind: 'operand', operand: { type: 'izy', address: 0x10 } }
+    ];
+    const mode = MOS6502_GRAMMAR.describe(chosen, he.grammar);
+    expect(mode?.text).toBe('A = the operand ·');
+    expect(mode?.note).toContain('(indirect),Y');
+    expect(mode?.note).toContain('$B1');
   });
 });

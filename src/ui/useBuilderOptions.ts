@@ -4,10 +4,12 @@ import {
   splitWord,
   typedNumberIn,
   type BuilderOption,
+  type Described,
   type DraftContext,
   type InstructionGrammar
 } from './builderGrammar';
 import { groupBy } from './groupBy';
+import { useLanguage } from './useLanguage';
 
 /** The words chosen so far, as `useInstructionDraft` holds them. */
 interface Draft<Action> {
@@ -26,13 +28,16 @@ export function useBuilderOptions<Action, Instruction>(
   programLines: () => string[]
 ) {
   const { chosen, complete } = draft;
+  // Read at each computation, so a language switched under an open builder redraws it.
+  const { messages } = useLanguage();
   /** The option under the pointer or keyboard focus; its hint is previewed below the input. */
   const hovered = shallowRef<BuilderOption<Action> | null>(null);
 
   const typedNumber = computed(() => typedNumberIn(filter.value));
   const context = computed<DraftContext>(() => ({
     typed: typedNumber.value,
-    programLines: programLines()
+    programLines: programLines(),
+    messages: messages.value.grammar
   }));
   const visibleOptions = computed(() =>
     filterOptions(grammar.options(chosen.value, context.value), filter.value, typedNumber.value)
@@ -67,21 +72,21 @@ export function useBuilderOptions<Action, Instruction>(
    * One line that explains what you are looking at: the hovered option; while typing, the option
    * Enter would pick; else the chosen instruction, or before one is chosen, Enter's option.
    */
-  const preview = computed<{ label: string; text: string } | null>(() => {
-    const described = grammar.describe(chosen.value);
+  const preview = computed<Described | null>(() => {
+    const described = grammar.describe(chosen.value, messages.value.grammar);
     const typing = filter.value.trim() !== '';
     // Once the arrows have moved, the option they are on is what is being looked at.
     const arrowed = selectedIndex.value !== 0;
     const option =
       hovered.value ?? (described === null || typing || arrowed ? enterOption.value : null);
-    if (option?.hint) return { label: option.label, text: option.hint };
+    if (option?.hint) return { label: option.label, text: option.hint, note: option.note };
     return described;
   });
 
   /** The options `text` would leave, in the order Enter would consider them. */
   function optionsFor(text: string): BuilderOption<Action>[] {
     const typed = typedNumberIn(text);
-    const all = grammar.options(chosen.value, { typed, programLines: programLines() });
+    const all = grammar.options(chosen.value, { ...context.value, typed });
     const grouped = groupBy(filterOptions(all, text, typed), (option) => option.group);
     return grouped.flatMap(([, options]) => options);
   }

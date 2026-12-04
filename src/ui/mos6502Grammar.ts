@@ -1,6 +1,4 @@
-import { formatLabel } from '@/core/shared/program';
 import {
-  CATEGORY_LABELS,
   MNEMONICS,
   getSpec,
   isBranch,
@@ -13,10 +11,13 @@ import {
 } from '@/core/mos6502/instructions';
 import { formatOperand, hex, MODE_NAMES, type Mode, type Operand } from '@/core/mos6502/operands';
 import {
-  END_OF_PROGRAM,
+  anyNumber,
+  lineOptions,
+  noteFields,
   type BuilderOption,
   type DraftContext,
   type DraftToken,
+  type GrammarMessages,
   type InstructionGrammar
 } from './builderGrammar';
 
@@ -44,13 +45,16 @@ function modesOf(mnemonic: Mnemonic): Mode[] {
   return Object.keys(getSpec(mnemonic).modes) as Mode[];
 }
 
-function cycles({ cycles: count, pageCross }: Opcode): string {
-  return `${count} cycles${pageCross ? ', +1 across a page' : ''}`;
+function cycles({ cycles: count, pageCross }: Opcode, { mos6502: m }: GrammarMessages): string {
+  return m.cycles(count) + (pageCross ? m.pageCross : '');
 }
 
 /** The cycles, short enough for a button: `4+ cycles` where a page crossing adds one. */
-function cyclesAside({ cycles: count, pageCross }: Opcode): string {
-  return `${count}${pageCross ? '+' : ''} cycles`;
+function cyclesAside(
+  { cycles: count, pageCross }: Opcode,
+  { mos6502: m }: GrammarMessages
+): string {
+  return m.cyclesShort(count, pageCross === true);
 }
 
 const byte = (value: number) => Number.isInteger(value) && value >= 0 && value <= 0xff;
@@ -58,70 +62,71 @@ const word = (value: number) => Number.isInteger(value) && value >= 0 && value <
 
 /** Each mode a typed number can be, in the order they are offered, with what it means. */
 const NUMBER_MODES: {
-  mode: Mode;
+  mode: keyof GrammarMessages['mos6502']['meaning'];
   fits: (value: number) => boolean;
   operand: (value: number) => Operand;
-  meaning: (value: number) => string;
+  /** The address or value as the meaning writes it: `$2A`, `$0010`. */
+  written: (value: number) => string;
 }[] = [
   {
     mode: 'imm',
     fits: (v) => Number.isInteger(v) && v >= -128 && v <= 0xff,
     operand: (v) => ({ type: 'imm', value: v }),
-    meaning: (v) => `the value $${hex(v & 0xff, 2)} itself`
+    written: (v) => `$${hex(v & 0xff, 2)}`
   },
   {
     mode: 'zp',
     fits: byte,
     operand: (v) => ({ type: 'zp', address: v, index: null }),
-    meaning: (v) => `the byte at $${hex(v, 4)}, in the zero page: one byte shorter than absolute`
+    written: (v) => `$${hex(v, 4)}`
   },
   {
     mode: 'zpx',
     fits: byte,
     operand: (v) => ({ type: 'zp', address: v, index: 'x' }),
-    meaning: (v) => `the byte at $${hex(v, 2)} + X, wrapping around in the zero page`
+    written: (v) => `$${hex(v, 2)}`
   },
   {
     mode: 'zpy',
     fits: byte,
     operand: (v) => ({ type: 'zp', address: v, index: 'y' }),
-    meaning: (v) => `the byte at $${hex(v, 2)} + Y, wrapping around in the zero page`
+    written: (v) => `$${hex(v, 2)}`
   },
   {
     mode: 'abs',
     fits: word,
     operand: (v) => ({ type: 'abs', address: v, index: null }),
-    meaning: (v) => `the byte at $${hex(v, 4)}`
+    written: (v) => `$${hex(v, 4)}`
   },
   {
     mode: 'abx',
     fits: word,
     operand: (v) => ({ type: 'abs', address: v, index: 'x' }),
-    meaning: (v) => `the byte at $${hex(v, 4)} + X`
+    written: (v) => `$${hex(v, 4)}`
   },
   {
     mode: 'aby',
     fits: word,
     operand: (v) => ({ type: 'abs', address: v, index: 'y' }),
-    meaning: (v) => `the byte at $${hex(v, 4)} + Y`
+    written: (v) => `$${hex(v, 4)}`
   },
   {
     mode: 'ind',
     fits: word,
     operand: (v) => ({ type: 'ind', address: v }),
-    meaning: (v) => `jump to the address stored at $${hex(v, 4)}`
+    written: (v) => `$${hex(v, 4)}`
   },
   {
     mode: 'izx',
     fits: byte,
     operand: (v) => ({ type: 'izx', address: v }),
-    meaning: (v) => `the byte at the address stored at $${hex(v, 2)} + X in the zero page`
+    written: (v) => `$${hex(v, 2)}`
   },
   {
     mode: 'izy',
     fits: byte,
     operand: (v) => ({ type: 'izy', address: v }),
-    meaning: (v) => `the byte at the address stored at $${hex(v, 2)}, plus Y`
+    written: (v) => `$${hex(v, 2)}`
   }
 ];
 
@@ -129,71 +134,72 @@ const NUMBER_MODES: {
 const takesLine = (mnemonic: Mnemonic) =>
   isBranch(mnemonic) || mnemonic === 'jsr' || mnemonic === 'jmp';
 
-function mnemonicOptions(): Option[] {
+function mnemonicOptions({ mos6502: m }: GrammarMessages): Option[] {
   return MNEMONICS.map((mnemonic) => {
     const { category, description } = getSpec(mnemonic);
     return {
       key: mnemonic,
       label: mnemonic,
-      group: CATEGORY_LABELS[category],
+      group: m.categories[category],
       hint: description,
       action: { kind: 'mnemonic', mnemonic }
     };
   });
 }
 
-function numberOptions(mnemonic: Mnemonic, typed: number): Option[] {
+function numberOptions(mnemonic: Mnemonic, typed: number, messages: GrammarMessages): Option[] {
+  const m = messages.mos6502;
   const { modes } = getSpec(mnemonic);
   // JMP's absolute mode is its line: a number there could land between two lines.
   const offered = (mode: Mode) => modes[mode] && !(mode === 'abs' && takesLine(mnemonic));
   // A number is never JMP's target itself, only where it reads one: say so beside it.
-  const through = mnemonic === 'jmp' ? '. To jump to a line, pick one of L0, L1, … instead' : '';
+  const through = mnemonic === 'jmp' ? m.jumpToLine : '';
   return NUMBER_MODES.filter(({ mode, fits }) => offered(mode) && fits(typed)).map(
-    ({ mode, operand, meaning }) => {
+    ({ mode, operand, written }) => {
       const chosen = operand(typed);
       return {
         key: mode,
         label: formatOperand(chosen),
         group: `${MODE_NAMES[mode][0].toUpperCase()}${MODE_NAMES[mode].slice(1)}`,
         // The cycles first: a long meaning is what gets cut on a narrow line, not the count.
-        hint: `${cycles(modes[mode]!)} · ${meaning(typed)}${through}`,
-        aside: cyclesAside(modes[mode]!),
-        matchesNumber: () => true,
+        hint: `${cycles(modes[mode]!, messages)} · ${m.meaning[mode](written(typed))}${through}`,
+        aside: cyclesAside(modes[mode]!, messages),
+        matchesNumber: anyNumber,
         action: { kind: 'operand', operand: chosen }
       };
     }
   );
 }
 
-function lineOptions(mnemonic: Mnemonic, programLines: readonly string[]): Option[] {
-  return Array.from({ length: programLines.length + 1 }, (_, target) => ({
-    key: `label${target}`,
-    label: formatLabel(target),
-    group: isBranch(mnemonic) ? 'Branch to program line' : 'Jump to program line',
-    hint: programLines[target] ?? END_OF_PROGRAM,
-    matchesNumber: (value: number) => value === target,
-    action: { kind: 'operand', operand: { type: 'label', target } }
-  }));
-}
-
 function options(chosen: readonly Mos6502Action[], context: DraftContext): Option[] {
   const { mnemonic, operand } = wordsOf(chosen);
-  if (mnemonic === null) return mnemonicOptions();
+  if (mnemonic === null) return mnemonicOptions(context.messages);
   if (operand) return [];
   const list: Option[] = [];
-  if (takesLine(mnemonic)) list.push(...lineOptions(mnemonic, context.programLines));
-  if (getSpec(mnemonic).modes.acc) {
+  if (takesLine(mnemonic)) {
+    const { messages } = context;
+    list.push(
+      ...lineOptions(
+        context.programLines,
+        isBranch(mnemonic) ? messages.branchTo : messages.jumpTo,
+        messages
+      )
+    );
+  }
+  const acc = getSpec(mnemonic).modes.acc;
+  if (acc) {
     list.push({
       key: 'acc',
       label: 'a',
       group: 'Accumulator',
-      hint: `${cycles(getSpec(mnemonic).modes.acc!)} · A itself`,
-      aside: cyclesAside(getSpec(mnemonic).modes.acc!),
+      hint: context.messages.mos6502.accumulatorHint(cycles(acc, context.messages)),
+      aside: cyclesAside(acc, context.messages),
       action: { kind: 'operand', operand: { type: 'acc' } }
     });
   }
   const numeric = mnemonic === 'jmp' || !takesLine(mnemonic);
-  if (numeric && context.typed !== null) list.push(...numberOptions(mnemonic, context.typed));
+  if (numeric && context.typed !== null)
+    list.push(...numberOptions(mnemonic, context.typed, context.messages));
   return list;
 }
 
@@ -243,14 +249,15 @@ export const MOS6502_GRAMMAR: InstructionGrammar<Mos6502Action, Instruction> = {
   overflows,
   hint(chosen, context, filter, complete) {
     const { mnemonic } = wordsOf(chosen);
-    if (mnemonic === null) return 'Type to filter instructions';
-    if (overflows(chosen, context)) return `${filter} fits none of ${mnemonic}'s addressing modes`;
-    if (complete) return 'Enter: run now · Shift+Enter: add to the program';
-    if (takesLine(mnemonic) && mnemonic !== 'jmp') return 'Pick a line, or type its number';
-    const accumulator = getSpec(mnemonic).modes.acc ? ', or pick a for A' : '';
-    return `Type a number ($2A, 42, 0x2A): every addressing mode it fits is offered${accumulator}`;
+    const { messages } = context;
+    const m = messages.mos6502;
+    if (mnemonic === null) return messages.filterInstructions;
+    if (overflows(chosen, context)) return m.fitsNone(filter, mnemonic);
+    if (complete) return messages.runOrAdd;
+    if (takesLine(mnemonic) && mnemonic !== 'jmp') return m.pickLineOrType;
+    return m.typeNumber + (getSpec(mnemonic).modes.acc ? m.orPickA : '');
   },
-  describe(chosen) {
+  describe(chosen, messages) {
     const { mnemonic, operand } = wordsOf(chosen);
     if (mnemonic === null) return null;
     const { description } = getSpec(mnemonic);
@@ -258,12 +265,18 @@ export const MOS6502_GRAMMAR: InstructionGrammar<Mos6502Action, Instruction> = {
     const opcode = opcodeOf(instruction);
     if (!operand || !opcode) {
       const names = modesOf(mnemonic).map((mode) => MODE_NAMES[mode]);
-      return { label: mnemonic, text: `${description}. Modes: ${names.join(', ')}` };
+      return {
+        label: mnemonic,
+        text: `${description}.`,
+        ...noteFields(messages.mos6502.modes(...names))
+      };
     }
     const mode = MODE_NAMES[modeOfInstruction(instruction)];
+    const code = `$${hex(opcode.opcode, 2)}`;
     return {
       label: mnemonic,
-      text: `${description} · ${mode}, opcode $${hex(opcode.opcode, 2)}, ${cycles(opcode)}`
+      text: `${description} ·`,
+      note: messages.mos6502.chosen(mode, code, cycles(opcode, messages))
     };
   }
 };

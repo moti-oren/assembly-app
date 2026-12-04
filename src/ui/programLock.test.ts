@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { spoken } from './hebrewText';
+import { ENGLISH } from './messages';
+import { he } from './messages/he';
 import { canChange, canMove, insertionAfterLock, lockNote, moveRefusal } from './programLock';
+
+const ISOLATES = [0x2066, 0x2067, 0x2068, 0x2069].map((code) => String.fromCharCode(code));
 
 describe('a program with locked lines', () => {
   it('lets only the lines under the locked ones be changed', () => {
@@ -16,8 +21,19 @@ describe('a program with locked lines', () => {
   });
 
   it('says why a move was refused', () => {
-    expect(moveRefusal(0, 2)).toBe('L0 is given by the challenge: it stays where it is');
-    expect(moveRefusal(2, 2)).toBe('L2 cannot move in among the lines the challenge gives');
+    expect(moveRefusal(0, 2, ENGLISH.program.news)).toBe(
+      'L0 is given by the challenge: it stays where it is'
+    );
+    expect(moveRefusal(2, 2, ENGLISH.program.news)).toBe(
+      'L2 cannot move in among the lines the challenge gives'
+    );
+  });
+
+  it('says why a move was refused in Hebrew, with no direction character once spoken', () => {
+    const said = spoken(moveRefusal(0, 2, he.program.news));
+    expect(said).toBe('L0 ניתנה באתגר: היא נשארת במקומה');
+    expect([...said].some((char) => ISOLATES.includes(char))).toBe(false);
+    expect(spoken(moveRefusal(2, 2, he.program.news))).toContain('לא יכולה לעבור');
   });
 
   it('says why a command on a line is not on offer', () => {

@@ -1,5 +1,7 @@
-import { nextTick, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
+import { spoken } from './hebrewText';
 import { changeSaid, insertionSaid, type LineChange } from './programNews';
+import { useLanguage } from './useLanguage';
 
 /** What the news is worked out from. */
 interface ProgramNewsSource {
@@ -16,6 +18,8 @@ interface ProgramNewsSource {
  */
 export function useProgramNews(source: ProgramNewsSource) {
   const said = ref('');
+  const { messages } = useLanguage();
+  const news = computed(() => messages.value.program.news);
 
   // Emptied first and filled a tick later: a live region stays silent when its text is set to
   // what it already says, as it would be for the same move made twice.
@@ -23,15 +27,15 @@ export function useProgramNews(source: ProgramNewsSource) {
     said.value = '';
     if (text === null) return;
     void nextTick(() => {
-      said.value = text;
+      said.value = spoken(text);
     });
   }
 
-  watch(source.lastChange, (change) => announce(change && changeSaid(change)));
+  watch(source.lastChange, (change) => announce(change && changeSaid(change, news.value)));
   // With the program as it was, the place itself was chosen: an edit moves it along by itself.
   watch([source.program, source.insertAt], ([program, insertAt], [was]) => {
-    if (program === was) announce(insertionSaid(insertAt));
+    if (program === was) announce(insertionSaid(insertAt, news.value));
   });
 
-  return { said, announce };
+  return { said, announce, news };
 }

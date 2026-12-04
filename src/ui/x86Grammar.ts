@@ -1,17 +1,16 @@
 import { hasMoreOperands, operandChoices, type OperandChoices } from '@/core/x86/builder';
 import {
-  CATEGORY_LABELS,
   MNEMONICS,
   REPEAT_PREFIXES,
   getSpec,
   isComplete,
   prefixAllows,
+  type Category,
   type Instruction,
   type Mnemonic,
   type RepeatPrefix
 } from '@/core/x86/instructions';
 import { fitsIn, hexSuffixed, type Size } from '@/core/shared/numbers';
-import { formatLabel } from '@/core/shared/program';
 import {
   MEMORY_BASES,
   formatOperandOf,
@@ -21,10 +20,12 @@ import {
 } from '@/core/x86/operands';
 import { isByteRegister, isSegmentRegister } from '@/core/x86/registers';
 import {
-  END_OF_PROGRAM,
+  anyNumber,
+  lineOptions,
   type BuilderOption,
   type DraftContext,
   type DraftToken,
+  type GrammarMessages,
   type InstructionGrammar
 } from './builderGrammar';
 
@@ -40,6 +41,8 @@ export interface BuilderDraft {
   typed: number | null;
   /** The program, formatted, so jumps can offer its lines as targets. */
   programLines: readonly string[];
+  /** What the grammar writes, in the language on show. */
+  messages: GrammarMessages;
 }
 
 /** What choosing an option adds to the draft. */
@@ -52,37 +55,34 @@ export type OptionAction =
 
 type X86Option = BuilderOption<OptionAction>;
 
-const anyNumber = () => true;
-
-function prefixOptions(): X86Option[] {
+function prefixOptions({ x86: m }: GrammarMessages): X86Option[] {
   return (Object.keys(REPEAT_PREFIXES) as RepeatPrefix[]).map((prefix) => ({
     key: `prefix-${prefix}`,
     label: prefix,
-    group: 'Repeat prefix',
-    hint: `${REPEAT_PREFIXES[prefix]}. Pick the string instruction next.`,
+    group: m.repeatPrefix,
+    hint: `${REPEAT_PREFIXES[prefix]}.`,
+    note: m.stringNext,
     action: { kind: 'prefix', prefix }
   }));
 }
 
-function mnemonicOptions(chosen: RepeatPrefix | null): X86Option[] {
+function mnemonicOptions(chosen: RepeatPrefix | null, messages: GrammarMessages): X86Option[] {
   const options: X86Option[] = [];
   let prefixesOffered = chosen !== null;
+  let previous: Category | null = null;
   for (const mnemonic of MNEMONICS) {
     const { category, description } = getSpec(mnemonic);
     // The prefixes sit right after the string instructions they repeat.
-    if (
-      !prefixesOffered &&
-      options.at(-1)?.group === CATEGORY_LABELS.string &&
-      category !== 'string'
-    ) {
-      options.push(...prefixOptions());
+    if (!prefixesOffered && previous === 'string' && category !== 'string') {
+      options.push(...prefixOptions(messages));
       prefixesOffered = true;
     }
+    previous = category;
     if (chosen && !prefixAllows(chosen, mnemonic)) continue;
     options.push({
       key: mnemonic,
       label: mnemonic,
-      group: CATEGORY_LABELS[category],
+      group: messages.x86.categories[category],
       hint: description,
       action: { kind: 'mnemonic', mnemonic }
     });
@@ -90,7 +90,11 @@ function mnemonicOptions(chosen: RepeatPrefix | null): X86Option[] {
   return options;
 }
 
-function memoryAddressOptions(size: Size, typed: number | null): X86Option[] {
+function memoryAddressOptions(
+  size: Size,
+  typed: number | null,
+  { x86: m }: GrammarMessages
+): X86Option[] {
   const operand = (base: MemoryBase | null, displacement: number): Operand => ({
     type: 'mem',
     size,
@@ -100,7 +104,7 @@ function memoryAddressOptions(size: Size, typed: number | null): X86Option[] {
   const options: X86Option[] = MEMORY_BASES.map((base) => ({
     key: `base-${base}`,
     label: `[${base}]`,
-    group: 'Address in a register',
+    group: m.registerAddress,
     hint: `${memorySegment({ type: 'mem', size, base, displacement: 0 }).toUpperCase()}:${base.toUpperCase()}`,
     action: { kind: 'operand', operand: operand(base, 0) }
   }));
@@ -109,7 +113,7 @@ function memoryAddressOptions(size: Size, typed: number | null): X86Option[] {
     options.unshift({
       key: 'direct',
       label: `[${hexSuffixed(typed, 16)}]`,
-      group: 'Direct address',
+      group: m.directAddress,
       hint: 'DS:offset',
       matchesNumber: anyNumber,
       action: { kind: 'operand', operand: operand(null, typed) }
@@ -127,7 +131,8 @@ function otherBase(label: string, value: number, size: Size): string {
 function numberOptions(
   mnemonic: Mnemonic,
   choices: OperandChoices,
-  typed: number | null
+  typed: number | null,
+  { x86: m }: GrammarMessages
 ): X86Option[] {
   const options: X86Option[] = [];
   if (choices.immediate !== null && typed !== null && fitsIn(typed, choices.immediate)) {
@@ -136,8 +141,8 @@ function numberOptions(
     options.push({
       key: 'imm',
       label,
-      group: `A number (${size} bits)`,
-      hint: `= ${otherBase(label, typed, size)}, ${size}-bit immediate`,
+      group: m.number(size),
+      hint: m.numberHint(otherBase(label, typed, size), size),
       matchesNumber: anyNumber,
       action: { kind: 'operand', operand: { type: 'imm', value: typed } }
     });
@@ -146,7 +151,7 @@ function numberOptions(
     options.push({
       key: 'one',
       label: '1',
-      group: 'Count',
+      group: m.count,
       matchesNumber: (value) => value === 1,
       action: { kind: 'operand', operand: { type: 'imm', value: 1 } }
     });
@@ -154,54 +159,45 @@ function numberOptions(
   return options;
 }
 
-/** Every program line as a target, plus the line after the last one (the end of the program). */
-function lineOptions(mnemonic: Mnemonic, programLines: readonly string[]): X86Option[] {
-  const group =
-    getSpec(mnemonic).category === 'control' ? 'Jump to program line' : 'Number of a program line';
-  return Array.from({ length: programLines.length + 1 }, (_, target) => ({
-    key: `label${target}`,
-    label: formatLabel(target),
-    group,
-    hint: programLines[target] ?? END_OF_PROGRAM,
-    matchesNumber: (value: number) => value === target,
-    action: { kind: 'operand', operand: { type: 'label', target } }
-  }));
-}
-
-function registerOptions(registers: OperandChoices['registers']): X86Option[] {
+function registerOptions(
+  registers: OperandChoices['registers'],
+  { x86: m }: GrammarMessages
+): X86Option[] {
   return registers.map((name) => ({
     key: name,
     label: name,
     group: isByteRegister(name)
-      ? '8-bit registers'
+      ? m.byteRegisters
       : isSegmentRegister(name)
-        ? 'Segment registers'
-        : '16-bit registers',
+        ? m.segmentRegisters
+        : m.wordRegisters,
     action: { kind: 'operand', operand: { type: 'reg', name } }
   }));
 }
 
-function memoryOptions(sizes: OperandChoices['memory']): X86Option[] {
+function memoryOptions(sizes: OperandChoices['memory'], { x86: m }: GrammarMessages): X86Option[] {
   return sizes.map((size) => ({
     key: `mem${size}`,
     label: size === 8 ? 'byte [ ]' : 'word [ ]',
-    group: 'Memory',
-    hint: `${size}-bit value in memory`,
+    group: m.memory,
+    hint: m.memoryValue(size),
     action: { kind: 'memory', size }
   }));
 }
 
 function operandOptions(mnemonic: Mnemonic, draft: BuilderDraft): X86Option[] {
   const choices = operandChoices(mnemonic, draft.operands);
-  const lines = choices.label ? lineOptions(mnemonic, draft.programLines) : [];
+  const { messages } = draft;
+  const group = getSpec(mnemonic).category === 'control' ? messages.jumpTo : messages.lineNumber;
+  const lines = choices.label ? lineOptions(draft.programLines, group, messages) : [];
   // A jump's operand is a line; MOV's can be one too, but a register is what it usually wants,
   // so there the lines come last and Enter does not pick L0.
   const linesFirst = choices.registers.length === 0;
   return [
-    ...numberOptions(mnemonic, choices, draft.typed),
+    ...numberOptions(mnemonic, choices, draft.typed, messages),
     ...(linesFirst ? lines : []),
-    ...registerOptions(choices.registers),
-    ...memoryOptions(choices.memory),
+    ...registerOptions(choices.registers, messages),
+    ...memoryOptions(choices.memory, messages),
     ...(linesFirst ? [] : lines)
   ];
 }
@@ -219,38 +215,33 @@ export function overflowingSize(draft: BuilderDraft): Size | null {
  * number does not fit; `complete` is whether the instruction can already run.
  */
 export function typingHint(draft: BuilderDraft, filter: string, complete: boolean): string {
-  const { prefix, mnemonic, operands, pendingMemory } = draft;
-  if (mnemonic === null) {
-    return prefix ? 'Pick the string instruction to repeat' : 'Type to filter instructions';
-  }
-  if (pendingMemory !== null) return 'Pick a register or type an offset (e.g. 10h)';
+  const { prefix, mnemonic, operands, pendingMemory, messages } = draft;
+  const m = messages.x86;
+  if (mnemonic === null) return prefix ? m.pickToRepeat : messages.filterInstructions;
+  if (pendingMemory !== null) return m.pickAddress;
   const tooBig = overflowingSize(draft);
-  if (tooBig !== null) return `${filter} does not fit in ${tooBig} bits`;
+  if (tooBig !== null) return m.tooBig(filter, tooBig);
   const choices = operandChoices(mnemonic, operands);
-  if (choices.immediate !== null) {
-    return 'Type a number: 42 (decimal), 0x2A or 2Ah (hex), 101010b (binary)';
-  }
-  if (choices.label) return 'Pick a line to jump to, or type its number';
-  if (complete) return 'Enter: run now · Shift+Enter: add to the program';
-  return 'Type to filter';
+  if (choices.immediate !== null) return m.typeNumber;
+  if (choices.label) return messages.pickLine;
+  if (complete) return messages.runOrAdd;
+  return messages.filter;
 }
 
 /** Every choice the builder offers for the next word of the instruction. */
 export function builderOptions(draft: BuilderDraft): X86Option[] {
-  if (draft.mnemonic === null) return mnemonicOptions(draft.prefix);
-  if (draft.pendingMemory !== null) return memoryAddressOptions(draft.pendingMemory, draft.typed);
+  if (draft.mnemonic === null) return mnemonicOptions(draft.prefix, draft.messages);
+  if (draft.pendingMemory !== null) {
+    return memoryAddressOptions(draft.pendingMemory, draft.typed, draft.messages);
+  }
   return operandOptions(draft.mnemonic, draft);
 }
 
-/** The words chosen so far, in the shape the 8086's options and hints are worked out from. */
-function wordsOf(chosen: readonly OptionAction[], context: DraftContext): BuilderDraft {
-  const words: BuilderDraft = {
-    prefix: null,
-    mnemonic: null,
-    operands: [],
-    pendingMemory: null,
-    ...context
-  };
+/** The words chosen so far, as the 8086's options and hints are worked out from them. */
+type Words = Omit<BuilderDraft, 'typed' | 'programLines' | 'messages'>;
+
+function wordsOf(chosen: readonly OptionAction[]): Words {
+  const words: Words = { prefix: null, mnemonic: null, operands: [], pendingMemory: null };
   for (const action of chosen) {
     if (action.kind === 'prefix') words.prefix = action.prefix;
     if (action.kind === 'mnemonic') words.mnemonic = action.mnemonic;
@@ -263,7 +254,11 @@ function wordsOf(chosen: readonly OptionAction[], context: DraftContext): Builde
   return words;
 }
 
-const NO_CONTEXT: DraftContext = { typed: null, programLines: [] };
+/** The words and what the builder knows besides them. */
+const draftOf = (chosen: readonly OptionAction[], context: DraftContext): BuilderDraft => ({
+  ...wordsOf(chosen),
+  ...context
+});
 
 /** A memory operand is two choices, its size and then its address, but one word on screen. */
 function tokensOf(chosen: readonly OptionAction[]): DraftToken[] {
@@ -290,7 +285,7 @@ function tokensOf(chosen: readonly OptionAction[]): DraftToken[] {
 }
 
 function build(chosen: readonly OptionAction[]): Instruction[] | null {
-  const { prefix, mnemonic, operands, pendingMemory } = wordsOf(chosen, NO_CONTEXT);
+  const { prefix, mnemonic, operands, pendingMemory } = wordsOf(chosen);
   if (mnemonic === null || pendingMemory !== null || !isComplete(mnemonic, operands)) return null;
   const instruction: Instruction = { mnemonic, operands: [...operands] };
   if (prefix) instruction.prefix = prefix;
@@ -307,19 +302,19 @@ function parse({ prefix, mnemonic, operands }: Instruction): OptionAction[] {
 
 /** How the builder builds 8086 instructions. */
 export const X86_GRAMMAR: InstructionGrammar<OptionAction, Instruction> = {
-  options: (chosen, context) => builderOptions(wordsOf(chosen, context)),
+  options: (chosen, context) => builderOptions(draftOf(chosen, context)),
   tokens: tokensOf,
   build,
   parse,
   hasMore(chosen) {
-    const { mnemonic, operands, pendingMemory } = wordsOf(chosen, NO_CONTEXT);
+    const { mnemonic, operands, pendingMemory } = wordsOf(chosen);
     return mnemonic === null || pendingMemory !== null || hasMoreOperands(mnemonic, operands);
   },
-  overflows: (chosen, context) => overflowingSize(wordsOf(chosen, context)) !== null,
+  overflows: (chosen, context) => overflowingSize(draftOf(chosen, context)) !== null,
   hint: (chosen, context, filter, complete) =>
-    typingHint(wordsOf(chosen, context), filter, complete),
+    typingHint(draftOf(chosen, context), filter, complete),
   describe(chosen) {
-    const { mnemonic } = wordsOf(chosen, NO_CONTEXT);
+    const { mnemonic } = wordsOf(chosen);
     return mnemonic ? { label: mnemonic, text: getSpec(mnemonic).description } : null;
   }
 };

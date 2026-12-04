@@ -1,4 +1,5 @@
 import { formatLabel } from '@/core/shared/program';
+import type { Messages } from './messages';
 
 /**
  * The rules of a program whose first lines are locked: a challenge's given lines, which are not
@@ -16,10 +17,8 @@ export function canMove(from: number, to: number, locked: number): boolean {
 }
 
 /** Why a move that `canMove` refuses is refused, in words. */
-export function moveRefusal(from: number, locked: number): string {
-  return from < locked
-    ? `${formatLabel(from)} is given by the challenge: it stays where it is`
-    : `${formatLabel(from)} cannot move in among the lines the challenge gives`;
+export function moveRefusal(from: number, locked: number, m: Messages['program']['news']): string {
+  return from < locked ? m.stays(formatLabel(from)) : m.cannotEnter(formatLabel(from));
 }
 
 /**
